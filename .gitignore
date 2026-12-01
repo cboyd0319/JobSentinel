@@ -52,6 +52,8 @@ lerna-debug.log*
 src-tauri/gen/*
 !src-tauri/gen/schemas/
 !src-tauri/gen/schemas/*.json
+# Linux builds generate their own platform schema; it stays local.
+src-tauri/gen/schemas/linux-schema.json
 Vagrantfile
 .vagrant/
 
