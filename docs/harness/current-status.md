@@ -15,7 +15,7 @@ Last updated: 2026-12-01
 - The checkpoint's update and Region public trust are enrolled, reviewed and full-gate verified.
 - The integrated tree passed `verify:full` and independent review:
   [evidence](evidence/v3-release-candidate-2026-11-26.json).
-- Head `2cc858c6` adds three Linux gate fixes and passed `verify:full` and the all-features Rust lane
+- Head `d00406ea` adds three reviewed Linux gate fixes and passed `verify:full` and the all-features Rust lane
   in an Ubuntu x86_64 container: [evidence](evidence/v3-release-candidate-2026-12-01.json).
   macOS and Windows are not yet rerun on that head.
 - Qualification: a draft built by the [local release route](../developer/RELEASING.md#local-release-route),
