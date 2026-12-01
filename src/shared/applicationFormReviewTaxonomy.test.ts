@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { APPLICATION_FORM_REVIEW_PROVENANCE_ITEMS } from "./applicationFormReviewTaxonomy";
 
