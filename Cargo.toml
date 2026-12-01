@@ -171,6 +171,31 @@ manual_pattern_char_comparison = "allow"
 unnecessary_debug_formatting = "allow"
 unnecessary_cast = "allow"
 
+# Line tables keep file and line numbers in panics and backtraces while cutting
+# debug info size, link time, and target directory size for debug and test builds.
+[profile.dev]
+debug = "line-tables-only"
+
+# Tests run SQLite migrations, regex compilation, and property generation
+# thousands of times. Optimize only those dependencies so debug and test builds
+# keep fast compiles and full debug assertions for workspace code. SQLite stays
+# at opt-level 1 because higher levels add far more cold compile time than they
+# save in test time.
+[profile.dev.package.libsqlite3-sys]
+opt-level = 1
+
+[profile.dev.package.regex-automata]
+opt-level = 3
+
+[profile.dev.package.regex-syntax]
+opt-level = 3
+
+[profile.dev.package.aho-corasick]
+opt-level = 3
+
+[profile.dev.package.proptest]
+opt-level = 3
+
 [profile.release]
 lto = "thin"
 strip = "symbols"
