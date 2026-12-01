@@ -234,10 +234,13 @@ fn model_cache_health_rejects_symlinks_and_unreadable_files() {
     std::fs::remove_file(model_dir.join("config.json")).unwrap();
     std::fs::write(model_dir.join("config.json"), CONFIG).unwrap();
     set_mode(&model_dir.join("config.json"), 0o000);
-    assert_eq!(
-        manager.cache_health_for(&spec),
-        ModelCacheHealth::IntegrityMismatch
-    );
+    // A privileged user such as root ignores mode bits, so the file cannot be made unreadable.
+    if std::fs::File::open(model_dir.join("config.json")).is_err() {
+        assert_eq!(
+            manager.cache_health_for(&spec),
+            ModelCacheHealth::IntegrityMismatch
+        );
+    }
     set_mode(&model_dir.join("config.json"), 0o600);
 
     fn set_mode(path: &std::path::Path, mode: u32) {

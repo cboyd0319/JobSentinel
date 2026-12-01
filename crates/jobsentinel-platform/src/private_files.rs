@@ -213,6 +213,8 @@ fn walk_private_directory(
 }
 
 #[cfg(unix)]
+// `st_mode` is `u16` on macOS and `u32` on Linux, so the widening is a no-op only on Linux.
+#[allow(clippy::useless_conversion)]
 fn visit_directory(
     dirfd: BorrowedFd<'_>,
     mode: TreeWalkMode,
@@ -235,6 +237,8 @@ fn visit_directory(
 }
 
 #[cfg(unix)]
+// `st_mode` is `u16` on macOS and `u32` on Linux, so the widening is a no-op only on Linux.
+#[allow(clippy::useless_conversion)]
 fn visit_file(
     filefd: BorrowedFd<'_>,
     mode: TreeWalkMode,

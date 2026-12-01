@@ -212,6 +212,11 @@ fn unreadable_bundle_member_removes_already_copied_files() {
     let wal = crate::encryption::sqlite_sidecar_path(&source, "-wal");
     std::fs::write(&wal, b"wal").unwrap();
     std::fs::set_permissions(&wal, std::fs::Permissions::from_mode(0o000)).unwrap();
+    // A privileged user such as root ignores mode bits, so the file cannot be made unreadable.
+    if std::fs::File::open(&wal).is_ok() {
+        std::fs::set_permissions(&wal, std::fs::Permissions::from_mode(0o600)).unwrap();
+        return;
+    }
     let copied =
         crate::connection::portable_restore_bundle::preserve_opaque_bundle(&source, &destination);
     std::fs::set_permissions(&wal, std::fs::Permissions::from_mode(0o600)).unwrap();
