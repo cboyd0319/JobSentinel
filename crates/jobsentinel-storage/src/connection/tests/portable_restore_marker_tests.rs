@@ -212,6 +212,11 @@ fn unreadable_bundle_member_removes_already_copied_files() {
     let wal = crate::encryption::sqlite_sidecar_path(&source, "-wal");
     std::fs::write(&wal, b"wal").unwrap();
     std::fs::set_permissions(&wal, std::fs::Permissions::from_mode(0o000)).unwrap();
+    // Processes that bypass mode bits, such as root, get a non-regular member as the failure.
+    if std::fs::File::open(&wal).is_ok() {
+        std::fs::remove_file(&wal).unwrap();
+        std::fs::create_dir(&wal).unwrap();
+    }
     let copied =
         crate::connection::portable_restore_bundle::preserve_opaque_bundle(&source, &destination);
     std::fs::set_permissions(&wal, std::fs::Permissions::from_mode(0o600)).unwrap();
