@@ -10,7 +10,7 @@
     "build": "tsc && vite build",
     "build:bundle": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src --ext .ts,.tsx",
+    "lint": "eslint src --ext .ts,.tsx --cache --cache-location node_modules/.cache/eslint/ --cache-strategy content",
     "lint:scripts": "eslint scripts --ext .js,.mjs",
     "typecheck": "tsc --build --pretty false",
     "lint:fix": "eslint src --ext .ts,.tsx --fix",

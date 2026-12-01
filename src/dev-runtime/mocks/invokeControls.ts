@@ -56,8 +56,16 @@ function parseFailureMessage(value: unknown): string | null {
   return null;
 }
 
+// Simulated latency for the interactive dev mock when no delay control is set.
+let defaultMockDelay = (): number => 100 + Math.random() * 200;
+
+/** Replaces the simulated default latency, for example with zero in unit tests. */
+export function setDefaultMockDelay(delay: () => number): void {
+  defaultMockDelay = delay;
+}
+
 export function readMockInvokeControl(command: string): MockInvokeControl {
-  const defaultDelayMs = 100 + Math.random() * 200;
+  const defaultDelayMs = defaultMockDelay();
   const defaultControl = {
     delayMs: defaultDelayMs,
     failureMessage: null,

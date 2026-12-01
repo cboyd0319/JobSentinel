@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { mockJobs } from "../../mocks/data";
 import { handleMockDashboardCommand } from "./commands";

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import {
   BROWSER_ASSIST_LEARNING_ENABLED_STORAGE_KEY,
