@@ -1,4 +1,4 @@
-{"schema":"jobsentinel.feature_list.v1","project":"JobSentinel","last_updated":"2026-11-25","active_status":"active","rules":{"single_active_feature":true,"passing_requires_evidence":true,"passing_is_irreversible":true},
+{"schema":"jobsentinel.feature_list.v1","project":"JobSentinel","last_updated":"2026-12-01","active_status":"active","rules":{"single_active_feature":true,"passing_requires_evidence":true,"passing_is_irreversible":true},
 "features":[{"id":"harness-standard-contract","priority":1,"area":"repository harness","title":"Standard repository harness",
 "behavior":"A fresh session can initialize the repository, see one current objective, select the next task, route its diff, and verify completion without contradictory owners.",
 "user_visible_behavior":"Contributors can resume and verify work across supported platforms.","status":"passing","verification":["npm run harness:check","npm run lint:file-size","npm run test:scripts","npm run test:smoke",
@@ -86,4 +86,5 @@
 "evidence":["docs/harness/evidence/v3-release-candidate-2026-11-06.json",
 "docs/harness/evidence/v3-release-candidate-2026-11-20.json",
 "docs/harness/evidence/v3-release-candidate-2026-11-21.json",
-"docs/harness/evidence/v3-release-candidate-2026-11-26.json"]}]}
+"docs/harness/evidence/v3-release-candidate-2026-11-26.json",
+"docs/harness/evidence/v3-release-candidate-2026-12-01.json"]}]}

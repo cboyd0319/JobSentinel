@@ -2,7 +2,7 @@
 
 # Current Status
 
-Last updated: 2026-11-25
+Last updated: 2026-12-01
 
 ## Execution
 
@@ -15,6 +15,9 @@ Last updated: 2026-11-25
 - The checkpoint's update and Region public trust are enrolled, reviewed and full-gate verified.
 - The integrated tree passed `verify:full` and independent review:
   [evidence](evidence/v3-release-candidate-2026-11-26.json).
+- Head `2cc858c6` adds three Linux gate fixes and passed `verify:full` and the all-features Rust lane
+  in an Ubuntu x86_64 container: [evidence](evidence/v3-release-candidate-2026-12-01.json).
+  macOS and Windows are not yet rerun on that head.
 - Qualification: a draft built by the [local release route](../developer/RELEASING.md#local-release-route),
   with no hosted runner, then R1 Stability → R2 Performance → R3 Security on that draft, per the
   [R1 plan](../plans/v3/evaluation-and-release-bar.md#r1-stability-plan).
