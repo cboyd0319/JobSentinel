@@ -207,7 +207,7 @@ export function AnalyticsDashboard({
                   />
                   <YAxis allowDecimals={false} />
                   <Tooltip
-                    labelFormatter={(w) => `Week ${w.split("-")[1] || w}`}
+                    labelFormatter={(w) => `Week ${String(w).split("-")[1] || String(w)}`}
                   />
                   <Bar dataKey="count" fill="#10B981" radius={[4, 4, 0, 0]} />
                 </BarChart>
