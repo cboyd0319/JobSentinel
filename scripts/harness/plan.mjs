@@ -58,6 +58,20 @@ function command(command, reason, paths) {
   return { command, reasons: [reason], paths: [...paths].sort() };
 }
 
+// A command selected by several owners runs once and keeps every reason and path.
+function mergeRepeatedCommands(commands) {
+  const merged = new Map();
+  for (const row of commands) {
+    const first = merged.get(row.command);
+    if (!first) merged.set(row.command, row);
+    else {
+      first.reasons.push(...row.reasons.filter((reason) => !first.reasons.includes(reason)));
+      first.paths = [...new Set([...first.paths, ...row.paths])].sort();
+    }
+  }
+  return [...merged.values()];
+}
+
 export function summarizeHarnessPlan(root = defaultRoot, options = {}) {
   const changedFiles = (options.changedFiles ?? collectChangedFiles(root, options)).map(normalizeRepoPath).filter(Boolean).sort();
   const classifications = changedFiles.map(classifyVerificationPath);
@@ -104,7 +118,7 @@ export function summarizeHarnessPlan(root = defaultRoot, options = {}) {
     changedFiles,
     classifications,
     workflowFlags: flags,
-    commands,
+    commands: mergeRepeatedCommands(commands),
     notes: classifications.flatMap((row) => row.reasons).filter((value, index, all) => all.indexOf(value) === index),
   };
 }
