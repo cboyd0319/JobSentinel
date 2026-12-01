@@ -226,7 +226,7 @@ fn visit_directory(
     }
     record_or_apply_mode(
         dirfd,
-        u32::from(metadata.st_mode),
+        stat_mode_bits(&metadata),
         PRIVATE_DIR_MODE_BITS,
         PRIVATE_DIR_MODE,
         mode,
@@ -248,12 +248,19 @@ fn visit_file(
     }
     record_or_apply_mode(
         filefd,
-        u32::from(metadata.st_mode),
+        stat_mode_bits(&metadata),
         PRIVATE_FILE_MODE_BITS,
         private_file_mode(),
         mode,
         state,
     )
+}
+
+// `st_mode` is u16 on macOS and u32 on Linux, so the widening is a no-op only on some targets.
+#[cfg(unix)]
+#[allow(clippy::useless_conversion)]
+fn stat_mode_bits(metadata: &rustix::fs::Stat) -> u32 {
+    u32::from(metadata.st_mode)
 }
 
 #[cfg(unix)]
