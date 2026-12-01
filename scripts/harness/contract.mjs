@@ -3,6 +3,7 @@ import { extname, join } from "node:path";
 
 import { collectRepositoryFileSizeViolations } from "./checks/repo-file-size.mjs";
 import { collectStateViolations } from "./state.mjs";
+import { verifyFullSteps } from "./verify-full.mjs";
 import { checkRepositoryArchitecture } from "../checks/repository-architecture.mjs";
 
 export const harnessManifestPath = "scripts/harness/contracts/harness.json";
@@ -126,10 +127,15 @@ function validatePackageScripts(root, manifest, violations) {
     if (Object.hasOwn(packageJson.scripts ?? {}, name)) violations.push(`remove retired package script: ${name}`);
   }
   const full = String(packageJson.scripts?.["verify:full"] ?? "");
-  for (const command of ["harness:check", "lint:architecture", "test:run", "build", "verify:rust"]) {
-    if (!full.includes(command)) violations.push(`verify:full must include ${command}`);
+  if (!full.includes("scripts/harness/verify-full.mjs")) violations.push("verify:full must run scripts/harness/verify-full.mjs");
+  const steps = verifyFullSteps.map((step) => step.name);
+  for (const command of ["harness:check", "lint:architecture", "typecheck", "test:run", "build:bundle", "verify:rust"]) {
+    if (!steps.includes(command)) violations.push(`verify:full must include ${command}`);
   }
-  if (full.includes("clean:generated")) violations.push("verify:full must not delete diagnostic or generated evidence; cleanup is a separate explicit command");
+  for (const step of verifyFullSteps) {
+    if (!step.command && typeof packageJson.scripts?.[step.name] !== "string") violations.push(`verify:full step is not a package script: ${step.name}`);
+  }
+  if (steps.includes("clean:generated")) violations.push("verify:full must not delete diagnostic or generated evidence; cleanup is a separate explicit command");
 }
 
 function validateNativeLaunchers(root, violations) {

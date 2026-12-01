@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
   MAJOR_ATS_PORTAL_REVIEW_CHECKS,

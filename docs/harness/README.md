@@ -64,7 +64,8 @@ states are `not_started`, `active`, `blocked`, and `passing`.
 - Targeted: run `npm run harness:plan -- --since <valid-ref>` and execute every
   selected command.
 - Full: `npm run verify:full` for shared contracts, broad refactors, uncertain
-  routing, and completion claims.
+  routing, and completion claims. `npm run verify:full:serial` runs the same
+  steps one at a time.
 - Release: the full lane plus `npm run test:e2e:all`, `npm run lint:sqlx`, release
   readiness, packaging, signing, and publication checks when separately
   authorized.
