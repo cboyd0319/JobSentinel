@@ -15,14 +15,18 @@ const npmDependencySections = [
   "optionalDependencies",
   "peerDependencies",
 ];
+const rolldownWasmBindingReason =
+  "@rolldown/binding-wasm32-wasi@1.2.19 pins this exact prerelease; the optional wasm32 binding is skipped on supported platforms";
 const allowedNpmPrereleaseLockEntries = new Map([
+  ["@emnapi/core@2.0.0-beta.2", rolldownWasmBindingReason],
+  ["@emnapi/runtime@2.0.0-beta.2", rolldownWasmBindingReason],
   [
     "@polka/url@1.0.0-next.29",
     "sirv@3.0.2 depends on ^1.0.0-next.24 and @polka/url publishes no stable 1.x version",
   ],
   [
     "gensync@1.0.0-beta.2",
-    "@babel/core@7.29.7 depends on ^1.0.0-beta.2 and gensync publishes no stable 1.x version",
+    "@babel/core@7.29.13 depends on ^1.0.0-beta.2 and gensync publishes no stable 1.x version",
   ],
 ]);
 const npmRegistryTarballPrefix = "https://registry.npmjs.org/";
