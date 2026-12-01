@@ -100,10 +100,6 @@ struct TreeWalkState {
 }
 
 #[cfg(unix)]
-const PRIVATE_DIR_MODE_BITS: u32 = 0o700;
-#[cfg(unix)]
-const PRIVATE_FILE_MODE_BITS: u32 = 0o600;
-#[cfg(unix)]
 const PRIVATE_DIR_MODE: Mode = Mode::RWXU;
 
 #[cfg(unix)]
@@ -213,8 +209,6 @@ fn walk_private_directory(
 }
 
 #[cfg(unix)]
-// `st_mode` is `u16` on macOS and `u32` on Linux, so the widening is a no-op only on Linux.
-#[allow(clippy::useless_conversion)]
 fn visit_directory(
     dirfd: BorrowedFd<'_>,
     mode: TreeWalkMode,
@@ -228,8 +222,7 @@ fn visit_directory(
     }
     record_or_apply_mode(
         dirfd,
-        u32::from(metadata.st_mode),
-        PRIVATE_DIR_MODE_BITS,
+        Mode::from_raw_mode(metadata.st_mode),
         PRIVATE_DIR_MODE,
         mode,
         state,
@@ -237,8 +230,6 @@ fn visit_directory(
 }
 
 #[cfg(unix)]
-// `st_mode` is `u16` on macOS and `u32` on Linux, so the widening is a no-op only on Linux.
-#[allow(clippy::useless_conversion)]
 fn visit_file(
     filefd: BorrowedFd<'_>,
     mode: TreeWalkMode,
@@ -252,8 +243,7 @@ fn visit_file(
     }
     record_or_apply_mode(
         filefd,
-        u32::from(metadata.st_mode),
-        PRIVATE_FILE_MODE_BITS,
+        Mode::from_raw_mode(metadata.st_mode),
         private_file_mode(),
         mode,
         state,
@@ -268,13 +258,12 @@ fn private_file_mode() -> Mode {
 #[cfg(unix)]
 fn record_or_apply_mode(
     fd: BorrowedFd<'_>,
-    actual_mode: u32,
-    expected_bits: u32,
+    actual_mode: Mode,
     expected_mode: Mode,
     mode: TreeWalkMode,
     state: &mut TreeWalkState,
 ) -> io::Result<()> {
-    if actual_mode & 0o777 == expected_bits {
+    if actual_mode & (Mode::RWXU | Mode::RWXG | Mode::RWXO) == expected_mode {
         return Ok(());
     }
 

@@ -215,6 +215,7 @@ fn unreadable_bundle_member_removes_already_copied_files() {
     // A privileged user such as root ignores mode bits, so the file cannot be made unreadable.
     if std::fs::File::open(&wal).is_ok() {
         std::fs::set_permissions(&wal, std::fs::Permissions::from_mode(0o600)).unwrap();
+        eprintln!("skipped: this user ignores file modes, so no bundle member can be unreadable");
         return;
     }
     let copied =

@@ -240,6 +240,8 @@ fn model_cache_health_rejects_symlinks_and_unreadable_files() {
             manager.cache_health_for(&spec),
             ModelCacheHealth::IntegrityMismatch
         );
+    } else {
+        eprintln!("skipped: this user ignores file modes, so the unreadable-file case cannot run");
     }
     set_mode(&model_dir.join("config.json"), 0o600);
 
