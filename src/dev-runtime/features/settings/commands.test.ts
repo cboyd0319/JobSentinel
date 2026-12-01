@@ -1,5 +1,5 @@
 /** Verifies browser-development settings command projections and persistence. */
-
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { mockConfig } from "../../mocks/data";
 import { getDefaultGhostConfig } from "../../mocks/handlers/commandHelpers";

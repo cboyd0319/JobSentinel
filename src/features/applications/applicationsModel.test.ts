@@ -1,5 +1,5 @@
 /** Verifies application projections, summaries, and next-action guidance. */
-
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
   findApplicationById,

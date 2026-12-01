@@ -30,21 +30,21 @@ keywords = ["job-search", "assistant", "privacy", "tauri", "desktop-app"]
 categories = ["command-line-utilities"]
 
 [workspace.dependencies]
-anyhow = "=1.0.103"
-arboard = "=3.6.1"
+anyhow = "=1.0.104"
+arboard = "=3.7.0"
 argon2 = { version = "=0.5.3", default-features = false, features = ["alloc", "zeroize"] }
-async-trait = "=0.1.89"
+async-trait = "=0.1.92"
 basic-toml = "=0.1.10"
-candle-core = "=0.11.0"
-candle-nn = "=0.11.0"
-candle-transformers = "=0.11.0"
+candle-core = "=0.11.1"
+candle-nn = "=0.11.1"
+candle-transformers = "=0.11.1"
 chacha20poly1305 = "=0.11.0"
 chrono = { version = "=0.4.45", features = ["serde"] }
 chromiumoxide = "=0.9.1"
 dirs = "=6.0.0"
-docx-rs = "=0.4.20"
+docx-rs = "=0.4.22"
 futures = "=0.3.32"
-futures-util = "=0.3.32"
+futures-util = "=0.3.34"
 hex = "=0.4.3"
 hf-hub = { version = "=1.0.0", default-features = false, features = ["rustls-tls"] }
 jobsentinel-credentials = { path = "crates/jobsentinel-credentials", version = "=3.0.0" }
@@ -61,48 +61,48 @@ jobsentinel-platform = { path = "crates/jobsentinel-platform", version = "=3.0.0
 jobsentinel-security = { path = "crates/jobsentinel-security", version = "=3.0.0" }
 jobsentinel-sources = { path = "crates/jobsentinel-sources", version = "=3.0.0" }
 jobsentinel-storage = { path = "crates/jobsentinel-storage", version = "=3.0.0" }
-keyring = "=4.1.5"
+keyring = "=4.2.0"
 keyring-core = "=1.0.0"
-lettre = { version = "=0.11.22", default-features = false, features = ["tokio1-rustls-tls", "builder", "smtp-transport"] }
+lettre = { version = "=0.11.24", default-features = false, features = ["tokio1-rustls-tls", "builder", "smtp-transport"] }
 libc = "=0.2.186"
 libsqlite3-sys = { version = "=0.37.0", default-features = false, features = ["bundled-sqlcipher-vendored-openssl"] }
-objc2 = "=0.6.4"
+objc2 = "=0.6.5"
 objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSString"] }
 objc2-local-authentication = { version = "=0.3.2", default-features = false, features = ["std", "LAContext"] }
 open = "=5.4.0"
-pdf-extract = "=0.12.0"
-proptest = "=1.11.0"
+pdf-extract = "=0.12.1"
+proptest = "=1.12.0"
 quick-xml = "=0.41.0"
-regex = "=1.13.1"
-reqwest = { version = "=0.13.4", default-features = false, features = ["json", "query", "rustls", "system-proxy"] }
+regex = "=1.13.2"
+reqwest = { version = "=0.13.5", default-features = false, features = ["json", "query", "rustls", "system-proxy"] }
 ring = "=0.17.14"
-rustix = { version = "=1.1.4", features = ["fs"] }
-scraper = "=0.27.0"
+rustix = { version = "=1.1.6", features = ["fs"] }
+scraper = "=0.29.0"
 security-framework = "=3.7.0"
-serde = { version = "=1.0.228", features = ["derive"] }
-serde_json = "=1.0.150"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
 serde-saphyr = { version = "=1.0.1", default-features = false, features = ["deserialize"] }
-sha2 = "=0.11.0"
-sqlx = { version = "=0.9.0", default-features = false, features = ["runtime-tokio", "tls-rustls", "sqlite", "migrate", "chrono", "macros"] }
+sha2 = "=0.11.1"
+sqlx = { version = "=0.9.1", default-features = false, features = ["runtime-tokio", "tls-rustls", "sqlite", "migrate", "chrono", "macros"] }
 tauri = { version = "=2.11.6", features = ["tray-icon"] }
 tauri-build = { version = "=2.6.3", features = [] }
-tauri-plugin-dialog = "=2.7.1"
-tauri-plugin-notification = "=2.3.3"
-tauri-plugin-shell = "=2.3.5"
+tauri-plugin-dialog = "=2.7.3"
+tauri-plugin-notification = "=2.4.0"
+tauri-plugin-shell = "=2.3.6"
 tempfile = "=3.27.0"
-thiserror = "=2.0.18"
-tokenizers = { version = "=0.23.1", default-features = false, features = ["onig"] }
-tokio = { version = "=1.53.0", features = ["full"] }
+thiserror = "=2.0.21"
+tokenizers = { version = "=0.23.2", default-features = false, features = ["onig"] }
+tokio = { version = "=1.54.1", features = ["full"] }
 tracing = "=0.1.44"
 tracing-subscriber = { version = "=0.3.23", features = ["env-filter"] }
-url = "=2.5.8"
+url = "=2.5.9"
 urlencoding = "=2.1.3"
-uuid = { version = "=1.24.0", features = ["v4"] }
+uuid = { version = "=1.29.3", features = ["v4"] }
 windows-native-keyring-store = { version = "=1.1.0", default-features = false }
 windows-sys = { version = "=0.61.2", features = ["Wdk_Foundation", "Wdk_Storage_FileSystem", "Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Threading"] }
 wiremock = "=0.6.5"
-zeroize = "=1.9.0"
-zip = { version = "=8.6.0", default-features = false, features = ["deflate"] }
+zeroize = "=1.9.2"
+zip = { version = "=9.3.0", default-features = false, features = ["deflate"] }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
@@ -180,6 +180,31 @@ collection_is_never_read = "allow"
 manual_pattern_char_comparison = "allow"
 unnecessary_debug_formatting = "allow"
 unnecessary_cast = "allow"
+
+# Line tables keep file and line numbers in panics and backtraces while cutting
+# debug info size, link time, and target directory size for debug and test builds.
+[profile.dev]
+debug = "line-tables-only"
+
+# Tests run SQLite migrations, regex compilation, and property generation
+# thousands of times. Optimize only those dependencies so debug and test builds
+# keep fast compiles and full debug assertions for workspace code. SQLite stays
+# at opt-level 1 because higher levels add far more cold compile time than they
+# save in test time.
+[profile.dev.package.libsqlite3-sys]
+opt-level = 1
+
+[profile.dev.package.regex-automata]
+opt-level = 3
+
+[profile.dev.package.regex-syntax]
+opt-level = 3
+
+[profile.dev.package.aho-corasick]
+opt-level = 3
+
+[profile.dev.package.proptest]
+opt-level = 3
 
 [profile.release]
 lto = "thin"

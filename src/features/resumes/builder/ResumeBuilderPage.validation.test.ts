@@ -1,5 +1,5 @@
 /** Proves builder requirements preserve truthful optional work and education history. */
-
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
   canProceedResumeBuilderStep,

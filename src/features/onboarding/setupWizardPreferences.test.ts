@@ -1,5 +1,5 @@
 /** Verifies first-run search defaults and concise review summaries. */
-
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
   applyReviewVolumePreference,

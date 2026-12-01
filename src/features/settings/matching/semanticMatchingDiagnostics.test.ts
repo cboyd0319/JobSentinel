@@ -1,4 +1,5 @@
 /** Validates model diagnostics and native-reviewed lifecycle command responses. */
+// @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { invoke } from "@tauri-apps/api/core";
 import {

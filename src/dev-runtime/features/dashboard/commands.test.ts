@@ -1,5 +1,5 @@
 /** Verifies deterministic browser-development dashboard command projections. */
-
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { mockConfig, mockJobs } from "../../mocks/data";
 import { handleMockDashboardCommand } from "./commands";

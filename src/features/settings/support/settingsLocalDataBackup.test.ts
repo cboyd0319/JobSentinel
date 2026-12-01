@@ -1,5 +1,5 @@
 /** Verifies local Settings backup parsing preserves only validated configuration. */
-
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import type { Config } from "../config/SettingsConfig";
 import {
