@@ -20,7 +20,10 @@ Last updated: 2026-12-02
 - Head `54086a24` merges `main` at `d8d0beb1` (PR #401: dependency and security updates and gate speed work)
   and passed `verify:full` and the all-features Rust lane in the same kind of container:
   [evidence](evidence/v3-release-candidate-2026-12-02.json).
-  macOS and Windows are not yet rerun on either head.
+- Head `a7aec30f` adds faster database setup in Rust tests and exact scheduler policy-gate assertions,
+  both test-only, and passed the same two lanes in 554 s and 502 s against 980 s and 988 s:
+  [evidence](evidence/v3-release-candidate-2026-12-02-test-speed.json).
+  macOS and Windows are not yet rerun on any of these heads.
 - Qualification: a draft built by the [local release route](../developer/RELEASING.md#local-release-route),
   with no hosted runner, then R1 Stability → R2 Performance → R3 Security on that draft, per the
   [R1 plan](../plans/v3/evaluation-and-release-bar.md#r1-stability-plan).
