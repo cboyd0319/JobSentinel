@@ -324,8 +324,7 @@ mod tests {
     #[tokio::test]
     async fn config_backed_source_toggle_updates_runtime_config_and_disk() {
         let runtime_config = RwLock::new(create_health_toggle_test_config());
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let temp_dir = tempfile::tempdir().unwrap();
         let config_path = temp_dir.path().join("config.json");
 

@@ -356,8 +356,7 @@ mod tests {
 
     #[tokio::test]
     async fn opening_a_case_creates_one_safe_local_snapshot_for_an_existing_job() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let mut job = test_job(
             "case-office-assistant",
             "Office Assistant",
@@ -402,8 +401,7 @@ mod tests {
 
     #[tokio::test]
     async fn opening_a_case_rejects_missing_or_invalid_job_references() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
 
         assert!(open_opportunity_case(&database, "", 60).await.is_err());
         assert!(open_opportunity_case(&database, "missing-job", 60)

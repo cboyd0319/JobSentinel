@@ -28,8 +28,7 @@ async fn setup_test_env() -> (Arc<Database>, Arc<Config>, TempDir) {
     let temp_dir = TempDir::new().unwrap();
 
     // Use in-memory database for speed
-    let db = Database::connect_memory().await.unwrap();
-    db.migrate().await.unwrap();
+    let db = Database::connect_migrated_memory_fixture().await.unwrap();
     let database = Arc::new(db);
 
     let config = Arc::new(create_test_config());

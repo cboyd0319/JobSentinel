@@ -12,7 +12,7 @@ keywords.workspace = true
 categories.workspace = true
 
 [features]
-test-support = []
+test-support = ["sqlx/sqlite-deserialize"]
 
 [dependencies]
 anyhow.workspace = true

@@ -13,10 +13,9 @@ fn jobswithgpt_smoke_config(endpoint: &str) -> Config {
 
 #[tokio::test]
 async fn jobswithgpt_smoke_reports_provider_review_before_endpoint_checks() {
-    let db = Database::connect_memory()
+    let db = Database::connect_migrated_memory_fixture()
         .await
         .expect("test database should connect");
-    db.migrate().await.expect("test database should migrate");
     let config = jobswithgpt_smoke_config("http://example.com/mcp");
 
     let result = run_smoke_test(&db, &config, "jobswithgpt")
@@ -34,8 +33,7 @@ async fn jobswithgpt_smoke_reports_provider_review_before_endpoint_checks() {
 
 #[tokio::test]
 async fn jobswithgpt_smoke_uses_local_request_history_without_provider_contact() {
-    let db = Database::connect_memory().await.unwrap();
-    db.migrate().await.unwrap();
+    let db = Database::connect_migrated_memory_fixture().await.unwrap();
     let config = jobswithgpt_smoke_config("https://example.test/jobs");
 
     let result = run_smoke_test(&db, &config, "jobswithgpt").await.unwrap();
@@ -50,10 +48,9 @@ async fn jobswithgpt_smoke_uses_local_request_history_without_provider_contact()
 
 #[tokio::test]
 async fn restricted_smoke_test_is_unavailable_without_distinct_reviewed_scope() {
-    let db = Database::connect_memory()
+    let db = Database::connect_migrated_memory_fixture()
         .await
         .expect("test database should connect");
-    db.migrate().await.expect("test database should migrate");
     let config = jobswithgpt_smoke_config("https://example.test/jobs");
 
     let result = run_smoke_test(&db, &config, "indeed")
@@ -79,8 +76,7 @@ async fn restricted_smoke_test_is_unavailable_without_distinct_reviewed_scope() 
 
 #[tokio::test]
 async fn retired_yc_startup_smoke_stops_locally() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let config = minimal_test_config();
 
     let result = run_smoke_test(&database, &config, "yc_startup")
@@ -98,10 +94,8 @@ async fn retired_yc_startup_smoke_stops_locally() {
 
 #[tokio::test]
 async fn public_ats_smoke_stops_before_network_without_current_governance() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
-    let credential_database = Database::connect_memory().await.unwrap();
-    credential_database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
+    let credential_database = Database::connect_migrated_memory_fixture().await.unwrap();
     let credentials =
         CredentialService::with_fixed_master_key(credential_database.credentials(), [7; 32]);
     let config = minimal_test_config();
@@ -130,8 +124,7 @@ async fn public_ats_smoke_stops_before_network_without_current_governance() {
 async fn renderer_and_legacy_booleans_cannot_authorize_restricted_health_checks() {
     let mut config = jobswithgpt_smoke_config("https://example.test/jobs");
     config.restricted_source_acknowledgements.dice = true;
-    let db = Database::connect_memory().await.unwrap();
-    db.migrate().await.unwrap();
+    let db = Database::connect_migrated_memory_fixture().await.unwrap();
 
     let result = run_smoke_test(&db, &config, "dice").await.unwrap();
 
@@ -146,10 +139,8 @@ async fn renderer_and_legacy_booleans_cannot_authorize_restricted_health_checks(
 
 #[tokio::test]
 async fn missing_usajobs_governance_stops_before_smoke_credential_access() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
-    let credential_database = Database::connect_memory().await.unwrap();
-    credential_database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
+    let credential_database = Database::connect_migrated_memory_fixture().await.unwrap();
     let credentials =
         CredentialService::with_fixed_master_key(credential_database.credentials(), [7; 32]);
     credential_database.close().await;
@@ -172,10 +163,8 @@ async fn missing_usajobs_governance_stops_before_smoke_credential_access() {
 
 #[tokio::test]
 async fn disabled_or_email_less_usajobs_smoke_skips_before_governance_and_credentials() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
-    let credential_database = Database::connect_memory().await.unwrap();
-    credential_database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
+    let credential_database = Database::connect_migrated_memory_fixture().await.unwrap();
     let credentials =
         CredentialService::with_fixed_master_key(credential_database.credentials(), [7; 32]);
     credential_database.close().await;
@@ -205,8 +194,7 @@ async fn disabled_or_email_less_usajobs_smoke_skips_before_governance_and_creden
 
 #[tokio::test]
 async fn remoteok_smoke_stops_before_network_without_current_governance() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let mut config = minimal_test_config();
     config.remoteok.enabled = true;
 
@@ -227,8 +215,7 @@ async fn remoteok_smoke_stops_before_network_without_current_governance() {
 
 #[tokio::test]
 async fn disabled_remoteok_smoke_skips_before_governance_and_network() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let config = minimal_test_config();
 
     let result = run_smoke_test(&database, &config, "remoteok")
@@ -248,8 +235,7 @@ async fn disabled_remoteok_smoke_skips_before_governance_and_network() {
 
 #[tokio::test]
 async fn weworkremotely_smoke_stops_before_network_without_current_governance() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let mut config = minimal_test_config();
     config.weworkremotely.enabled = true;
 
@@ -270,8 +256,7 @@ async fn weworkremotely_smoke_stops_before_network_without_current_governance() 
 
 #[tokio::test]
 async fn disabled_weworkremotely_smoke_skips_before_governance_and_network() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let config = minimal_test_config();
 
     let result = run_smoke_test(&database, &config, "weworkremotely")
@@ -291,8 +276,7 @@ async fn disabled_weworkremotely_smoke_skips_before_governance_and_network() {
 
 #[tokio::test]
 async fn hn_hiring_smoke_stops_before_network_without_current_governance() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let mut config = minimal_test_config();
     config.hn_hiring.enabled = true;
 
@@ -313,8 +297,7 @@ async fn hn_hiring_smoke_stops_before_network_without_current_governance() {
 
 #[tokio::test]
 async fn disabled_hn_hiring_smoke_skips_before_governance_and_network() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let config = minimal_test_config();
 
     let result = run_smoke_test(&database, &config, "hn_hiring")

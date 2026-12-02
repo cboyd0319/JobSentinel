@@ -26,8 +26,7 @@ fn grant(operation: SourceOperation, permission: SourcePermission) -> SourceGran
 
 #[tokio::test]
 async fn user_source_action_governance_is_installed_with_graph_lineage() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
 
     install_user_source_actions(&database).await.unwrap();
 
@@ -50,8 +49,7 @@ async fn user_source_action_governance_is_installed_with_graph_lineage() {
 
 #[tokio::test]
 async fn user_source_action_authorization_requires_the_persisted_exact_grant() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     install_user_source_actions(&database).await.unwrap();
     let today = NaiveDate::from_ymd_opt(2026, 7, 19).unwrap();
 
@@ -104,8 +102,7 @@ async fn user_source_action_authorization_requires_the_persisted_exact_grant() {
 
 #[tokio::test]
 async fn visible_page_capture_requires_persisted_pairing_authority() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     install_user_source_actions(&database).await.unwrap();
     let today = NaiveDate::from_ymd_opt(2026, 7, 19).unwrap();
 
@@ -141,8 +138,7 @@ async fn visible_page_capture_requires_persisted_pairing_authority() {
 
 #[tokio::test]
 async fn smart_paste_and_applied_logging_use_distinct_persisted_authority() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     install_user_source_actions(&database).await.unwrap();
     let today = NaiveDate::from_ymd_opt(2026, 7, 19).unwrap();
 
@@ -195,8 +191,7 @@ async fn smart_paste_and_applied_logging_use_distinct_persisted_authority() {
 
 #[tokio::test]
 async fn startup_installs_other_source_governance_after_one_source_conflicts() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let mut conflict = usajobs_policy().unwrap();
     conflict.policy_ref = "conflicting-usajobs-policy".to_string();
     set_source_policy(&database, &conflict).await.unwrap();

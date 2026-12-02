@@ -215,8 +215,9 @@ mod tests {
     #[tokio::test]
     async fn public_review_recollects_inventory_before_revalidation() {
         let root = tempfile::tempdir().expect("root");
-        let database = Database::connect_memory().await.expect("database");
-        database.migrate().await.expect("migrations");
+        let database = Database::connect_migrated_memory_fixture()
+            .await
+            .expect("database");
         let state = collect_installed_update_state(&database, root.path())
             .await
             .expect("inventory");

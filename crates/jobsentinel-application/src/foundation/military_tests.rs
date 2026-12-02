@@ -56,8 +56,7 @@ async fn confirmed_context() -> (
     ResumeEvidenceSnapshot,
     ResumeEvidenceCitation,
 ) {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     database
         .insert_job_if_new(&test_job("job-military", "Support Specialist", "Example"))
         .await

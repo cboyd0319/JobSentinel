@@ -327,8 +327,7 @@ mod tests {
 
     #[tokio::test]
     async fn shutdown_before_bootstrap_cycle_prevents_work() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let scheduler = Scheduler::new(Arc::new(Config::first_run()), Arc::new(database));
         scheduler.shutdown().unwrap();
 

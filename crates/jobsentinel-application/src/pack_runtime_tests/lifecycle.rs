@@ -4,8 +4,7 @@ use super::*;
 
 #[tokio::test]
 async fn verified_artifact_is_privately_persisted_for_review_without_activation() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, envelope) = signed_source_pack(1);
 
@@ -69,8 +68,7 @@ async fn verified_artifact_is_privately_persisted_for_review_without_activation(
 
 #[tokio::test]
 async fn activation_rereads_and_self_tests_the_owned_artifact_after_explicit_review() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, envelope) = signed_source_pack(1);
     let staged = stage_pack_artifact(
@@ -108,8 +106,7 @@ async fn activation_rereads_and_self_tests_the_owned_artifact_after_explicit_rev
 
 #[tokio::test]
 async fn disabled_pack_requires_fresh_artifact_proof_before_reenable() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, _) = signed_source_pack(1);
     let active = stage_and_activate(&database, artifact_root.path(), &publisher, 1).await;
@@ -142,8 +139,7 @@ async fn disabled_pack_requires_fresh_artifact_proof_before_reenable() {
 
 #[tokio::test]
 async fn rollback_revalidates_the_retained_artifact_before_swapping_releases() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, _) = signed_source_pack(1);
     stage_and_activate(&database, artifact_root.path(), &publisher, 1).await;
@@ -174,8 +170,7 @@ async fn rollback_revalidates_the_retained_artifact_before_swapping_releases() {
 
 #[tokio::test]
 async fn invalid_rollback_artifact_is_unlinked_and_quarantined() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, _) = signed_source_pack(1);
     stage_and_activate(&database, artifact_root.path(), &publisher, 1).await;
@@ -226,8 +221,7 @@ async fn invalid_rollback_artifact_is_unlinked_and_quarantined() {
 
 #[tokio::test]
 async fn uninstall_preserves_the_tombstone_and_deletes_only_owned_artifacts() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, _) = signed_source_pack(1);
     stage_and_activate(&database, artifact_root.path(), &publisher, 1).await;
@@ -271,8 +265,7 @@ async fn uninstall_preserves_the_tombstone_and_deletes_only_owned_artifacts() {
 
 #[tokio::test]
 async fn failed_artifact_cleanup_is_visible_and_retryable_after_removal() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, _) = signed_source_pack(1);
     let active = stage_and_activate(&database, artifact_root.path(), &publisher, 1).await;

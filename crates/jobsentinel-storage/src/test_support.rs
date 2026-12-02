@@ -1,37 +1,9 @@
 use crate::Database;
 use chrono::Utc;
-use sqlx::{sqlite::SqliteOwnedBuf, SqlitePool};
-use tokio::sync::OnceCell;
+use sqlx::SqlitePool;
 
-/// Serialized in-memory database after one real run of every migration in this test process.
-static MIGRATED_IMAGE: OnceCell<SqliteOwnedBuf> = OnceCell::const_new();
-
-async fn migrated_image() -> &'static [u8] {
-    MIGRATED_IMAGE
-        .get_or_init(|| async {
-            let database = Database::connect_memory().await.unwrap();
-            database.migrate().await.unwrap();
-            let mut connection = database.pool().acquire().await.unwrap();
-            connection.serialize(None).await.unwrap()
-        })
-        .await
-}
-
-/// Loads the migrated image instead of replaying every migration, then runs the
-/// normal migrate path so ledger validation, reconciliation, and integrity checks still apply.
 pub(crate) async fn migrated_database() -> Database {
-    let image = SqliteOwnedBuf::try_from(migrated_image().await).unwrap();
-    let database = Database::connect_memory().await.unwrap();
-    database
-        .pool()
-        .acquire()
-        .await
-        .unwrap()
-        .deserialize(None, image, false)
-        .await
-        .unwrap();
-    database.migrate().await.unwrap();
-    database
+    Database::connect_migrated_memory_fixture().await.unwrap()
 }
 
 pub(crate) async fn migrated_pool() -> SqlitePool {

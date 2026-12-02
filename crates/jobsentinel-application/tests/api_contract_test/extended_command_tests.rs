@@ -256,8 +256,7 @@ mod credential_commands {
 
     #[tokio::test]
     async fn test_credential_service_interface_is_noninteractive() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let credentials =
             CredentialService::with_fixed_master_key(database.credentials(), [29_u8; 32]);
 

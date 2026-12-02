@@ -110,8 +110,7 @@ fn rejected_resume_chunk_never_allocates_a_matcher() {
 
 #[tokio::test]
 async fn active_review_uses_current_local_resume_and_preserves_ats() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("resume.txt");
     std::fs::write(&path, "Skills\nRust").unwrap();
@@ -203,8 +202,7 @@ async fn governed_qwen_review_preserves_ats_and_current_evidence() {
             .expect("authorized governed models should download");
     }
     assert!(manager.is_default_semantic_runtime_downloaded());
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("synthetic-resume.txt");
     let fixture = jobsentinel_local_ai::EvalFixtureSet::seed()
@@ -281,8 +279,7 @@ async fn governed_qwen_review_preserves_ats_and_current_evidence() {
 
 #[tokio::test]
 async fn active_ats_and_semantic_evidence_share_capture_through_selection_aba() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let directory = tempfile::tempdir().unwrap();
     let matcher = database.resume_matcher();
     let mut ids = Vec::new();

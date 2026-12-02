@@ -200,8 +200,7 @@ mod tests {
 
     #[tokio::test]
     async fn exact_payload_approval_does_not_bypass_missing_source_governance() {
-        let database = Arc::new(Database::connect_memory().await.unwrap());
-        database.migrate().await.unwrap();
+        let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
         let mut config = minimal_test_config();
         config.title_allowlist = vec!["Case Manager".to_string()];
         config.jobswithgpt_endpoint = "https://api.jobswithgpt.example/mcp".to_string();

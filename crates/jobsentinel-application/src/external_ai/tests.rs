@@ -43,8 +43,7 @@ fn request() -> ExternalAiCommandRequest {
 }
 
 async fn database() -> Database {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let mut job = jobsentinel_domain::Job::newly_discovered(
         "Security Analyst",
         "Example Co",

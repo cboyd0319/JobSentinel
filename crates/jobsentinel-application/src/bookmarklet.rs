@@ -210,8 +210,7 @@ mod tests {
 
     #[tokio::test]
     async fn storage_adapter_rechecks_the_installed_visible_capture_contract() {
-        let database = Arc::new(Database::connect_memory().await.unwrap());
-        database.migrate().await.unwrap();
+        let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
         crate::source_governance::install_user_source_actions(&database)
             .await
             .unwrap();
@@ -244,8 +243,7 @@ mod tests {
 
     #[tokio::test]
     async fn storage_adapter_rejects_credential_text_before_job_storage() {
-        let database = Arc::new(Database::connect_memory().await.unwrap());
-        database.migrate().await.unwrap();
+        let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
         let repository = StorageBookmarkletRepository {
             database: database.clone(),
         };

@@ -191,8 +191,7 @@ mod tests {
 
     #[tokio::test]
     async fn local_recovery_report_is_bounded_offline_and_keychain_free() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let config = Config::first_run();
         let credentials =
             CredentialService::with_fixed_master_key(database.credentials(), [3_u8; 32]);
@@ -245,8 +244,7 @@ mod tests {
 
     #[tokio::test]
     async fn cleanup_returns_a_fresh_local_report_without_network() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
 
         let report = run_local_storage_cleanup(&database).await.unwrap();
 

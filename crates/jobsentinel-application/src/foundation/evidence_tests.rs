@@ -26,8 +26,7 @@ fn user_confirmation(case_file_id: &str, evidence_id: &str) -> CaseFileEventInpu
 
 #[tokio::test]
 async fn application_requires_explicit_exact_resume_evidence_confirmation() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     database
         .insert_job_if_new(&test_job("job-1", "Office Assistant", "Example"))
         .await
@@ -149,8 +148,7 @@ pub(super) async fn confirm_field(
 }
 #[tokio::test]
 async fn packet_claim_uses_only_current_user_confirmed_local_evidence() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     database
         .insert_job_if_new(&test_job("job-packet", "Office Assistant", "Example"))
         .await
@@ -232,8 +230,7 @@ async fn packet_claim_uses_only_current_user_confirmed_local_evidence() {
 
 #[tokio::test]
 async fn packet_claim_rejects_stale_draft_tampered_and_unconfirmed_evidence() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     database
         .insert_job_if_new(&test_job("job-guards", "Office Assistant", "Example"))
         .await
@@ -359,8 +356,7 @@ async fn packet_claim_rejects_stale_draft_tampered_and_unconfirmed_evidence() {
 
 #[tokio::test]
 async fn packet_claim_rejects_invalid_identity_text_and_citation_sets() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     database
         .insert_job_if_new(&test_job("job-inputs", "Office Assistant", "Example"))
         .await

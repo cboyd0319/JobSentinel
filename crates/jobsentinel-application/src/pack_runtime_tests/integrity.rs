@@ -3,8 +3,7 @@ use super::*;
 
 #[tokio::test]
 async fn altered_owned_artifact_is_quarantined_instead_of_activated() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, envelope) = signed_source_pack(1);
     let staged = stage_pack_artifact(
@@ -52,8 +51,7 @@ async fn altered_owned_artifact_is_quarantined_instead_of_activated() {
 
 #[tokio::test]
 async fn altered_disabled_artifact_cannot_be_reenabled() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, _) = signed_source_pack(1);
     let active = stage_and_activate(&database, artifact_root.path(), &publisher, 1).await;
@@ -88,8 +86,7 @@ async fn altered_disabled_artifact_cannot_be_reenabled() {
 async fn symlinked_artifact_root_is_rejected_without_writing_outside_app_storage() {
     use std::os::unix::fs::symlink;
 
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let owner = tempfile::tempdir().unwrap();
     let outside = tempfile::tempdir().unwrap();
     let artifact_root = owner.path().join("pack-artifacts");
@@ -123,8 +120,7 @@ async fn symlinked_artifact_root_is_rejected_without_writing_outside_app_storage
 async fn symlinked_artifact_parent_cannot_redirect_uninstall_cleanup() {
     use std::os::unix::fs::symlink;
 
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let outside = tempfile::tempdir().unwrap();
     let (publisher, _) = signed_source_pack(1);
@@ -157,8 +153,7 @@ async fn symlinked_artifact_parent_cannot_redirect_uninstall_cleanup() {
 async fn symlinked_active_artifact_parent_is_an_integrity_failure() {
     use std::os::unix::fs::symlink;
 
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let outside = tempfile::tempdir().unwrap();
     let (publisher, _) = signed_source_pack(1);
@@ -191,8 +186,7 @@ async fn symlinked_active_artifact_parent_is_an_integrity_failure() {
 #[tokio::test]
 async fn corrupt_upgrade_preserves_active_and_disabled_streams() {
     for disabled in [false, true] {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let root = tempfile::tempdir().unwrap();
         let (publisher, _) = signed_source_pack(1);
         let active = stage_and_activate(&database, root.path(), &publisher, 1).await;
@@ -252,8 +246,7 @@ async fn corrupt_upgrade_preserves_active_and_disabled_streams() {
 
 #[tokio::test]
 async fn disabled_upgrade_review_stays_disabled() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let root = tempfile::tempdir().unwrap();
     let (publisher, _) = signed_source_pack(1);
     let active = stage_and_activate(&database, root.path(), &publisher, 1).await;

@@ -198,8 +198,7 @@ mod tests {
 
     #[tokio::test]
     async fn application_operations_create_and_reuse_a_sanitized_case() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         database
             .insert_job_if_new(&test_job("job-1", "Office Assistant", "Example"))
             .await
@@ -228,8 +227,7 @@ mod tests {
 
     #[tokio::test]
     async fn application_validation_rejects_mismatched_event_metadata() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let error = record_case_file_event(
             &database,
             &CaseFileEventInput {
@@ -268,8 +266,7 @@ mod tests {
 
     #[tokio::test]
     async fn source_consent_operations_fail_closed_and_revoke_locally() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let context = consent_context();
         set_source_policy(
             &database,
@@ -316,8 +313,7 @@ mod tests {
 
     #[tokio::test]
     async fn source_actions_require_a_governed_manifest_and_current_policy() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let today = chrono::NaiveDate::from_ymd_opt(2026, 7, 20).unwrap();
 
         assert_eq!(
@@ -412,8 +408,7 @@ mod tests {
 
     #[tokio::test]
     async fn usajobs_governance_never_overwrites_same_or_newer_policy_state() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         install_usajobs(&database).await.unwrap();
         let today = chrono::NaiveDate::from_ymd_opt(2026, 7, 19).unwrap();
 
@@ -441,8 +436,7 @@ mod tests {
             SourceActionDecision::Blocked(SourceStopCondition::PolicyChanged)
         );
 
-        let conflicting_database = Database::connect_memory().await.unwrap();
-        conflicting_database.migrate().await.unwrap();
+        let conflicting_database = Database::connect_migrated_memory_fixture().await.unwrap();
         let mut conflicting = usajobs_policy().unwrap();
         conflicting.request_limit_per_hour = 24;
         conflicting_database

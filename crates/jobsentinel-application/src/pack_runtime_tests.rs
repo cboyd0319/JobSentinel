@@ -311,8 +311,7 @@ fn signed_envelope(
 }
 
 async fn saved_match() -> (Database, String, i64) {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let mut job = test_job("pack-evidence-review", "Office Assistant", "Example");
     job.description = Some("Required: scheduling\nPreferred: CRM".to_string());
     database.insert_job_if_new(&job).await.unwrap();

@@ -147,10 +147,9 @@ fn production_publishers_have_the_approved_exact_authority_ceilings() {
 
 #[tokio::test]
 async fn production_staging_rejects_a_valid_nonproduction_publisher() {
-    let database = jobsentinel_storage::Database::connect_memory()
+    let database = jobsentinel_storage::Database::connect_migrated_memory_fixture()
         .await
         .unwrap();
-    database.migrate().await.unwrap();
     let data_dir = tempfile::tempdir().unwrap();
     let runtime = PackRuntimeEnvironment::for_data_dir(data_dir.path());
     let (_, envelope) = signed_source_pack(1);
@@ -170,10 +169,9 @@ async fn production_staging_rejects_a_valid_nonproduction_publisher() {
 async fn production_region_staging_rejects_fixture_signatures_even_with_enrolled_id() {
     use jobsentinel_domain::signed_packs::parse_signed_pack_release;
 
-    let database = jobsentinel_storage::Database::connect_memory()
+    let database = jobsentinel_storage::Database::connect_migrated_memory_fixture()
         .await
         .unwrap();
-    database.migrate().await.unwrap();
     let data_dir = tempfile::tempdir().unwrap();
     let runtime = PackRuntimeEnvironment::for_data_dir(data_dir.path());
     let (mut fixture_key, original) = super::signed_region_pack(1);
