@@ -19,7 +19,7 @@ Add the closest parser, compiler, linter, or focused test for the owner.
 
 | Change | Required checks |
 | ------ | --------------- |
-| Harness, init, state, scripts, validation | `npm run harness:check`, `npm run test:scripts`, launcher contract tests |
+| Harness, init, state, scripts, validation | `npm run harness:check`, `npm run test:scripts`, `npm run lint:scripts` for `scripts/**/*.{js,mjs}`, launcher contract tests |
 | Documentation or copy | `npm run lint:docs`, `npm run lint:language` |
 | Frontend source or config | `npm run lint:architecture`, `npm run typecheck`, `npm run lint`, closest Vitest test |
 | Cross-component UI behavior | Frontend checks plus `npm run doctor:e2e` and affected Playwright journey |
