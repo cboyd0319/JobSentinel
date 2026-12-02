@@ -1,3 +1,4 @@
+// Verifies the full gate step list, lane planning, and failure handling of the orchestrator.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

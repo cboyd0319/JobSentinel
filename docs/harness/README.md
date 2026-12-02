@@ -1,3 +1,5 @@
+<!-- Describes the harness operating model, its canonical owners, and its verification commands. -->
+
 # JobSentinel Harness
 
 The harness is the repository-owned system that makes work discoverable,

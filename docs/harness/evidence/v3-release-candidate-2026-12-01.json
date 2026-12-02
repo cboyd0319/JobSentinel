@@ -1,0 +1,69 @@
+{
+  "schema": "jobsentinel.feature_evidence.v1",
+  "feature_id": "v3-release-candidate",
+  "behavior": "Prepare the preserved v3.0 core with required shared fixes and release engineering, keeping Next enhancements outside the candidate.",
+  "result": "partial",
+  "verified_at": "2026-12-01T23:50:16Z",
+  "revision": "d00406eadac728f7728fa8f69c187a3525b4f4a8",
+  "platform": "Ubuntu 24.04.5 LTS x86_64 cloud container, Linux 6.18.44, running as root; Rust 1.97.1; Node 24.18.0; npm 12.0.1; Vale 3.15.1",
+  "scope": "First full local gate of the candidate on Linux, plus the three fixes it required. Not release qualification and not a Linux desktop runtime test.",
+  "gate_tree_sha256": "1d807ab1aa9a7f118998dc2e752527cfcd4a9a9e74b9fdefbb764517440dbdc9",
+  "post_gate_changes": "gate_tree_sha256 is the SHA-256 of `git ls-tree -r` at the gated commit. After the gate, only this record, docs/harness/current-status.md and scripts/harness/state/feature-list.json changed.",
+  "decisions": [
+    "User, 2026-12-01: verify the candidate read-only on a fresh Linux cloud environment, then apply every fix the run identified, including evidence records."
+  ],
+  "changes": [
+    "crates/jobsentinel-platform/src/private_files.rs: the tree walk now compares rustix Mode values instead of widening `st_mode` with `u32::from`. `st_mode` is u32 on Linux and u16 on macOS, so the widening failed `clippy --workspace -- -D warnings` on Linux at 59e00de1. The two `PRIVATE_*_MODE_BITS` constants are gone.",
+    "Two tests chmod a file to 0o000 and expect a read failure. A privileged user ignores mode bits, so each now skips the unreadable-file case and prints a notice when the file still opens: unreadable_bundle_member_removes_already_copied_files (jobsentinel-storage) and model_cache_health_rejects_symlinks_and_unreadable_files (jobsentinel-local-ai, all features only).",
+    ".gitignore: ignore the linux, macOS and windows copies under src-tauri/gen/schemas. Each build writes one that is byte-identical to the tracked desktop-schema.json; the Linux copy left the tree dirty. macOS-schema.json is untracked and removed from the repo-artifacts allowlist."
+  ],
+  "commands": [
+    {
+      "command": "./init.sh",
+      "exit_status": 0,
+      "relevant_result": "Doctor reported 0 warnings on the pinned toolchain; harness validation and the 12-test startup smoke passed.",
+      "caveat": "Run at 59e00de1, before the fixes."
+    },
+    {
+      "command": "npm run verify:full",
+      "exit_status": 0,
+      "relevant_result": "Script tests 981/981, frontend 3378/3378 in 288 files, 10 e2e smoke journeys with 0 unexpected, Rust 38 suites 3567 passed 0 failed 20 ignored.",
+      "caveat": "Run at d00406ea from 2026-12-01T23:03Z to 23:29Z; it also exited 0 at 2cc858c6. The same gate exited 101 at clippy on 59e00de1. As root, the unreadable-file case in jobsentinel-storage is skipped with a notice."
+    },
+    {
+      "command": "node scripts/dev/run-cargo.mjs test --workspace --all-features",
+      "exit_status": 0,
+      "relevant_result": "Rust 38 suites 3709 passed 0 failed 37 ignored.",
+      "caveat": "Run at d00406ea, ending 2026-12-01T23:50Z; it also exited 0 at 2cc858c6. On 59e00de1 this lane exited 101 with exactly the two root-sensitive tests failing across 38 targets under --no-fail-fast. As root, both unreadable-file cases are skipped with a notice."
+    },
+    {
+      "command": "setpriv --reuid=65534 --regid=65534 --clear-groups <test binary> <test name>",
+      "exit_status": 0,
+      "relevant_result": "Both root-sensitive tests passed as an unprivileged user with no skip notice, before the fixes at 59e00de1 and after them at d00406ea, so the product code was correct and the unreadable-file cases still run for ordinary users.",
+      "caveat": "The two named tests only. The same binaries print the skip notice when run as root."
+    },
+    {
+      "command": "npm run harness:check && npm run lint:bloat && npm run lint:security && npm run test:scripts",
+      "exit_status": 0,
+      "relevant_result": "Passed on the fixed tree after npm run clean:generated removed dist, storybook-static and test-results left by the earlier gate.",
+      "caveat": "lint:bloat fails while those build outputs exist, as designed."
+    }
+  ],
+  "review": {
+    "independent": true,
+    "scope": "Fresh-context adversarial review of 2cc858c6 and the first version of this record: accept with follow-ups, no blocker. Its suggestions were applied in d00406ea: the Mode comparison in place of a lint allow, skip notices in both tests, and wording here. It found no other root-sensitive tests. d00406ea itself was checked by the implementing agent only."
+  },
+  "unproven": [
+    "Linux desktop runtime, the planned ARM64 UTM guest and x86_64 cross-builds; this container is not a release platform.",
+    "macOS and Windows after d00406ea; the Mode comparison and test guards were not compiled there."
+  ],
+  "follow_ups_v3_0_1": [
+    "Run the Rust test lanes as a non-root user in container environments so permission tests are exercised."
+  ],
+  "pending": [
+    "Push tag v3.0.0, build all three platforms locally and create the verified draft.",
+    "Toolchains, x86_64 cross-builds and isolated launchers in the Windows 11 and Ubuntu guests; universal macOS build; qualification signatures, OS signing and notarization.",
+    "R1 Stability, R2 Performance and R3 Security on the draft, then publication.",
+    "Tag push, VM provisioning, draft upload, signing and publication require explicit authority."
+  ]
+}

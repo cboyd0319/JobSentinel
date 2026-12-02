@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-
+// Plans the verification commands that a set of changed repository paths requires.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";

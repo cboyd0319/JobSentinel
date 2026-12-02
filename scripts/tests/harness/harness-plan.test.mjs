@@ -1,3 +1,4 @@
+// Verifies harness plan routing from changed paths to verification commands.
 import assert from "node:assert/strict";
 import test from "node:test";
 

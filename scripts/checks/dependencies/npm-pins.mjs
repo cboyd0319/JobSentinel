@@ -1,3 +1,4 @@
+// Checks that npm dependencies, overrides, and lockfile entries use exact stable version pins.
 import { existsSync } from "node:fs";
 
 import { npmOverrideDependencyPins } from "../../lib/dependency/npm-overrides.mjs";

@@ -1,3 +1,5 @@
+/** Resolves browser-development mock invoke delay, failure, and response controls. */
+
 const MOCK_INVOKE_CONTROLS_KEY = "jobsentinel.mockInvokeControls.v1";
 const MAX_MOCK_DELAY_MS = 30_000;
 

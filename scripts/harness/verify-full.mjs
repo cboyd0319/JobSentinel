@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-
+// Runs the full local verification gate in concurrent lanes or serially and reports step durations.
 import { spawn, spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

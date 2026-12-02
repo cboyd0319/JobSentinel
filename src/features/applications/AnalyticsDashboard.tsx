@@ -1,3 +1,5 @@
+/** Renders application analytics charts and summary statistics. */
+
 import type { Dispatch, SetStateAction } from "react";
 import { Bar } from "recharts/es6/cartesian/Bar";
 import { CartesianGrid } from "recharts/es6/cartesian/CartesianGrid";
