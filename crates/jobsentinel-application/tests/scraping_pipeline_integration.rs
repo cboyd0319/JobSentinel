@@ -17,8 +17,7 @@ use support::{test_config as create_test_config, test_job};
 #[tokio::test]
 async fn test_pipeline_empty_config_completes_successfully() {
     let config = Arc::new(create_test_config());
-    let db = Database::connect_memory().await.unwrap();
-    db.migrate().await.unwrap();
+    let db = Database::connect_migrated_memory_fixture().await.unwrap();
     let database = Arc::new(db);
 
     let scheduler = Scheduler::new(Arc::clone(&config), Arc::clone(&database));
@@ -57,8 +56,7 @@ async fn test_scoring_engine_integration() {
 
 #[tokio::test]
 async fn test_database_upsert_pipeline() {
-    let db = Database::connect_memory().await.unwrap();
-    db.migrate().await.unwrap();
+    let db = Database::connect_migrated_memory_fixture().await.unwrap();
 
     let mut job = Job {
         url: "https://example.com/job".to_string(),
@@ -92,8 +90,7 @@ async fn test_database_upsert_pipeline() {
 
 #[tokio::test]
 async fn test_pipeline_job_deduplication() {
-    let db = Database::connect_memory().await.unwrap();
-    db.migrate().await.unwrap();
+    let db = Database::connect_migrated_memory_fixture().await.unwrap();
     let database = Arc::new(db);
 
     // Create identical jobs (same hash)
@@ -129,8 +126,7 @@ async fn test_pipeline_job_deduplication() {
 
 #[tokio::test]
 async fn test_pipeline_high_score_filtering() {
-    let db = Database::connect_memory().await.unwrap();
-    db.migrate().await.unwrap();
+    let db = Database::connect_migrated_memory_fixture().await.unwrap();
     let database = Arc::new(db);
 
     // Insert jobs with different scores
@@ -170,8 +166,7 @@ async fn test_pipeline_high_score_filtering() {
 
 #[tokio::test]
 async fn test_pipeline_full_cycle_statistics() {
-    let db = Database::connect_memory().await.unwrap();
-    db.migrate().await.unwrap();
+    let db = Database::connect_migrated_memory_fixture().await.unwrap();
     let database = Arc::new(db);
 
     // Insert multiple jobs
@@ -197,8 +192,7 @@ async fn test_pipeline_full_cycle_statistics() {
 
 #[tokio::test]
 async fn test_pipeline_search_functionality() {
-    let db = Database::connect_memory().await.unwrap();
-    db.migrate().await.unwrap();
+    let db = Database::connect_migrated_memory_fixture().await.unwrap();
 
     // Insert test jobs with searchable content
     let job1 = Job {

@@ -197,10 +197,9 @@ fn newer_writer_formats_are_allowed_only_when_candidate_reads_current_data() {
 #[tokio::test]
 async fn inventory_reads_database_and_refuses_unknown_model_cache() {
     let root = tempfile::tempdir().expect("root");
-    let database = jobsentinel_storage::Database::connect_memory()
+    let database = jobsentinel_storage::Database::connect_migrated_memory_fixture()
         .await
         .expect("database");
-    database.migrate().await.expect("migrations");
     let state = collect_installed_update_state(&database, root.path())
         .await
         .expect("inventory");

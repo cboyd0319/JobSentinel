@@ -220,8 +220,7 @@ mod tests {
 
     #[tokio::test]
     async fn country_routes_fill_limits_after_mismatches_and_keep_unknowns() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let mismatch_one = job(
             "mismatch-one",
             "Country search mismatch one",

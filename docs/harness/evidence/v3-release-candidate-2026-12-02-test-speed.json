@@ -1,0 +1,84 @@
+{
+  "schema": "jobsentinel.feature_evidence.v1",
+  "feature_id": "v3-release-candidate",
+  "behavior": "Prepare the preserved v3.0 core with required shared fixes and release engineering, keeping Next enhancements outside the candidate.",
+  "result": "partial",
+  "verified_at": "2026-12-02T01:56:21Z",
+  "revision": "a7aec30f0a0c07bec25ada4adb257843de8bc203",
+  "platform": "Ubuntu 24.04.5 LTS x86_64 cloud container, Linux 6.18.44, running as root; Rust 1.97.1; Node 24.18.0; npm 12.0.1; Vale 3.15.1",
+  "scope": "Full local gate of the candidate on Linux after two test-only changes: faster database setup in Rust tests and exact scheduler policy-gate assertions. Not release qualification and not a Linux desktop runtime test.",
+  "gate_tree_sha256": "14fa529596ffb7973e933673d7d3969c0f301f9c375605b3578b6478d6859a38",
+  "post_gate_changes": "gate_tree_sha256 is the SHA-256 of `git ls-tree -r` at the gated commit. After the gate, only this record, docs/harness/current-status.md and scripts/harness/state/feature-list.json changed.",
+  "decisions": [
+    "User, 2026-12-02: proceed with removing the cause of slow Rust test execution on the candidate and with making the scheduler tests independent of the network."
+  ],
+  "changes": [
+    "Database::connect_migrated_memory_fixture in crates/jobsentinel-storage/src/connection/test_fixture.rs runs the real migrations once per test process, serializes that database and loads the image into each test database, then runs the normal migrate path so ledger validation, reconciliation and integrity checks still apply. Storage, application and desktop tests that opened an in-memory database and immediately migrated it now use it. It is compiled only for tests and the test-support feature, which now enables the sqlx sqlite-deserialize feature. Production callers of connect_memory are unchanged.",
+    "Ten scheduler tests asserted `jobs_found == 0 || errors.len() > 0`. They now assert the exact policy-skip errors, zero jobs, and that no scraper run or source request was recorded for Greenhouse or Lever. No production code changed.",
+    "The implementing agent traced the default-features test binaries, except the two storage binaries, and found none opening a non-loopback connection: without an installed source policy the governance gate skips each source before a scraper is built. It measured the scheduler tests at 104.8 s with network and 106.8 s in a loopback-only namespace. The coordinating agent did not repeat the trace."
+  ],
+  "commands": [
+    {
+      "command": "npm run verify:full",
+      "exit_status": 0,
+      "relevant_result": "26 of 26 steps in the concurrent mode. Script tests 996/996, frontend 3378/3378 in 288 files, 10 e2e smoke journeys with 0 unexpected, Rust 38 suites 3567 passed 0 failed 20 ignored.",
+      "caveat": "Run at a7aec30f from 2026-12-02T01:34Z to 01:43Z, 554 s against 980 s at 54086a24. Rust test execution took 346 s against 855 s; the storage unit-test binary took 195 s against 513 s and the application one 85 s against 234 s. Available memory stayed above 12.2 GB of 15.7 GB. As root, the unreadable-file case in jobsentinel-storage is skipped with a notice."
+    },
+    {
+      "command": "node scripts/dev/run-cargo.mjs test --workspace --all-features",
+      "exit_status": 0,
+      "relevant_result": "Rust 38 suites 3709 passed 0 failed 37 ignored.",
+      "caveat": "Run at a7aec30f, ending 2026-12-02T01:56Z, 502 s against 988 s at 54086a24. As root, both unreadable-file cases are skipped with a notice."
+    },
+    {
+      "command": "./init.sh",
+      "exit_status": 0,
+      "relevant_result": "Doctor reported 0 warnings on the pinned toolchain; harness validation and the startup smoke passed.",
+      "caveat": "Run on the tree that adds this record."
+    },
+    {
+      "command": "npm run harness:check",
+      "exit_status": 0,
+      "relevant_result": "Harness and state contracts passed with this record linked.",
+      "caveat": "Run on the tree that adds this record."
+    },
+    {
+      "command": "npm run lint:docs",
+      "exit_status": 0,
+      "relevant_result": "Harness check, Markdown lint, link check and prose lint passed.",
+      "caveat": "Run on the tree that adds this record."
+    },
+    {
+      "command": "npm run lint:file-size",
+      "exit_status": 0,
+      "relevant_result": "Hard source limits passed for every governed file.",
+      "caveat": "Run on the tree that adds this record. scraper_cycle_tests.rs is exactly at its 500-line limit."
+    },
+    {
+      "command": "npm run test:scripts",
+      "exit_status": 0,
+      "relevant_result": "Script tests 996/996.",
+      "caveat": "Run on the tree that adds this record."
+    }
+  ],
+  "review": {
+    "independent": false,
+    "scope": "No independent review. The coordinating agent reviewed both worker diffs, then ran the gate and the all-features lane on the combined tree. The container restarted twice during earlier attempts at these runs; available memory was logged every second on the runs recorded here and the restarts could not be reproduced or attributed."
+  },
+  "unproven": [
+    "Linux desktop runtime, the planned ARM64 UTM guest and x86_64 cross-builds; this container is not a release platform.",
+    "macOS and Windows on this head. The fixture and the scheduler assertions were compiled and run on Linux only.",
+    "WebKit e2e journeys on this head.",
+    "The many-URL and duplicate-URL scheduler tests still do not run a real scrape against a local server; that needs a base-URL seam across the jobsentinel-sources boundary."
+  ],
+  "follow_ups_v3_0_1": [
+    "Run the Rust test lanes as a non-root user in container environments so permission tests are exercised.",
+    "The storage unit-test binary still takes about 195 s; profile what remains after the shared migrated image."
+  ],
+  "pending": [
+    "Push tag v3.0.0, build all three platforms locally and create the verified draft.",
+    "Toolchains, x86_64 cross-builds and isolated launchers in the Windows 11 and Ubuntu guests; universal macOS build; qualification signatures, OS signing and notarization.",
+    "R1 Stability, R2 Performance and R3 Security on the draft, then publication.",
+    "Tag push, VM provisioning, draft upload, signing and publication require explicit authority."
+  ]
+}

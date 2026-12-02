@@ -18,8 +18,7 @@ use crate::source_governance::{
 
 #[tokio::test]
 async fn reviewed_public_ats_manifests_authorize_only_their_policy_rates() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     install_greenhouse(&database).await.unwrap();
     install_lever(&database).await.unwrap();
     let today = NaiveDate::from_ymd_opt(2026, 8, 12).unwrap();
@@ -46,8 +45,7 @@ async fn reviewed_public_ats_manifests_authorize_only_their_policy_rates() {
 
 #[tokio::test]
 async fn public_ats_authorization_fails_closed_without_installed_manifests() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let today = NaiveDate::from_ymd_opt(2026, 7, 19).unwrap();
 
     assert!(
@@ -64,8 +62,7 @@ async fn public_ats_authorization_fails_closed_without_installed_manifests() {
 
 #[tokio::test]
 async fn jobswithgpt_stays_disabled_while_provider_policy_is_unresolved() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     install_jobswithgpt(&database).await.unwrap();
     let today = NaiveDate::from_ymd_opt(2026, 7, 19).unwrap();
 

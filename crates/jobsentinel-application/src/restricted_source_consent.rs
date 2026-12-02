@@ -287,8 +287,7 @@ mod tests {
     };
 
     async fn database() -> Database {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         database
     }
 

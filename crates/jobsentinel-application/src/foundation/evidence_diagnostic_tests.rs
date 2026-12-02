@@ -11,8 +11,7 @@ async fn context(
     job_description: &str,
     resume_text: &str,
 ) -> (Database, String, ResumeEvidenceSnapshot) {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let mut job = test_job(job_id, "Security Engineer", "Example");
     job.description = Some(job_description.to_string());
     database.insert_job_if_new(&job).await.unwrap();

@@ -17,8 +17,7 @@ use jobsentinel_storage::Database;
 #[tokio::test]
 async fn dossier_preserves_native_pay_period_and_qualifiers_without_annual_projection() {
     use jobsentinel_domain::{contracts::PayPeriod, ListedPay, PayQualifier};
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let mut job = test_job(
         "dossier-native-pay",
         "Clinic Administrator",
@@ -55,8 +54,7 @@ async fn dossier_preserves_native_pay_period_and_qualifiers_without_annual_proje
 
 #[tokio::test]
 async fn dossier_separates_current_public_ats_evidence_from_unverified_employer_identity() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     install_greenhouse(&database).await.unwrap();
     let mut job = test_job("dossier-current", "Care Coordinator", "Community Care");
     job.source = "greenhouse".to_string();
@@ -134,8 +132,7 @@ async fn dossier_separates_current_public_ats_evidence_from_unverified_employer_
 
 #[tokio::test]
 async fn dossier_preserves_uncertainty_with_mixed_evidence() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     install_greenhouse(&database).await.unwrap();
     let mut stale = test_job("dossier-stale", "Analyst", "Example");
     stale.source = "greenhouse".to_string();
@@ -216,8 +213,7 @@ async fn dossier_preserves_uncertainty_with_mixed_evidence() {
         assert!(!projection.contains(forbidden));
     }
 
-    let missing_database = Database::connect_memory().await.unwrap();
-    missing_database.migrate().await.unwrap();
+    let missing_database = Database::connect_migrated_memory_fixture().await.unwrap();
     let mut missing = test_job("dossier-missing", "Analyst", "Example");
     missing.source = "unreviewed-source".to_string();
     missing_database.insert_job_if_new(&missing).await.unwrap();
@@ -245,8 +241,7 @@ async fn dossier_preserves_uncertainty_with_mixed_evidence() {
 
 #[tokio::test]
 async fn dossier_emits_only_the_canonical_ats_link_without_query_or_fragment_data() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     install_greenhouse(&database).await.unwrap();
     let mut job = test_job("dossier-tokenized-link", "Analyst", "Example");
     job.source = "greenhouse".to_string();
@@ -282,8 +277,7 @@ async fn dossier_emits_only_the_canonical_ats_link_without_query_or_fragment_dat
 
 #[tokio::test]
 async fn dossier_rejects_an_unreviewed_public_host_with_a_greenhouse_shaped_job_id() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     install_greenhouse(&database).await.unwrap();
     let mut job = test_job("dossier-unreviewed-host", "Account Executive", "Example");
     job.source = "greenhouse".to_string();
@@ -309,8 +303,7 @@ async fn dossier_rejects_an_unreviewed_public_host_with_a_greenhouse_shaped_job_
 
 #[tokio::test]
 async fn dossier_rejects_reviewed_ats_hosts_on_unreviewed_ports() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     install_greenhouse(&database).await.unwrap();
     install_lever(&database).await.unwrap();
 

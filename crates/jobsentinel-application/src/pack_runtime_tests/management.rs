@@ -4,8 +4,7 @@ use super::*;
 
 #[tokio::test]
 async fn management_distinguishes_needs_review_from_ready_update() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, first_envelope) = signed_source_pack(1);
     let staged = stage_pack_artifact(
@@ -91,8 +90,7 @@ async fn management_distinguishes_needs_review_from_ready_update() {
 
 #[tokio::test]
 async fn management_retains_quarantined_and_removed_review_without_artifact() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, envelope) = signed_source_pack(1);
     let staged = stage_pack_artifact(
@@ -172,8 +170,7 @@ async fn management_retains_quarantined_and_removed_review_without_artifact() {
 
 #[tokio::test]
 async fn cleanup_attempts_every_removed_release_and_survives_restage() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, _) = signed_source_pack(1);
     stage_and_activate(&database, artifact_root.path(), &publisher, 1).await;

@@ -4,14 +4,12 @@ use super::*;
 use crate::desktop::Database;
 
 async fn test_credentials() -> CredentialService {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     CredentialService::with_fixed_master_key(database.credentials(), [17_u8; 32])
 }
 
 async fn test_credentials_with_pool() -> (Database, CredentialService) {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let credentials = CredentialService::with_fixed_master_key(database.credentials(), [17_u8; 32]);
     (database, credentials)
 }

@@ -33,8 +33,7 @@ pub(super) fn wording() -> MilitaryTransitionWording {
 }
 
 async fn saved_military_match(name: &str) -> (Database, String, i64) {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let mut job = test_job(name, "Support Specialist", "Example");
     job.description = Some("Required: network support".to_string());
     database.insert_job_if_new(&job).await.unwrap();

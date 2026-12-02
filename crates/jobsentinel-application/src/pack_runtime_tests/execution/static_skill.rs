@@ -48,8 +48,7 @@ async fn activated_static_skill_pack_with_handoff(
 
 #[tokio::test]
 async fn active_static_skill_reloads_verified_plain_content() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let (artifact_root, publisher, generation) = activated_static_skill_pack(&database).await;
 
     let skill = open_active_static_skill(
@@ -79,8 +78,7 @@ async fn active_static_skill_reloads_verified_plain_content() {
 
 #[tokio::test]
 async fn active_static_skill_passes_the_evidence_reviewer_handoff_target() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let (artifact_root, publisher, generation) = activated_static_skill_pack(&database).await;
 
     let evaluation = evaluate_active_static_skill_handoff_pack(
@@ -117,8 +115,7 @@ async fn static_skill_handoff_target_rejects_missing_or_different_reviewed_workf
         serde_json::Value::Null,
         json!({ "task_kind": "draft_packet", "label": "Open Packet Builder" }),
     ] {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let (artifact_root, publisher, generation) =
             activated_static_skill_pack_with_handoff(&database, handoff).await;
 
@@ -138,8 +135,7 @@ async fn static_skill_handoff_target_rejects_missing_or_different_reviewed_workf
 
 #[tokio::test]
 async fn inactive_or_stale_static_skill_cannot_be_opened() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let (artifact_root, publisher, generation) = activated_static_skill_pack(&database).await;
     let today = NaiveDate::from_ymd_opt(2026, 7, 20).unwrap();
 
@@ -187,8 +183,7 @@ async fn inactive_or_stale_static_skill_cannot_be_opened() {
 
 #[tokio::test]
 async fn altered_active_static_skill_is_quarantined_without_exposing_content() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let (artifact_root, publisher, generation) = activated_static_skill_pack(&database).await;
     std::fs::write(walk_files(artifact_root.path()).pop().unwrap(), b"altered").unwrap();
 

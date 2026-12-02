@@ -120,8 +120,7 @@ async fn evaluate(
     has_direct_evidence: bool,
     requirement: &str,
 ) -> anyhow::Result<crate::pack_runtime::AtsResumeRequirementEvaluation> {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let (artifact_root, publisher, generation) = activated_evaluation_pack(
         &database,
         has_direct_evidence,
@@ -146,8 +145,7 @@ async fn evaluate_evidence_reviewer(
     has_direct_evidence: bool,
     requirement: &str,
 ) -> anyhow::Result<crate::pack_runtime::EvidenceReviewerResumeRequirementEvaluation> {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let (artifact_root, publisher, generation) = activated_evaluation_pack(
         &database,
         has_direct_evidence,
@@ -208,8 +206,7 @@ async fn active_evaluation_pack_runs_the_plain_text_ats_target_opaquely() {
 
 #[tokio::test]
 async fn evidence_reviewer_evaluation_leaves_caller_user_state_empty() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let (artifact_root, publisher, generation) = activated_evaluation_pack(
         &database,
         false,
@@ -241,8 +238,7 @@ async fn evidence_reviewer_evaluation_leaves_caller_user_state_empty() {
 
 #[tokio::test]
 async fn altered_active_evidence_reviewer_evaluation_is_quarantined() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let (artifact_root, publisher, generation) = activated_evaluation_pack(
         &database,
         false,
@@ -298,8 +294,7 @@ async fn active_evaluation_pack_rejects_ambiguous_ats_requirements() {
 
 #[tokio::test]
 async fn altered_active_evaluation_is_quarantined_without_exposing_fixture_data() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let (artifact_root, publisher, generation) = activated_evaluation_pack(
         &database,
         false,

@@ -13,8 +13,7 @@ async fn record_reviewed_event(
 }
 
 async fn unreviewed_db() -> Database {
-    let db = Database::connect_memory().await.unwrap();
-    db.migrate().await.unwrap();
+    let db = Database::connect_migrated_memory_fixture().await.unwrap();
     crate::source_governance::install_linkedin_workbench(&db)
         .await
         .unwrap();

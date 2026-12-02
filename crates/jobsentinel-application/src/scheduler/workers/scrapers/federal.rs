@@ -120,8 +120,7 @@ mod tests {
 
     #[tokio::test]
     async fn shutdown_skips_usajobs_before_credential_access() {
-        let database = Arc::new(Database::connect_memory().await.unwrap());
-        database.migrate().await.unwrap();
+        let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
         let credentials = CredentialService::with_fixed_master_key(database.credentials(), [7; 32]);
         database.close().await;
         let mut config = minimal_test_config();
@@ -148,8 +147,7 @@ mod tests {
 
     #[tokio::test]
     async fn installed_usajobs_governance_requires_approved_use_review() {
-        let database = Arc::new(Database::connect_memory().await.unwrap());
-        database.migrate().await.unwrap();
+        let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
         let today = chrono::NaiveDate::from_ymd_opt(2026, 7, 19).unwrap();
 
         crate::source_governance::install_usajobs(&database)
@@ -217,8 +215,7 @@ mod tests {
 
     #[tokio::test]
     async fn missing_governance_stops_before_credential_repository_access() {
-        let database = Arc::new(Database::connect_memory().await.unwrap());
-        database.migrate().await.unwrap();
+        let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
         let credentials = CredentialService::with_fixed_master_key(database.credentials(), [7; 32]);
         database.close().await;
         let mut config = minimal_test_config();
@@ -248,8 +245,7 @@ mod tests {
     }
 
     async fn unavailable_credentials() -> CredentialService {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let credentials = CredentialService::with_fixed_master_key(database.credentials(), [7; 32]);
         database.close().await;
         credentials
@@ -280,8 +276,7 @@ mod tests {
 
     #[tokio::test]
     async fn same_revision_policy_drift_stops_before_credential_access() {
-        let database = Arc::new(Database::connect_memory().await.unwrap());
-        database.migrate().await.unwrap();
+        let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
         let mut policy = crate::source_governance::usajobs_policy().unwrap();
         policy.request_limit_per_hour = 24;
         database.upsert_source_policy(&policy).await.unwrap();
@@ -302,8 +297,7 @@ mod tests {
 
     #[tokio::test]
     async fn same_revision_manifest_drift_stops_before_credential_access() {
-        let database = Arc::new(Database::connect_memory().await.unwrap());
-        database.migrate().await.unwrap();
+        let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
         let policy = crate::source_governance::usajobs_policy().unwrap();
         database.upsert_source_policy(&policy).await.unwrap();
         let mut manifest = jobsentinel_domain::source_manifest::parse_source_manifest(

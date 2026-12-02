@@ -5,8 +5,7 @@ use crate::application::credentials::{CredentialKey, CredentialService};
 use crate::desktop::Database;
 
 async fn credentials() -> CredentialService {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     CredentialService::with_fixed_master_key(database.credentials(), [42; 32])
 }
 

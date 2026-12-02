@@ -28,8 +28,7 @@ fn safe_signals() -> PrivacyDoctorSignals {
 
 #[tokio::test]
 async fn default_doctor_is_local_read_only_and_keychain_free() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let mut config = Config::first_run();
     config.dice.query = "registered_nurse Denver".to_string();
     config.jobswithgpt_endpoint = "https://provider.example/private".to_string();
@@ -245,8 +244,7 @@ fn backup_and_browser_states_do_not_claim_more_than_local_evidence() {
 
 #[tokio::test]
 async fn retired_source_flags_are_safe_but_payload_drift_pauses() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let mut signals = safe_signals();
     let mut config = Config::first_run();
     config.dice.enabled = true;

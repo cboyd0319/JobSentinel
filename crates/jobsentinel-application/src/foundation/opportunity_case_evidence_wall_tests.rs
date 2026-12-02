@@ -8,8 +8,7 @@ async fn saved_match_with(
     description: &str,
     resume_text: &str,
 ) -> (Database, String, i64) {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let mut job = test_job(job_hash, "Office Assistant", "Example");
     job.description = Some(description.to_string());
     database.insert_job_if_new(&job).await.unwrap();
@@ -246,8 +245,7 @@ async fn opportunity_case_keeps_unverified_hard_requirements_in_research_more() 
 
 #[tokio::test]
 async fn opportunity_case_uses_skip_only_for_a_closed_negative_outcome() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let job = test_job("case-closed", "Office Assistant", "Example");
     database.insert_job_if_new(&job).await.unwrap();
     let application_id = database
@@ -277,8 +275,7 @@ async fn opportunity_case_uses_skip_only_for_a_closed_negative_outcome() {
 
 #[tokio::test]
 async fn opportunity_case_treats_an_accepted_offer_as_closed_success() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let job = test_job("case-accepted", "Office Assistant", "Example");
     database.insert_job_if_new(&job).await.unwrap();
     let application_id = database

@@ -57,8 +57,7 @@ fn create_dashboard_test_config() -> Config {
 }
 
 async fn test_credentials() -> CredentialService {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     CredentialService::with_fixed_master_key(database.credentials(), [21_u8; 32])
 }
 
@@ -164,8 +163,7 @@ async fn save_config_updates_runtime_config_after_disk_save() {
     let runtime_config = RwLock::new(create_dashboard_test_config());
     let temp_dir = tempfile::tempdir().unwrap();
     let config_path = temp_dir.path().join("config.json");
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
 
     let mut new_config = create_dashboard_test_config();
     new_config.salary_floor_usd = 95_000;
@@ -193,8 +191,7 @@ async fn save_config_updates_runtime_config_after_disk_save() {
 async fn save_config_clears_legacy_review_for_a_retired_source() {
     let previous = create_dashboard_test_config();
     let runtime_config = RwLock::new(previous.clone());
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let temp_dir = tempfile::tempdir().unwrap();
     let config_path = temp_dir.path().join("config.json");
 
@@ -228,8 +225,7 @@ async fn complete_setup_reuses_the_owned_database() {
     let runtime_config = RwLock::new(create_dashboard_test_config());
     let temp_dir = tempfile::tempdir().unwrap();
     let config_path = temp_dir.path().join("config.json");
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
 
     let mut setup_config = create_dashboard_test_config();
     setup_config.salary_floor_usd = 82_000;
@@ -373,8 +369,7 @@ async fn retired_company_keys_cannot_change_config_file_or_runtime() {
     let file_before = std::fs::read(&path).unwrap();
     let runtime_before = serde_json::to_value(&original).unwrap();
     let runtime = RwLock::new(original);
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     for (retired, current) in [
         ("company_whitelist", "preferred_companies"),
         ("company_blacklist", "blocked_companies"),
@@ -409,8 +404,7 @@ async fn plaintext_credential_fields_cannot_change_config_runtime_or_vault() {
     let file_before = std::fs::read(&path).unwrap();
     let value_before = serde_json::to_value(&original).unwrap();
     let runtime = RwLock::new(original);
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let key = CredentialKey::SmtpPassword;
     let credentials = CredentialService::with_fixed_master_key(database.credentials(), [21; 32]);
     credentials

@@ -3,9 +3,7 @@ use chrono::Utc;
 use sqlx::SqlitePool;
 
 pub(crate) async fn migrated_database() -> Database {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
-    database
+    Database::connect_migrated_memory_fixture().await.unwrap()
 }
 
 pub(crate) async fn migrated_pool() -> SqlitePool {

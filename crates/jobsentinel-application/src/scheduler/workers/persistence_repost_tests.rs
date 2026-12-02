@@ -4,8 +4,7 @@ use super::*;
 use crate::test_support::{minimal_test_config, test_job};
 
 async fn setup() -> (Arc<Config>, Arc<Database>, Arc<CredentialService>) {
-    let database = Arc::new(Database::connect_memory().await.unwrap());
-    database.migrate().await.unwrap();
+    let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
     let credentials = Arc::new(CredentialService::with_fixed_master_key(
         database.credentials(),
         [13; 32],

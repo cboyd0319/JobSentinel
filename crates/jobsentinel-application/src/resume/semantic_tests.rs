@@ -68,8 +68,7 @@ async fn create_resume_snapshot(database: &Database) -> (i64, ResumeEvidenceSnap
 
 #[tokio::test]
 async fn first_resume_vector_cache_handles_miss_hit_invalid_and_stale_content() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let (resume_id, snapshot) = create_resume_snapshot(&database).await;
     let model = default_resume_embedding_provenance().unwrap();
     let rebuilds = Cell::new(0);
@@ -146,8 +145,7 @@ async fn first_resume_vector_cache_handles_miss_hit_invalid_and_stale_content() 
 
 #[tokio::test]
 async fn unavailable_model_purges_cache_without_rebuilding() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let (resume_id, snapshot) = create_resume_snapshot(&database).await;
     let model = default_resume_embedding_provenance().unwrap();
     let freshness = resume_vector_freshness(&model, "Rust").unwrap();
@@ -186,8 +184,7 @@ async fn unavailable_model_purges_cache_without_rebuilding() {
 
 #[tokio::test]
 async fn semantic_resume_match_preserves_model_free_fallback_and_purges_cache() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let resume_dir = tempfile::tempdir().unwrap();
     let resume_path = resume_dir.path().join("resume.txt");
     std::fs::write(&resume_path, "Rust").unwrap();
@@ -374,8 +371,7 @@ fn result_without_a_positive_claim_needs_no_evidence_link() {
 
 #[tokio::test]
 async fn poisoned_job_input_is_rejected_before_cache_mutation() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let (resume_id, snapshot) = create_resume_snapshot(&database).await;
     let model = default_resume_embedding_provenance().unwrap();
     let freshness = resume_vector_freshness(&model, "Rust").unwrap();

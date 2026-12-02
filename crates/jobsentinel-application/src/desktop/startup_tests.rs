@@ -26,8 +26,7 @@ async fn initializes_first_run_desktop_services() {
 #[tokio::test]
 async fn reconciles_active_pack_artifacts_before_constructing_services() {
     let temp_dir = tempfile::tempdir_in(std::env::current_dir().unwrap()).unwrap();
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let pack_runtime = PackRuntimeEnvironment::for_data_dir(temp_dir.path());
     let (publisher, _) = signed_source_pack(1);
     stage_and_activate(&database, pack_runtime.artifact_root(), &publisher, 1).await;
@@ -65,8 +64,7 @@ async fn reconciles_active_pack_artifacts_before_constructing_services() {
 #[tokio::test]
 async fn pack_artifact_root_failure_prevents_service_construction() {
     let temp_dir = tempfile::tempdir_in(std::env::current_dir().unwrap()).unwrap();
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let storage_probe = database.credentials();
     assert!(storage_probe
         .secret_exists("synthetic-shutdown-probe")

@@ -2,8 +2,7 @@ use super::*;
 
 #[tokio::test]
 async fn test_pipeline_concurrent_upserts() {
-    let db = Arc::new(Database::connect_memory().await.unwrap());
-    db.migrate().await.unwrap();
+    let db = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
 
     let mut handles = vec![];
 
@@ -43,8 +42,7 @@ async fn test_pipeline_concurrent_upserts() {
 
 #[tokio::test]
 async fn test_pipeline_job_ordering_by_score() {
-    let db = Database::connect_memory().await.unwrap();
-    db.migrate().await.unwrap();
+    let db = Database::connect_migrated_memory_fixture().await.unwrap();
 
     // Insert jobs in random score order
     let scores = [0.3, 0.9, 0.5, 0.95, 0.2, 0.8];
@@ -74,8 +72,7 @@ async fn test_pipeline_job_ordering_by_score() {
 
 #[tokio::test]
 async fn test_pipeline_alert_sent_flag() {
-    let db = Database::connect_memory().await.unwrap();
-    db.migrate().await.unwrap();
+    let db = Database::connect_migrated_memory_fixture().await.unwrap();
 
     let job = Job {
         url: "https://example.com/job".to_string(),

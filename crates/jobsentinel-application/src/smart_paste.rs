@@ -267,8 +267,7 @@ mod tests {
     use crate::source_governance::{install_user_source_actions, user_source_actions_policy};
 
     async fn database() -> Database {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         install_user_source_actions(&database).await.unwrap();
         database
     }

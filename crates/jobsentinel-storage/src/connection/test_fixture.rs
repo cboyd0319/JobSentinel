@@ -1,13 +1,41 @@
 //! Owns new encrypted fixtures and bounded update-marker probes without credential-store access.
 
 use super::Database;
+use sqlx::sqlite::SqliteOwnedBuf;
 use std::{fs::OpenOptions, path::Path};
+use tokio::sync::OnceCell;
+
+/// Serialized in-memory database after one real run of every migration in this process.
+static MIGRATED_MEMORY_IMAGE: OnceCell<SqliteOwnedBuf> = OnceCell::const_new();
 
 fn fixture_key() -> String {
     hex::encode([0xDB; 32])
 }
 
 impl Database {
+    /// Loads one migrated image instead of replaying every migration per test, then runs
+    /// the normal migrate path so ledger validation, reconciliation, and integrity checks apply.
+    pub async fn connect_migrated_memory_fixture() -> Result<Self, sqlx::Error> {
+        let image = MIGRATED_MEMORY_IMAGE
+            .get_or_try_init(|| async {
+                let database = Self::connect_memory().await?;
+                database.migrate().await?;
+                let mut connection = database.pool.acquire().await?;
+                connection.serialize(None).await
+            })
+            .await?;
+        let image = SqliteOwnedBuf::try_from(&**image)?;
+        let database = Self::connect_memory().await?;
+        database
+            .pool
+            .acquire()
+            .await?
+            .deserialize(None, image, false)
+            .await?;
+        database.migrate().await?;
+        Ok(database)
+    }
+
     /// Opens a saved fixture snapshot read-only without inheriting writer-only PRAGMAs.
     fn test_fixture_read_options(path: &Path) -> sqlx::sqlite::SqliteConnectOptions {
         sqlx::sqlite::SqliteConnectOptions::new()
