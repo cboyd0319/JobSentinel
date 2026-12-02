@@ -26,6 +26,25 @@ fn create_test_config() -> Config {
 
 type Database = Db;
 
+const GREENHOUSE_POLICY_SKIP: &str =
+    "Greenhouse source check skipped because its reviewed source policy is unavailable or stale";
+const LEVER_POLICY_SKIP: &str =
+    "Lever source check skipped because its reviewed source policy is unavailable or stale";
+
+/// Asserts the cycle audited no run or request for the source, so nothing was sent to it.
+async fn assert_source_not_contacted(database: &Database, source_id: &str) {
+    assert!(crate::health::get_scraper_runs(database, source_id, 1)
+        .await
+        .unwrap()
+        .is_empty());
+    assert!(
+        crate::health::get_latest_source_request(database, source_id)
+            .await
+            .unwrap()
+            .is_none()
+    );
+}
+
 fn approve_jobswithgpt_payload(config: &mut Config) {
     config.jobswithgpt_approval.enabled = true;
     config.jobswithgpt_approval.payload = config.jobswithgpt_payload_preview();

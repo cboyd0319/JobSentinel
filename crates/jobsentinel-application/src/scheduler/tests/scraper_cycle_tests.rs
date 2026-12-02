@@ -20,12 +20,12 @@ async fn test_scraping_cycle_with_greenhouse_urls() {
 
     let scheduler = Scheduler::new(Arc::clone(&config), Arc::clone(&database));
 
-    // Run cycle - will fail to scrape but should handle gracefully
     let result = scheduler.run_scraping_cycle().await.unwrap();
 
-    // Should have attempted to scrape but likely got errors
-    // Errors are expected since we're not running real scrapers
-    assert!(result.jobs_found == 0 || result.errors.len() > 0);
+    // Without an installed source policy the boards are skipped before any request.
+    assert_eq!(result.jobs_found, 0);
+    assert_eq!(result.errors, [GREENHOUSE_POLICY_SKIP]);
+    assert_source_not_contacted(&database, "greenhouse").await;
 }
 
 #[tokio::test]
@@ -42,11 +42,12 @@ async fn test_scraping_cycle_with_lever_urls() {
 
     let scheduler = Scheduler::new(Arc::clone(&config), Arc::clone(&database));
 
-    // Run cycle - will fail to scrape but should handle gracefully
     let result = scheduler.run_scraping_cycle().await.unwrap();
 
-    // Cycle should complete (errors expected since not real scrapers)
-    assert!(result.jobs_found == 0 || result.errors.len() > 0);
+    // Without an installed source policy the boards are skipped before any request.
+    assert_eq!(result.jobs_found, 0);
+    assert_eq!(result.errors, [LEVER_POLICY_SKIP]);
+    assert_source_not_contacted(&database, "lever").await;
 }
 
 #[tokio::test]
@@ -444,11 +445,15 @@ async fn test_scraping_cycle_all_scrapers_enabled() {
 
     let scheduler = Scheduler::new(Arc::clone(&config), Arc::clone(&database));
 
-    // Run cycle - all scrapers will attempt to run
     let result = scheduler.run_scraping_cycle().await.unwrap();
 
-    // All scrapers attempted (errors expected)
-    assert!(result.jobs_found == 0 || result.errors.len() > 0);
+    // Every gated source reports its skip without any request being sent.
+    assert_eq!(result.jobs_found, 0);
+    for skip in [GREENHOUSE_POLICY_SKIP, LEVER_POLICY_SKIP] {
+        assert!(result.errors.iter().any(|error| error == skip));
+    }
+    assert_source_not_contacted(&database, "greenhouse").await;
+    assert_source_not_contacted(&database, "lever").await;
 }
 
 #[tokio::test]
@@ -493,6 +498,9 @@ async fn test_scraping_cycle_accumulates_multiple_scraper_errors() {
     // Run cycle - should accumulate errors from multiple scrapers
     let result = scheduler.run_scraping_cycle().await.unwrap();
 
-    // Cycle should complete (may have accumulated errors)
-    assert!(result.jobs_found == 0 || result.errors.len() > 0);
+    // The policy gate precedes URL parsing, so both sources report the same skip.
+    assert_eq!(result.jobs_found, 0);
+    assert_eq!(result.errors, [GREENHOUSE_POLICY_SKIP, LEVER_POLICY_SKIP]);
+    assert_source_not_contacted(&database, "greenhouse").await;
+    assert_source_not_contacted(&database, "lever").await;
 }

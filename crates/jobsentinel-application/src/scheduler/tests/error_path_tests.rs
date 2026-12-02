@@ -24,9 +24,11 @@ async fn test_scraping_cycle_with_errors_returns_error_list() {
     assert!(result.is_ok());
     let result = result.unwrap();
 
-    // Should track that scrapers ran (even if they failed)
-    // The errors vec may or may not be populated depending on network conditions
+    // Both sources are skipped at the policy gate before any request.
     assert_eq!(result.jobs_found, 0);
+    assert_eq!(result.errors, [GREENHOUSE_POLICY_SKIP, LEVER_POLICY_SKIP]);
+    assert_source_not_contacted(&database, "greenhouse").await;
+    assert_source_not_contacted(&database, "lever").await;
 }
 
 #[tokio::test]
