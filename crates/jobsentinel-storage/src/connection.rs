@@ -12,7 +12,7 @@ mod reviewed_export;
 mod reviewed_export_inspect;
 mod reviewed_export_sanitize;
 mod reviewed_export_schema;
-#[cfg(feature = "test-support")]
+#[cfg(any(test, feature = "test-support"))]
 mod test_fixture;
 mod update_backup;
 mod update_inventory;

@@ -168,8 +168,7 @@ mod tests {
 
     #[tokio::test]
     async fn missing_governance_stops_public_ats_checks_before_source_access() {
-        let database = Arc::new(Database::connect_memory().await.unwrap());
-        database.migrate().await.unwrap();
+        let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
         let mut config = minimal_test_config();
         config.greenhouse_urls = vec!["https://job-boards.greenhouse.io/example".to_string()];
         config.lever_urls = vec!["https://jobs.lever.co/example".to_string()];

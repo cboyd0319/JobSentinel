@@ -21,10 +21,9 @@ fn test_run_status_deserialization() {
 
 #[tokio::test]
 async fn test_source_request_summary_tracks_minimized_metadata() {
-    let db = jobsentinel_storage::Database::connect_memory()
+    let db = jobsentinel_storage::Database::connect_migrated_memory_fixture()
         .await
         .unwrap();
-    db.migrate().await.unwrap();
 
     let request_id = record_source_request_started(
         &db,
@@ -61,10 +60,9 @@ async fn test_source_request_summary_tracks_minimized_metadata() {
 
 #[tokio::test]
 async fn test_linkedin_scraper_config_has_no_cookie_setup() {
-    let db = jobsentinel_storage::Database::connect_memory()
+    let db = jobsentinel_storage::Database::connect_migrated_memory_fixture()
         .await
         .unwrap();
-    db.migrate().await.unwrap();
 
     let configs = get_scraper_configs(&db).await.unwrap();
     let linkedin = configs

@@ -61,10 +61,9 @@ mod tests {
             penalize_missing_salary: false,
         };
 
-        let database = Database::connect_memory()
+        let database = Database::connect_migrated_memory_fixture()
             .await
             .expect("Failed to create test database");
-        database.migrate().await.expect("Failed to run migrations");
 
         use crate::desktop::{BookmarkletConfig, BookmarkletServer};
 

@@ -273,8 +273,7 @@ mod tests {
 
     async fn setup(country: &str) -> (Arc<Config>, Arc<Database>, Arc<CredentialService>) {
         let config = config_snapshot(country);
-        let database = Arc::new(Database::connect_memory().await.unwrap());
-        database.migrate().await.unwrap();
+        let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
         let credentials = Arc::new(CredentialService::with_fixed_master_key(
             database.credentials(),
             [11; 32],
@@ -300,8 +299,7 @@ mod tests {
         let mut config = minimal_test_config();
         config.alerts.slack.enabled = true;
         let config = Arc::new(config);
-        let database = Arc::new(Database::connect_memory().await.unwrap());
-        database.migrate().await.unwrap();
+        let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
         let credentials = Arc::new(CredentialService::with_fixed_master_key(
             database.credentials(),
             [7; 32],

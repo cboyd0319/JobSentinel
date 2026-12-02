@@ -84,8 +84,7 @@ mod tests {
 
     #[tokio::test]
     async fn missing_governance_stops_weworkremotely_before_source_access() {
-        let database = Arc::new(Database::connect_memory().await.unwrap());
-        database.migrate().await.unwrap();
+        let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
         let mut config = minimal_test_config();
         config.weworkremotely.enabled = true;
         let mut jobs = Vec::new();
@@ -110,8 +109,7 @@ mod tests {
 
     #[tokio::test]
     async fn installed_governance_authorizes_the_weworkremotely_policy_rate() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         crate::source_governance::install_weworkremotely(&database)
             .await
             .unwrap();

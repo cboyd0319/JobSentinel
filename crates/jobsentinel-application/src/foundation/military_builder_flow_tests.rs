@@ -117,8 +117,7 @@ fn assert_suggestion_boundary(
 #[tokio::test]
 async fn generic_resume_builder_docx_upload_enables_explicit_military_review_without_special_fields(
 ) {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let (resume_id, parsed_text) = build_and_upload_docx(
         &database,
         "Jordan Lee",
@@ -239,8 +238,7 @@ async fn generic_resume_builder_docx_upload_enables_explicit_military_review_wit
 #[tokio::test]
 async fn generic_builder_docx_supports_nontechnical_coast_guard_logistics_review_without_clearance()
 {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let (resume_id, parsed_text) = build_and_upload_docx(
         &database,
         "Morgan Reyes",
@@ -311,8 +309,7 @@ async fn generic_builder_docx_supports_nontechnical_coast_guard_logistics_review
 #[tokio::test]
 async fn generic_builder_docx_supports_early_career_air_force_review_without_work_history_or_clearance(
 ) {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let (resume_id, parsed_text) = build_and_upload_docx(
         &database,
         "Casey Morgan",

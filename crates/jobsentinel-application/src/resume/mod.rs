@@ -273,8 +273,7 @@ mod active_analysis_tests {
 
     #[tokio::test]
     async fn active_analysis_context_rejects_html_source_change() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("resume.html");
         std::fs::write(&path, "<html><body>Rust</body></html>").unwrap();
@@ -297,8 +296,7 @@ mod active_analysis_tests {
 
     #[tokio::test]
     async fn active_saved_resume_analysis_returns_current_evidence() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let directory = tempfile::tempdir().unwrap();
         saved_resume(&database, &directory, "resume", "Skills\nRust").await;
 
@@ -314,8 +312,7 @@ mod active_analysis_tests {
 
     #[tokio::test]
     async fn active_saved_resume_analysis_accepts_only_an_explicit_profile() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let directory = tempfile::tempdir().unwrap();
         saved_resume(
             &database,
@@ -343,8 +340,7 @@ mod active_analysis_tests {
 
     #[tokio::test]
     async fn active_saved_resume_analysis_preserves_missing_and_unreadable_states() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         assert!(matches!(
             analyze_active_resume_for_job(&database, "Required\nRust").await,
             Err(ActiveResumeAnalysisError::Missing)
@@ -360,8 +356,7 @@ mod active_analysis_tests {
 
     #[tokio::test]
     async fn active_analysis_context_rejects_skill_mutation_and_reextraction() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let directory = tempfile::tempdir().unwrap();
         let resume_id = saved_resume(&database, &directory, "resume", "Skills\nRust").await;
         let matcher = database.resume_matcher();
@@ -398,8 +393,7 @@ mod active_analysis_tests {
 
     #[tokio::test]
     async fn active_analysis_context_rejects_selection_change_and_deletion() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let directory = tempfile::tempdir().unwrap();
         let first_id = saved_resume(&database, &directory, "first", "Skills\nRust").await;
         let matcher = database.resume_matcher();

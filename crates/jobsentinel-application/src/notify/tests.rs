@@ -13,8 +13,7 @@ use jobsentinel_notifications::test_support::notification_fixture;
 use jobsentinel_storage::Database;
 
 async fn test_credentials() -> CredentialService {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     CredentialService::with_fixed_master_key(database.credentials(), [22_u8; 32])
 }
 

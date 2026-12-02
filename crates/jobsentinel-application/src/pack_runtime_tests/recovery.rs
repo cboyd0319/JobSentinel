@@ -8,8 +8,7 @@ async fn active_artifact_with_rollback() -> (
     TrustedPublisherKey,
     std::path::PathBuf,
 ) {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, _) = signed_source_pack(1);
     stage_and_activate(&database, artifact_root.path(), &publisher, 1).await;
@@ -30,8 +29,7 @@ async fn active_artifact_with_rollback() -> (
 
 #[tokio::test]
 async fn startup_leaves_a_verified_active_artifact_unchanged() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, _) = signed_source_pack(1);
     let active = stage_and_activate(&database, artifact_root.path(), &publisher, 1).await;
@@ -59,8 +57,7 @@ async fn startup_leaves_a_verified_active_artifact_unchanged() {
 
 #[tokio::test]
 async fn startup_treats_an_omitted_publisher_as_revoked_trust() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, _) = signed_source_pack(1);
     stage_and_activate(&database, artifact_root.path(), &publisher, 1).await;
@@ -154,8 +151,7 @@ async fn startup_records_a_missing_active_artifact_before_verified_rollback() {
 
 #[tokio::test]
 async fn startup_quarantines_invalid_active_and_rollback_artifacts_together() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, _) = signed_source_pack(1);
     stage_and_activate(&database, artifact_root.path(), &publisher, 1).await;

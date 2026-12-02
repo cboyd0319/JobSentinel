@@ -204,8 +204,7 @@ mod tests {
 
     #[tokio::test]
     async fn list_command_returns_the_renderer_safe_management_projection() {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
 
         assert!(list_pack_management_for_database(&database)
             .await

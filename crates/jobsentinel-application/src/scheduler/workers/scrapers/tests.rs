@@ -83,8 +83,7 @@ impl JobScraper for ClosingFailureScraper {
 }
 
 async fn test_database() -> Arc<Database> {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     Arc::new(database)
 }
 

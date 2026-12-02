@@ -29,8 +29,7 @@ async fn signed_starter_fixtures_survive_region_activation_and_review() {
         ),
     ];
     for (manifest_json, starter_json) in fixtures {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let artifact_root = tempfile::tempdir().unwrap();
         let starter_data: serde_json::Value = serde_json::from_str(starter_json).unwrap();
         let manifest =
@@ -81,8 +80,7 @@ async fn signed_starter_fixtures_survive_region_activation_and_review() {
 
 #[tokio::test]
 async fn regional_review_requires_the_exact_ready_generation_through_lifecycle_changes() {
-    let database = Database::connect_memory().await.unwrap();
-    database.migrate().await.unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
     let artifact_root = tempfile::tempdir().unwrap();
     let (publisher, first) = signed_region_pack(1);
     let staged = stage_pack_artifact(
@@ -254,8 +252,7 @@ async fn regional_review_requires_the_exact_ready_generation_through_lifecycle_c
 #[tokio::test]
 async fn regional_review_fails_closed_when_artifact_or_trust_changes() {
     for trust_revoked in [false, true] {
-        let database = Database::connect_memory().await.unwrap();
-        database.migrate().await.unwrap();
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
         let artifact_root = tempfile::tempdir().unwrap();
         let (publisher, envelope) = signed_region_pack(1);
         let staged = stage_pack_artifact(
