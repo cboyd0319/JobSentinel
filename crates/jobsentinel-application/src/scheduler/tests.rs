@@ -31,18 +31,22 @@ const GREENHOUSE_POLICY_SKIP: &str =
 const LEVER_POLICY_SKIP: &str =
     "Lever source check skipped because its reviewed source policy is unavailable or stale";
 
-/// Asserts the cycle audited no run or request for the source, so nothing was sent to it.
-async fn assert_source_not_contacted(database: &Database, source_id: &str) {
-    assert!(crate::health::get_scraper_runs(database, source_id, 1)
-        .await
-        .unwrap()
-        .is_empty());
-    assert!(
-        crate::health::get_latest_source_request(database, source_id)
+/// Asserts the cycle found nothing and audited no Greenhouse or Lever run or request,
+/// so nothing was sent to either source.
+async fn assert_public_ats_not_contacted(result: &ScrapingResult, database: &Database) {
+    assert_eq!(result.jobs_found, 0);
+    for source_id in ["greenhouse", "lever"] {
+        assert!(crate::health::get_scraper_runs(database, source_id, 1)
             .await
             .unwrap()
-            .is_none()
-    );
+            .is_empty());
+        assert!(
+            crate::health::get_latest_source_request(database, source_id)
+                .await
+                .unwrap()
+                .is_none()
+        );
+    }
 }
 
 fn approve_jobswithgpt_payload(config: &mut Config) {

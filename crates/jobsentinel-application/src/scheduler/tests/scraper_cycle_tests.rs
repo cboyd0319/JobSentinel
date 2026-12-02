@@ -23,9 +23,8 @@ async fn test_scraping_cycle_with_greenhouse_urls() {
     let result = scheduler.run_scraping_cycle().await.unwrap();
 
     // Without an installed source policy the boards are skipped before any request.
-    assert_eq!(result.jobs_found, 0);
     assert_eq!(result.errors, [GREENHOUSE_POLICY_SKIP]);
-    assert_source_not_contacted(&database, "greenhouse").await;
+    assert_public_ats_not_contacted(&result, &database).await;
 }
 
 #[tokio::test]
@@ -45,9 +44,8 @@ async fn test_scraping_cycle_with_lever_urls() {
     let result = scheduler.run_scraping_cycle().await.unwrap();
 
     // Without an installed source policy the boards are skipped before any request.
-    assert_eq!(result.jobs_found, 0);
     assert_eq!(result.errors, [LEVER_POLICY_SKIP]);
-    assert_source_not_contacted(&database, "lever").await;
+    assert_public_ats_not_contacted(&result, &database).await;
 }
 
 #[tokio::test]
@@ -448,12 +446,10 @@ async fn test_scraping_cycle_all_scrapers_enabled() {
     let result = scheduler.run_scraping_cycle().await.unwrap();
 
     // Every gated source reports its skip without any request being sent.
-    assert_eq!(result.jobs_found, 0);
     for skip in [GREENHOUSE_POLICY_SKIP, LEVER_POLICY_SKIP] {
         assert!(result.errors.iter().any(|error| error == skip));
     }
-    assert_source_not_contacted(&database, "greenhouse").await;
-    assert_source_not_contacted(&database, "lever").await;
+    assert_public_ats_not_contacted(&result, &database).await;
 }
 
 #[tokio::test]
@@ -499,8 +495,6 @@ async fn test_scraping_cycle_accumulates_multiple_scraper_errors() {
     let result = scheduler.run_scraping_cycle().await.unwrap();
 
     // The policy gate precedes URL parsing, so both sources report the same skip.
-    assert_eq!(result.jobs_found, 0);
     assert_eq!(result.errors, [GREENHOUSE_POLICY_SKIP, LEVER_POLICY_SKIP]);
-    assert_source_not_contacted(&database, "greenhouse").await;
-    assert_source_not_contacted(&database, "lever").await;
+    assert_public_ats_not_contacted(&result, &database).await;
 }

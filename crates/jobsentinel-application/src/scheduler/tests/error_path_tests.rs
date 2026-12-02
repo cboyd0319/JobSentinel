@@ -25,10 +25,8 @@ async fn test_scraping_cycle_with_errors_returns_error_list() {
     let result = result.unwrap();
 
     // Both sources are skipped at the policy gate before any request.
-    assert_eq!(result.jobs_found, 0);
     assert_eq!(result.errors, [GREENHOUSE_POLICY_SKIP, LEVER_POLICY_SKIP]);
-    assert_source_not_contacted(&database, "greenhouse").await;
-    assert_source_not_contacted(&database, "lever").await;
+    assert_public_ats_not_contacted(&result, &database).await;
 }
 
 #[tokio::test]
