@@ -39,6 +39,7 @@ zeroize.workspace = true
 jobsentinel-domain = { workspace = true, features = ["test-support"] }
 jobsentinel-security = { workspace = true, features = ["test-support"] }
 serde_json.workspace = true
+sqlx = { workspace = true, features = ["sqlite-deserialize"] }
 
 [lints]
 workspace = true
