@@ -1,0 +1,93 @@
+{
+  "schema": "jobsentinel.feature_evidence.v1",
+  "feature_id": "v3-release-candidate",
+  "behavior": "Prepare the preserved v3.0 core with required shared fixes and release engineering, keeping Next enhancements outside the candidate.",
+  "result": "partial",
+  "verified_at": "2026-12-02T00:48:23Z",
+  "revision": "54086a24574f1bbb73ef1d3c04d3c7f56a5965ff",
+  "platform": "Ubuntu 24.04.5 LTS x86_64 cloud container, Linux 6.18.44, running as root; Rust 1.97.1; Node 24.18.0; npm 12.0.1; Vale 3.15.1",
+  "scope": "Full local gate of the candidate on Linux after it absorbed main at d8d0beb1 through PR 401. Not release qualification and not a Linux desktop runtime test.",
+  "gate_tree_sha256": "23eb58d60597310fd1fd47f22a23b181b6e3cd21fe22fc216eaa04026deff5e8",
+  "post_gate_changes": "gate_tree_sha256 is the SHA-256 of `git ls-tree -r` at the gated commit. After the gate, only this record, docs/harness/current-status.md and scripts/harness/state/feature-list.json changed.",
+  "decisions": [
+    "User, 2026-12-01: merge PR 401, which brings main's baseline repair, dependency and security updates and gate speed work into the candidate.",
+    "User, 2026-12-02: refresh the Linux gate evidence on the merged head."
+  ],
+  "changes": [
+    "PR 401 merged main at d8d0beb1 into the candidate. Every npm and Cargo dependency main raised is at main's version, including zip 9.3.0 on the DOCX read path, rustls 0.23.46, dompurify 3.5.0 and cross-spawn 7.1.2. Versions that moved beyond main's list: yaml 2.9.1, the smol-toml 1.9.1 and js-yaml 5.5.0 overrides, candle-transformers 0.11.1 with fancy-regex 0.19.2, and the rustix 1.1.6 pin.",
+    "scripts/harness/verify-full.mjs now owns the verify:full step list and runs the policy, frontend and Rust lanes concurrently, the e2e smoke journey alone, then whitespace validation. npm run verify:full:serial runs the same 26 steps one at a time.",
+    "Cargo.toml dev and test builds keep line tables only and optimize libsqlite3-sys, regex-automata, regex-syntax, aho-corasick and proptest. The release profile is unchanged.",
+    "The unit test setup sets the dev mock's simulated latency to zero through setDefaultMockDelay, 35 DOM-free test files run in the node environment, tsconfig.json sets incremental, and npm run lint uses the ESLint content cache.",
+    "scripts/tests/release/publish-signals.test.mjs waits 250 ms between SIGINT and SIGTERM with the publish request in flight. It failed once under the concurrent gate when SIGTERM was handled first. Assertions are unchanged."
+  ],
+  "commands": [
+    {
+      "command": "./init.sh",
+      "exit_status": 0,
+      "relevant_result": "Doctor reported 0 warnings on the pinned toolchain; harness validation and the startup smoke passed.",
+      "caveat": "Run at 54086a24 at 2026-12-02T00:15Z after npm ci."
+    },
+    {
+      "command": "npm run verify:full",
+      "exit_status": 0,
+      "relevant_result": "26 of 26 steps in the concurrent mode. Script tests 996/996, frontend 3378/3378 in 288 files, 10 e2e smoke journeys with 0 unexpected, Rust 38 suites 3567 passed 0 failed 20 ignored.",
+      "caveat": "Run at 54086a24 from 2026-12-02T00:15Z to 00:32Z, 980 s with a warm build. Rust test execution took 855 s of that, and two unit-test binaries took 513 s and 234 s. As root, the unreadable-file case in jobsentinel-storage is skipped with a notice."
+    },
+    {
+      "command": "node scripts/dev/run-cargo.mjs test --workspace --all-features",
+      "exit_status": 0,
+      "relevant_result": "Rust 38 suites 3709 passed 0 failed 37 ignored.",
+      "caveat": "Run at 54086a24, ending 2026-12-02T00:48Z, 988 s. As root, both unreadable-file cases are skipped with a notice."
+    },
+    {
+      "command": "npm audit --audit-level=moderate",
+      "exit_status": 0,
+      "relevant_result": "0 vulnerabilities.",
+      "caveat": "Registry advisory data as of 2026-12-02. cross-spawn 7.1.2 was adopted under an owner-approved exception to the 7-day release-age rule."
+    },
+    {
+      "command": "npm run harness:check",
+      "exit_status": 0,
+      "relevant_result": "Harness and state contracts passed with this record linked.",
+      "caveat": "Run on the tree that adds this record."
+    },
+    {
+      "command": "npm run lint:docs",
+      "exit_status": 0,
+      "relevant_result": "Harness check, Markdown lint, link check and prose lint passed.",
+      "caveat": "Run on the tree that adds this record."
+    },
+    {
+      "command": "npm run lint:file-size",
+      "exit_status": 0,
+      "relevant_result": "Hard source limits passed for every governed file.",
+      "caveat": "Run on the tree that adds this record."
+    },
+    {
+      "command": "npm run test:scripts",
+      "exit_status": 0,
+      "relevant_result": "Script tests 996/996.",
+      "caveat": "Run on the tree that adds this record."
+    }
+  ],
+  "review": {
+    "independent": false,
+    "scope": "No independent review of this record. Before the owner merged PR 401 the coordinating agent ran the full gate and the all-features lane on the branch one documentation-only merge earlier, and the documentation and script checks on the final branch tree, which is identical to the merged tree."
+  },
+  "unproven": [
+    "Linux desktop runtime, the planned ARM64 UTM guest and x86_64 cross-builds; this container is not a release platform.",
+    "macOS and Windows on the merged head. The dependency updates, the Cargo profile changes and the concurrent gate were run on Linux only.",
+    "WebKit e2e journeys on the merged head.",
+    "The 2026-11-26 independent review covered the tree before the Linux gate fixes and before this merge."
+  ],
+  "follow_ups_v3_0_1": [
+    "Run the Rust test lanes as a non-root user in container environments so permission tests are exercised.",
+    "Rust test execution takes about 14 minutes on this tree against about 73 s on main; find and remove the cause."
+  ],
+  "pending": [
+    "Push tag v3.0.0, build all three platforms locally and create the verified draft.",
+    "Toolchains, x86_64 cross-builds and isolated launchers in the Windows 11 and Ubuntu guests; universal macOS build; qualification signatures, OS signing and notarization.",
+    "R1 Stability, R2 Performance and R3 Security on the draft, then publication.",
+    "Tag push, VM provisioning, draft upload, signing and publication require explicit authority."
+  ]
+}

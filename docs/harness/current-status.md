@@ -2,7 +2,7 @@
 
 # Current Status
 
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 
 ## Execution
 
@@ -17,7 +17,10 @@ Last updated: 2026-12-01
   [evidence](evidence/v3-release-candidate-2026-11-26.json).
 - Head `d00406ea` adds three reviewed Linux gate fixes and passed `verify:full` and the all-features Rust lane
   in an Ubuntu x86_64 container: [evidence](evidence/v3-release-candidate-2026-12-01.json).
-  macOS and Windows are not yet rerun on that head.
+- Head `54086a24` merges `main` at `d8d0beb1` (PR #401: dependency and security updates and gate speed work)
+  and passed `verify:full` and the all-features Rust lane in the same kind of container:
+  [evidence](evidence/v3-release-candidate-2026-12-02.json).
+  macOS and Windows are not yet rerun on either head.
 - Qualification: a draft built by the [local release route](../developer/RELEASING.md#local-release-route),
   with no hosted runner, then R1 Stability → R2 Performance → R3 Security on that draft, per the
   [R1 plan](../plans/v3/evaluation-and-release-bar.md#r1-stability-plan).
