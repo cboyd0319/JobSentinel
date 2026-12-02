@@ -54,6 +54,17 @@ language, type checking, lint, script and frontend tests, production and
 Storybook builds, the bounded runtime smoke journey, the Rust workspace gate,
 and whitespace validation.
 
+`scripts/harness/verify-full.mjs` owns the step list. By default the policy,
+frontend, and Rust lanes run concurrently, then the runtime smoke journey runs
+alone so its wall-clock budget is not measured under CPU contention, then
+whitespace validation. The gate builds with `npm run build:bundle` because its
+`typecheck` step already runs `tsc --build` over the project that `npm run
+build` checks with `tsc`. Each step prints its whole output when it finishes, the
+first failure stops the other lanes and sets the exit code, and a per-step
+duration summary ends the run. `npm run verify:full:serial` runs the same steps
+one at a time in canonical order with live output; use it to debug a failure or
+on a machine where concurrent lanes are unstable.
+
 Use it for shared contracts, broad refactors, uncertain routing, or a repository
 completion claim. A narrow lane cannot claim whole-repository health.
 Do not run it merely because a development milestone or checkpoint ends.

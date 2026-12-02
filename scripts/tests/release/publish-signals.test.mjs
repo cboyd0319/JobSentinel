@@ -34,7 +34,7 @@ if (process.env.MODE !== "idle") {
 /** A `gh` that answers the flag probe, then records its pid and sleeps through verification. */
 const slowGh = '#!/bin/sh\ncase "$*" in *--help*) echo "--source-digest --source-ref"; exit 0;; esac\necho $$ > "$GH_MARKER"\nexec sleep 30\n';
 
-async function runChild({ mode, redraftStatuses = [200], publishDelayMs = 0, signals }) {
+async function runChild({ mode, redraftStatuses = [200], publishDelayMs = 0, signalGapMs = 0, signals }) {
   const events = [];
   let published;
   const publishReceived = new Promise((resolvePublish) => (published = resolvePublish));
@@ -76,7 +76,11 @@ async function runChild({ mode, redraftStatuses = [200], publishDelayMs = 0, sig
     if (mode !== "idle") await publishReceived;
     while (mode === "attest" && !existsSync(marker)) await sleep(20);
     const signalled = Date.now();
-    for (const signal of signals) child.kill(signal);
+    for (const [index, signal] of signals.entries()) {
+      // Signals pending together are not delivered in send order, so a gap keeps the first one first.
+      if (index > 0 && signalGapMs > 0) await sleep(signalGapMs);
+      child.kill(signal);
+    }
     return { code: await exited, stderr, events, elapsedMs: Date.now() - signalled };
   } finally {
     clearTimeout(killer);
@@ -89,7 +93,8 @@ async function runChild({ mode, redraftStatuses = [200], publishDelayMs = 0, sig
 }
 
 test("SIGINT then SIGTERM after the publish PATCH re-drafts once by id and exits non-zero", { timeout: 15_000 }, async () => {
-  const { code, stderr, events } = await runChild({ mode: "publish", signals: ["SIGINT", "SIGTERM"] });
+  // The publish request stays in flight past the gap, so SIGTERM arrives while SIGINT is still being handled.
+  const { code, stderr, events } = await runChild({ mode: "publish", publishDelayMs: 1_000, signalGapMs: 250, signals: ["SIGINT", "SIGTERM"] });
   assert.equal(code, 1);
   assert.match(stderr, /SIGINT received after the publish request; release 101 was returned to draft\./);
   assert.deepEqual(events, ["publish", "publish settled", "redraft"]);

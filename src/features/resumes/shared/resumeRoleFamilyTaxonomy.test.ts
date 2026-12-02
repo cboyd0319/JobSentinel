@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { CAREER_PROFILES } from "../../../shared/careerProfileTaxonomy";
 import resumeKeywordTaxonomy from "../../../../resources/taxonomies/resume-keywords.json";

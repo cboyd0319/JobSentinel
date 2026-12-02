@@ -1,3 +1,5 @@
+/** Renders application analytics charts and summary statistics. */
+
 import type { Dispatch, SetStateAction } from "react";
 import { Bar } from "recharts/es6/cartesian/Bar";
 import { CartesianGrid } from "recharts/es6/cartesian/CartesianGrid";
@@ -207,7 +209,7 @@ export function AnalyticsDashboard({
                   />
                   <YAxis allowDecimals={false} />
                   <Tooltip
-                    labelFormatter={(w) => `Week ${w.split("-")[1] || w}`}
+                    labelFormatter={(w) => `Week ${String(w).split("-")[1] || String(w)}`}
                   />
                   <Bar dataKey="count" fill="#10B981" radius={[4, 4, 0, 0]} />
                 </BarChart>

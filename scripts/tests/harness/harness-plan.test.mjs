@@ -1,3 +1,4 @@
+// Verifies harness plan routing from changed paths to verification commands.
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -109,4 +110,13 @@ test("changed-file collection includes base, staged, unstaged, deleted, and untr
 test("no diff selects only restart-state validation", () => {
   const plan = summarizeHarnessPlan("/repo", { changedFiles: [] });
   assert.deepEqual(commandsFor(plan), ["npm run harness:session"]);
+});
+
+test("a command selected by several owners is planned once with every reason and path", () => {
+  const plan = summarizeHarnessPlan("/repo", { changedFiles: ["crates/jobsentinel-domain/src/lib.rs", "src/app/App.tsx"] });
+  const architecture = plan.commands.filter((entry) => entry.command === "npm run lint:architecture");
+  assert.equal(architecture.length, 1);
+  assert.deepEqual(architecture[0].paths, ["crates/jobsentinel-domain/src/lib.rs", "src/app/App.tsx"]);
+  assert.equal(architecture[0].reasons.length, 2);
+  assert.equal(new Set(commandsFor(plan)).size, plan.commands.length);
 });
