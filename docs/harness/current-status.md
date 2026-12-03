@@ -18,8 +18,8 @@ Last updated: 2026-12-03
 - Head `a7aec30f` adds faster database setup in Rust tests and exact scheduler policy-gate assertions,
   both test-only, and passed the same two lanes in 554 s and 502 s against 980 s and 988 s:
   [evidence](evidence/v3-release-candidate-2026-12-02-test-speed.json).
-- Head `b064f394` audits Milestones 0-6, state machines and the harness, fixes confirmed defects,
-  passed `verify:full`, re-qualifies M3/M4/M6 evidence: [evidence](evidence/v3-release-candidate-2026-12-03.json).
+- Head `b064f394` audits Milestones 0-6, state machines and the harness, passed `verify:full`; a later
+  sweep of all files and fix wave are focused-tested only: [evidence](evidence/v3-release-candidate-2026-12-03.json).
   macOS and Windows are not yet rerun on any of these heads.
 - Qualification: a draft built by the [local release route](../developer/RELEASING.md#local-release-route),
   with no hosted runner, then R1 Stability → R2 Performance → R3 Security on that draft, per the
