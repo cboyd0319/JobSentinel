@@ -79,28 +79,18 @@ fn workbench_context() -> SourceConsentContext {
 }
 
 #[tokio::test]
-async fn policy_history_is_bounded_ordered_and_database_immutable() {
+async fn policy_ledger_appends_revisions_and_is_database_immutable() {
     let database = migrated_database().await;
     database.upsert_source_policy(&policy(1)).await.unwrap();
     database.upsert_source_policy(&policy(2)).await.unwrap();
 
-    let history = database.source_policy_history("dice", 100).await.unwrap();
-    assert_eq!(
-        history
-            .iter()
-            .map(|entry| entry.policy.revision)
-            .collect::<Vec<_>>(),
-        vec![2, 1]
-    );
-    assert!(history[0].sequence > history[1].sequence);
-    assert_eq!(
-        database
-            .source_policy_history("dice", 1)
-            .await
-            .unwrap()
-            .len(),
-        1
-    );
+    let revisions: Vec<i64> = sqlx::query_scalar(
+        "SELECT revision FROM source_policy_ledger WHERE source_id = 'dice' ORDER BY sequence DESC",
+    )
+    .fetch_all(database.pool())
+    .await
+    .unwrap();
+    assert_eq!(revisions, vec![2, 1]);
 
     assert!(
         sqlx::query("UPDATE source_policy_ledger SET policy_ref = 'changed'")
@@ -263,8 +253,11 @@ async fn exact_source_consent_resets_on_policy_drift_and_regrants_after_revoke()
         Some("conflict")
     );
     assert_eq!(
-        database.source_policy_history("dice", 1).await.unwrap()[0]
-            .policy
+        database
+            .get_source_policy("dice")
+            .await
+            .unwrap()
+            .unwrap()
             .access,
         SourceAccess::Disabled
     );

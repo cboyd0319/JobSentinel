@@ -161,10 +161,13 @@ async fn outside_ai_context_and_lifecycle_fail_closed_in_sql() {
     .await
     .is_err());
 
-    database
-        .cancel_outside_ai_review(&reviewed.operation_id)
-        .await
-        .unwrap();
+    assert_eq!(
+        database
+            .cancel_outside_ai_operation(&reviewed.operation_id)
+            .await
+            .unwrap(),
+        OutsideAiStatus::Cancelled
+    );
     assert!(database
         .finish_outside_ai_request(&reviewed.operation_id, OutsideAiCompletion::Failed)
         .await

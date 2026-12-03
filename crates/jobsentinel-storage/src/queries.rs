@@ -145,20 +145,6 @@ impl Database {
         .await
     }
 
-    /// Get jobs with notes
-    pub async fn get_jobs_with_notes(&self, limit: i64) -> Result<Vec<Job>, sqlx::Error> {
-        let rows = sqlx::query_as::<_, JobRow>(
-            "SELECT * FROM jobs WHERE notes IS NOT NULL AND hidden = 0 ORDER BY updated_at DESC LIMIT ?",
-        )
-        .bind(limit)
-        .fetch_all(self.pool())
-        .await?
-        ;
-        let jobs = jobs_from_rows(rows)?;
-
-        Ok(jobs)
-    }
-
     /// Full-text search on title and description
     #[tracing::instrument(skip(self))]
     pub async fn search_jobs(&self, query: &str, limit: i64) -> Result<Vec<Job>, sqlx::Error> {

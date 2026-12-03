@@ -4,8 +4,7 @@ use super::{
     bootstrap::StorageLayout,
     portable_restore::{
         read_restore_request, remove_sqlite_sidecars_checked, restore_error, restore_request_path,
-        restore_stage_path, sibling_path, write_restore_request, OwnedDatabaseFile, RestorePhase,
-        RestoreRequest,
+        restore_stage_path, write_restore_request, OwnedDatabaseFile, RestorePhase, RestoreRequest,
     },
     portable_restore_bundle::{
         move_database_bundle, preserve_opaque_bundle, previous_path, publish_opaque_bundle,
@@ -22,10 +21,6 @@ use sqlx::SqlitePool;
 use std::path::Path;
 
 impl Database {
-    pub async fn connect_with_staged_restore(path: &Path) -> Result<Self, sqlx::Error> {
-        Self::connect_with_update_authorization(path, None).await
-    }
-
     /// An application-authenticated target grant is compared to the exact journal under ownership.
     pub async fn connect_with_update_authorization(
         path: &Path,
@@ -66,7 +61,8 @@ impl Database {
         Ok(database)
     }
 
-    pub async fn promote_staged_restore(database_path: &Path) -> Result<bool, sqlx::Error> {
+    #[cfg(test)]
+    pub(super) async fn promote_staged_restore(database_path: &Path) -> Result<bool, sqlx::Error> {
         let _owner = Self::acquire_owner_lock(database_path)?;
         Self::promote_staged_restore_owned(database_path).await
     }
@@ -154,7 +150,8 @@ impl Database {
         cleanup_finished_restore(db_path, &request)
     }
 
-    pub async fn rollback_staged_restore(database_path: &Path) -> Result<bool, sqlx::Error> {
+    #[cfg(test)]
+    pub(super) async fn rollback_staged_restore(database_path: &Path) -> Result<bool, sqlx::Error> {
         let _owner = Self::acquire_owner_lock(database_path)?;
         Self::rollback_staged_restore_owned(database_path).await
     }
@@ -343,7 +340,7 @@ async fn rollback_from_verified_copy(
             .await
             .unwrap_or(true)
     {
-        let failed = sibling_path(
+        let failed = sqlite_sidecar_path(
             database_path,
             &format!(".restore-{}.failed", request.restore_id),
         );
@@ -399,7 +396,7 @@ async fn publish_rollback_copy(
     key: &str,
     restore_id: &str,
 ) -> Result<(), sqlx::Error> {
-    let temporary = sibling_path(
+    let temporary = sqlite_sidecar_path(
         database_path,
         &format!(".restore-{restore_id}.rollback-publish"),
     );

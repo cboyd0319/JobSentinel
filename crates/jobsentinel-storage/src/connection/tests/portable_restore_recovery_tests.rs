@@ -50,7 +50,7 @@ async fn user_restore_over_unreadable_primary_creates_a_missing_key_once() {
         Database::staged_restore_status(&db_path).unwrap(),
         PortableRestoreStatus::Ready
     );
-    let restored = Database::connect_with_staged_restore(&db_path)
+    let restored = Database::connect_with_update_authorization(&db_path, None)
         .await
         .unwrap();
     let value: String = sqlx::query_scalar("SELECT value FROM restore_probe")
@@ -100,7 +100,7 @@ async fn finishing_promoted_restore_cleans_raw_artifacts_and_allows_another_back
         super::super::PortableRestoreStatus::Promoted
     );
     std::fs::remove_dir(&stage).unwrap();
-    let restored = Database::connect_with_staged_restore(&db_path)
+    let restored = Database::connect_with_update_authorization(&db_path, None)
         .await
         .unwrap();
 
@@ -184,7 +184,7 @@ async fn promoted_restart_accepts_a_compatible_older_manifest_after_migration() 
     restored.pool().close().await;
     drop(restored);
 
-    let restored = Database::connect_with_staged_restore(&db_path)
+    let restored = Database::connect_with_update_authorization(&db_path, None)
         .await
         .unwrap();
 
@@ -341,7 +341,7 @@ async fn interrupted_promoted_rollback_resumes_at_next_startup() {
     assert!(Database::rollback_staged_restore(&db_path).await.is_err());
     std::fs::remove_dir_all(&previous).unwrap();
 
-    let original = Database::connect_with_staged_restore(&db_path)
+    let original = Database::connect_with_update_authorization(&db_path, None)
         .await
         .unwrap();
 

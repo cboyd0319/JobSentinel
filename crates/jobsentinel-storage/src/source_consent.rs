@@ -1,4 +1,4 @@
-//! Persists append-only source-policy history and exact revocable consent.
+//! Persists exact revocable source consent against the append-only source-policy ledger.
 
 use std::{error::Error, fmt};
 
@@ -6,13 +6,13 @@ use anyhow::{anyhow, Result};
 use chrono::Utc;
 use jobsentinel_domain::source_consent::{
     SourceConsentContext, SourceConsentDecision, SourceConsentEvent, SourceConsentOperation,
-    SourceConsentReviewReason, SourceConsentStatus, SourcePolicyLedgerEntry,
+    SourceConsentReviewReason, SourceConsentStatus,
 };
 use sqlx::FromRow;
 use uuid::Uuid;
 
 use crate::{
-    foundation::{enum_text, parse_enum, source_policy_from_row, SourcePolicyRow},
+    foundation::{enum_text, parse_enum},
     sqlite_time::parse_sqlite_datetime,
     Database,
 };
@@ -47,14 +47,6 @@ pub fn error_kind(error: &anyhow::Error) -> Option<&'static str> {
 }
 
 #[derive(FromRow)]
-struct SourcePolicyLedgerRow {
-    sequence: i64,
-    #[sqlx(flatten)]
-    policy: SourcePolicyRow,
-    recorded_at: String,
-}
-
-#[derive(FromRow)]
 struct SourceConsentEventRow {
     sequence: i64,
     event_id: String,
@@ -74,37 +66,6 @@ struct SourceConsentEventRow {
 }
 
 impl Database {
-    pub async fn source_policy_history(
-        &self,
-        source_id: &str,
-        limit: u16,
-    ) -> Result<Vec<SourcePolicyLedgerEntry>> {
-        validate_history_query(source_id, limit)?;
-        let rows = sqlx::query_as::<_, SourcePolicyLedgerRow>(
-            "SELECT sequence, source_id, source_class, access,
-                    request_limit_per_hour, user_review_required, policy_ref,
-                    revision, restriction_reason_code, reviewed_at, recorded_at
-             FROM source_policy_ledger
-             WHERE source_id = ?
-             ORDER BY sequence DESC
-             LIMIT ?",
-        )
-        .bind(source_id)
-        .bind(i64::from(limit))
-        .fetch_all(self.pool())
-        .await?;
-        rows.into_iter()
-            .map(|row| {
-                Ok(SourcePolicyLedgerEntry {
-                    sequence: row.sequence,
-                    policy: source_policy_from_row(row.policy).map_err(|_| corrupt_consent())?,
-                    recorded_at: parse_sqlite_datetime(&row.recorded_at)
-                        .map_err(|_| corrupt_consent())?,
-                })
-            })
-            .collect()
-    }
-
     pub async fn grant_source_consent(
         &self,
         context: &SourceConsentContext,

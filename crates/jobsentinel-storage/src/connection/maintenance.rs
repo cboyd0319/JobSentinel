@@ -231,7 +231,7 @@ impl Database {
         let Some(path) = self.db_path.as_deref() else {
             return Ok(None);
         };
-        let wal = Self::sibling_path(path, "-wal");
+        let wal = crate::encryption::sqlite_sidecar_path(path, "-wal");
         match std::fs::symlink_metadata(wal) {
             Ok(metadata) if metadata.file_type().is_file() => Ok(Some(metadata.len())),
             Ok(_) => Err(maintenance_error("Database WAL is not a regular file")),

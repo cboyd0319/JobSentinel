@@ -1,3 +1,5 @@
+//! Proves job note storage, overwrite, clearing and special-character handling.
+
 use super::*;
 
 mod notes_tests {
@@ -91,91 +93,6 @@ mod notes_tests {
     }
 
     #[tokio::test]
-    async fn test_get_jobs_with_notes() {
-        let db = crate::test_support::migrated_database().await;
-
-        // Insert job with notes
-        let job1 = create_test_job("with_notes1", "Job 1", 0.9);
-        let id1 = db.upsert_job(&job1).await.unwrap();
-        db.set_job_notes(id1, Some("Notes 1")).await.unwrap();
-
-        // Insert job without notes
-        let job2 = create_test_job("no_notes", "Job 2", 0.85);
-        db.upsert_job(&job2).await.unwrap();
-
-        // Insert another job with notes
-        let job3 = create_test_job("with_notes2", "Job 3", 0.95);
-        let id3 = db.upsert_job(&job3).await.unwrap();
-        db.set_job_notes(id3, Some("Notes 2")).await.unwrap();
-
-        // Get jobs with notes
-        let jobs_with_notes = db.get_jobs_with_notes(10).await.unwrap();
-
-        assert_eq!(jobs_with_notes.len(), 2);
-        assert!(jobs_with_notes.iter().all(|j| j.notes.is_some()));
-    }
-
-    #[tokio::test]
-    async fn test_get_jobs_with_notes_ordered_by_updated() {
-        let db = crate::test_support::migrated_database().await;
-
-        // Insert first job with notes
-        let job1 = create_test_job("notes_old", "Old Job", 0.9);
-        let id1 = db.upsert_job(&job1).await.unwrap();
-        db.set_job_notes(id1, Some("Old notes")).await.unwrap();
-
-        tokio::time::sleep(tokio::time::Duration::from_millis(10)).await;
-
-        // Insert second job with notes
-        let job2 = create_test_job("notes_new", "New Job", 0.85);
-        let id2 = db.upsert_job(&job2).await.unwrap();
-        db.set_job_notes(id2, Some("New notes")).await.unwrap();
-
-        let noted_jobs = db.get_jobs_with_notes(10).await.unwrap();
-
-        // Should be ordered by updated_at DESC (newest first)
-        assert_eq!(noted_jobs[0].title, "New Job");
-        assert_eq!(noted_jobs[1].title, "Old Job");
-    }
-
-    #[tokio::test]
-    async fn test_get_jobs_with_notes_limit() {
-        let db = crate::test_support::migrated_database().await;
-
-        // Insert 5 jobs with notes
-        for i in 0..5 {
-            let job = create_test_job(&format!("notes_{}", i), &format!("Job {}", i), 0.8);
-            let id = db.upsert_job(&job).await.unwrap();
-            db.set_job_notes(id, Some(&format!("Notes {}", i)))
-                .await
-                .unwrap();
-        }
-
-        let jobs = db.get_jobs_with_notes(3).await.unwrap();
-        assert_eq!(jobs.len(), 3);
-    }
-
-    #[tokio::test]
-    async fn test_get_jobs_with_notes_excludes_hidden() {
-        let db = crate::test_support::migrated_database().await;
-
-        // Insert job with notes but hidden
-        let job1 = create_test_job("notes_hidden", "Hidden Job", 0.9);
-        let id1 = db.upsert_job(&job1).await.unwrap();
-        db.set_job_notes(id1, Some("Hidden notes")).await.unwrap();
-        db.hide_job(id1).await.unwrap();
-
-        // Insert job with notes and visible
-        let job2 = create_test_job("notes_visible", "Visible Job", 0.85);
-        let id2 = db.upsert_job(&job2).await.unwrap();
-        db.set_job_notes(id2, Some("Visible notes")).await.unwrap();
-
-        let noted_jobs = db.get_jobs_with_notes(10).await.unwrap();
-        assert_eq!(noted_jobs.len(), 1);
-        assert_eq!(noted_jobs[0].title, "Visible Job");
-    }
-
-    #[tokio::test]
     async fn test_notes_with_special_characters() {
         let db = crate::test_support::migrated_database().await;
 
@@ -206,14 +123,6 @@ mod notes_tests {
 
 mod notes_coverage {
     use super::*;
-
-    #[tokio::test]
-    async fn test_get_jobs_with_notes_empty_database() {
-        let db = crate::test_support::migrated_database().await;
-
-        let results = db.get_jobs_with_notes(10).await.unwrap();
-        assert_eq!(results.len(), 0);
-    }
 
     #[tokio::test]
     async fn test_set_job_notes_overwrites_existing() {

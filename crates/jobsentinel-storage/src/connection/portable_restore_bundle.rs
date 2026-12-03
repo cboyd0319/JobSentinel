@@ -1,6 +1,6 @@
 // Opens and validates portable restore bundles without following unsafe filesystem links.
 
-use super::portable_restore::{restore_error, sibling_path};
+use super::portable_restore::restore_error;
 use crate::encryption::sqlite_sidecar_path;
 use jobsentinel_platform::opened_file_matches_path;
 use std::{
@@ -185,7 +185,7 @@ pub(super) fn remove_if_exists(path: &Path) -> Result<(), sqlx::Error> {
 }
 
 pub(super) fn previous_path(database_path: &Path, restore_id: &str) -> PathBuf {
-    sibling_path(database_path, &format!(".restore-{restore_id}.previous"))
+    sqlite_sidecar_path(database_path, &format!(".restore-{restore_id}.previous"))
 }
 
 pub(super) fn rollback_path(

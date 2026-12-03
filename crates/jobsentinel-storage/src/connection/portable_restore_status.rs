@@ -2,8 +2,8 @@
 use super::{
     portable_restore::{
         path_entry_exists, read_restore_request, remove_owned_database, restore_error,
-        restore_request_path, restore_stage_path, sibling_path, PortableRestoreStatus,
-        RestorePhase, RestoreRequest, MAX_RESTORE_MARKER_BYTES,
+        restore_request_path, restore_stage_path, PortableRestoreStatus, RestorePhase,
+        RestoreRequest, MAX_RESTORE_MARKER_BYTES,
     },
     portable_restore_bundle::sync_parent,
     Database,
@@ -103,7 +103,7 @@ fn preserve_invalid_restore(database_path: &Path) -> Result<(), sqlx::Error> {
     let stage = restore_stage_path(database_path);
     let mut moves = vec![(
         marker,
-        sibling_path(
+        sqlite_sidecar_path(
             database_path,
             &format!(".restore-invalid-{repair_id}.request.json"),
         ),
@@ -117,7 +117,7 @@ fn preserve_invalid_restore(database_path: &Path) -> Result<(), sqlx::Error> {
         match std::fs::symlink_metadata(&source) {
             Ok(metadata) if metadata.file_type().is_file() => moves.push((
                 source,
-                sibling_path(
+                sqlite_sidecar_path(
                     database_path,
                     &format!(".restore-invalid-{repair_id}.stage{suffix}"),
                 ),

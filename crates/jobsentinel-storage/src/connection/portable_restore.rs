@@ -347,17 +347,11 @@ pub(super) fn remove_owned_database(path: &Path) -> std::io::Result<()> {
 }
 
 pub(super) fn restore_request_path(database_path: &Path) -> PathBuf {
-    sibling_path(database_path, ".restore-request.json")
+    sqlite_sidecar_path(database_path, ".restore-request.json")
 }
 
 pub(super) fn restore_stage_path(database_path: &Path) -> PathBuf {
-    sibling_path(database_path, ".restore-stage")
-}
-
-pub(super) fn sibling_path(path: &Path, suffix: &str) -> PathBuf {
-    let mut name = path.file_name().unwrap_or_default().to_os_string();
-    name.push(suffix);
-    path.with_file_name(name)
+    sqlite_sidecar_path(database_path, ".restore-stage")
 }
 
 pub(super) struct OwnedDatabaseFile {

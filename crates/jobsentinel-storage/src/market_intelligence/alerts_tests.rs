@@ -1,3 +1,5 @@
+//! Proves market alert enum mapping, row decoding, and read-state storage.
+
 use super::*;
 
 #[path = "alerts_tests/async_entity_tests.rs"]
@@ -19,27 +21,6 @@ fn test_alert_severity() {
 fn test_entity_type() {
     assert_eq!(EntityType::Skill.as_str(), "skill");
     assert_eq!(EntityType::parse("company"), EntityType::Company);
-}
-
-#[test]
-fn test_market_alert_formatting() {
-    let alert = MarketAlert {
-        id: 1,
-        alert_type: AlertType::SkillSurge,
-        title: "React demand surging!".to_string(),
-        description: "React mentions increased by 75%".to_string(),
-        severity: AlertSeverity::Info,
-        related_entity: Some("React".to_string()),
-        related_entity_type: Some(EntityType::Skill),
-        metric_value: Some(250.0),
-        metric_change_pct: Some(75.0),
-        is_read: false,
-        created_at: Utc::now(),
-    };
-
-    assert_eq!(alert.change_description(), "+75.0%");
-    assert_eq!(alert.severity_indicator(), "[INFO]");
-    assert_eq!(alert.type_indicator(), "[SKILL+]");
 }
 
 #[test]
@@ -107,169 +88,6 @@ fn test_entity_type_parse_all() {
 #[test]
 fn test_entity_type_parse_invalid() {
     assert_eq!(EntityType::parse("invalid"), EntityType::Skill);
-}
-
-#[test]
-fn test_market_alert_negative_change() {
-    let alert = MarketAlert {
-        id: 2,
-        alert_type: AlertType::RoleObsolete,
-        title: "Junior roles declining".to_string(),
-        description: "Junior roles down 30%".to_string(),
-        severity: AlertSeverity::Warning,
-        related_entity: Some("Junior Coordinator".to_string()),
-        related_entity_type: Some(EntityType::Role),
-        metric_value: Some(70.0),
-        metric_change_pct: Some(-30.0),
-        is_read: false,
-        created_at: Utc::now(),
-    };
-
-    assert_eq!(alert.change_description(), "-30.0%");
-    assert_eq!(alert.severity_indicator(), "[WARN]");
-    assert_eq!(alert.type_indicator(), "[ROLE-]");
-}
-
-#[test]
-fn test_market_alert_no_change() {
-    let alert = MarketAlert {
-        id: 3,
-        alert_type: AlertType::HiringSpree,
-        title: "Company hiring".to_string(),
-        description: "Company posted jobs".to_string(),
-        severity: AlertSeverity::Info,
-        related_entity: Some("Community Care Network".to_string()),
-        related_entity_type: Some(EntityType::Company),
-        metric_value: Some(50.0),
-        metric_change_pct: None,
-        is_read: true,
-        created_at: Utc::now(),
-    };
-
-    assert_eq!(alert.change_description(), "N/A");
-    assert!(alert.is_read);
-}
-
-#[test]
-fn test_market_alert_critical_salary_spike() {
-    let alert = MarketAlert {
-        id: 4,
-        alert_type: AlertType::SalarySpike,
-        title: "Massive salary increase!".to_string(),
-        description: "Salaries jumped 50%".to_string(),
-        severity: AlertSeverity::Critical,
-        related_entity: Some("AI Engineer".to_string()),
-        related_entity_type: Some(EntityType::Role),
-        metric_value: Some(250000.0),
-        metric_change_pct: Some(50.0),
-        is_read: false,
-        created_at: Utc::now(),
-    };
-
-    assert_eq!(alert.change_description(), "+50.0%");
-    assert_eq!(alert.severity_indicator(), "[CRIT]");
-    assert_eq!(alert.type_indicator(), "[SALARY+]");
-}
-
-#[test]
-fn test_market_alert_hiring_freeze() {
-    let alert = MarketAlert {
-        id: 5,
-        alert_type: AlertType::HiringFreeze,
-        title: "BigCorp stops hiring".to_string(),
-        description: "Hiring frozen indefinitely".to_string(),
-        severity: AlertSeverity::Warning,
-        related_entity: Some("BigCorp".to_string()),
-        related_entity_type: Some(EntityType::Company),
-        metric_value: Some(0.0),
-        metric_change_pct: Some(-100.0),
-        is_read: false,
-        created_at: Utc::now(),
-    };
-
-    assert_eq!(alert.change_description(), "-100.0%");
-    assert_eq!(alert.severity_indicator(), "[WARN]");
-    assert_eq!(alert.type_indicator(), "[FREEZE]");
-}
-
-#[test]
-fn test_market_alert_location_boom() {
-    let alert = MarketAlert {
-        id: 6,
-        alert_type: AlertType::LocationBoom,
-        title: "Austin tech boom!".to_string(),
-        description: "Austin jobs increased 80%".to_string(),
-        severity: AlertSeverity::Info,
-        related_entity: Some("Austin, TX".to_string()),
-        related_entity_type: Some(EntityType::Location),
-        metric_value: Some(500.0),
-        metric_change_pct: Some(80.0),
-        is_read: false,
-        created_at: Utc::now(),
-    };
-
-    assert_eq!(alert.change_description(), "+80.0%");
-    assert_eq!(alert.type_indicator(), "[LOCATION]");
-}
-
-#[test]
-fn test_market_alert_no_entity() {
-    let alert = MarketAlert {
-        id: 7,
-        alert_type: AlertType::SkillSurge,
-        title: "General trend".to_string(),
-        description: "Overall market improving".to_string(),
-        severity: AlertSeverity::Info,
-        related_entity: None,
-        related_entity_type: None,
-        metric_value: None,
-        metric_change_pct: None,
-        is_read: false,
-        created_at: Utc::now(),
-    };
-
-    assert_eq!(alert.change_description(), "N/A");
-    assert!(alert.related_entity.is_none());
-    assert!(alert.related_entity_type.is_none());
-}
-
-#[test]
-fn test_market_alert_zero_change() {
-    let alert = MarketAlert {
-        id: 8,
-        alert_type: AlertType::HiringSpree,
-        title: "Stable hiring".to_string(),
-        description: "No change in hiring".to_string(),
-        severity: AlertSeverity::Info,
-        related_entity: Some("StableCorp".to_string()),
-        related_entity_type: Some(EntityType::Company),
-        metric_value: Some(100.0),
-        metric_change_pct: Some(0.0),
-        is_read: false,
-        created_at: Utc::now(),
-    };
-
-    // Zero change doesn't get a + prefix
-    assert_eq!(alert.change_description(), "0.0%");
-}
-
-#[test]
-fn test_market_alert_small_change() {
-    let alert = MarketAlert {
-        id: 9,
-        alert_type: AlertType::SkillSurge,
-        title: "Slight increase".to_string(),
-        description: "Minimal growth".to_string(),
-        severity: AlertSeverity::Info,
-        related_entity: Some("CSS".to_string()),
-        related_entity_type: Some(EntityType::Skill),
-        metric_value: Some(105.0),
-        metric_change_pct: Some(0.5),
-        is_read: false,
-        created_at: Utc::now(),
-    };
-
-    assert_eq!(alert.change_description(), "+0.5%");
 }
 
 // Async tests for database functions
@@ -348,8 +166,7 @@ mod async_tests {
         assert!(!alerts[0].is_read);
 
         // Mark as read
-        let result = alerts[0].mark_read(&pool).await;
-        assert!(result.is_ok());
+        assert!(mark_alert_read(&pool, alerts[0].id).await.unwrap());
 
         // Verify it's marked as read
         let unread = get_unread_alerts(&pool).await.unwrap();
@@ -361,6 +178,23 @@ mod async_tests {
             .await
             .unwrap();
         assert_eq!(is_read, 1);
+    }
+
+    #[tokio::test]
+    async fn test_row_to_alert_rejects_corrupt_optional_metric() {
+        let pool = setup_test_db().await;
+
+        sqlx::query(
+            r#"
+            INSERT INTO market_alerts (alert_type, title, description, metric_value)
+            VALUES ('skill_surge', 'Corrupt Alert', 'Desc', 'not-a-number')
+            "#,
+        )
+        .execute(&pool)
+        .await
+        .unwrap();
+
+        assert!(get_unread_alerts(&pool).await.is_err());
     }
 
     #[tokio::test]

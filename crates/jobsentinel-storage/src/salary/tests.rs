@@ -1,6 +1,4 @@
-//! Tests for salary module
-//!
-//! Focused unit tests live here and in the sibling test modules below.
+//! Proves salary seniority mapping and offer comparison against stored predictions.
 
 use super::analyzer::SalaryAnalyzer;
 use super::types::{OfferComparison, SalaryPrediction, SeniorityLevel};
@@ -230,82 +228,50 @@ fn test_seniority_from_empty_title() {
     assert_eq!(SeniorityLevel::from_job_title(""), SeniorityLevel::Mid);
 }
 
-#[test]
-fn test_offer_comparison_market_position_logic() {
-    let base_salary = 160000i64;
-    let predicted_median = 150000i64;
-    let predicted_max = 180000i64;
+#[tokio::test]
+async fn test_compare_offers_positions_and_recommendations() {
+    let pool = crate::test_support::migrated_pool().await;
+    sqlx::query(
+        r#"
+        INSERT INTO jobs (hash, title, company, url, source)
+        VALUES ('a', 'Case Manager', 'Test Company', 'https://example.com/a', 'test'),
+               ('b', 'Case Manager', 'Test Company', 'https://example.com/b', 'test'),
+               ('c', 'Case Manager', 'Test Company', 'https://example.com/c', 'test');
+        INSERT INTO job_salary_predictions (job_hash, predicted_min, predicted_median, predicted_max)
+        VALUES ('a', 120000, 150000, 180000), ('b', 120000, 150000, 180000),
+               ('c', 120000, 150000, 180000);
+        INSERT INTO applications (id, job_hash) VALUES (1, 'a'), (2, 'b'), (3, 'c');
+        INSERT INTO offers (id, application_id, base_salary)
+        VALUES (1, 1, 190000), (2, 2, 160000), (3, 3, 140000);
+        "#,
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
 
-    let position = if base_salary >= predicted_max {
-        "above_market"
-    } else if base_salary >= predicted_median {
-        "at_market"
-    } else {
-        "below_market"
-    };
+    let mut offers = SalaryAnalyzer::new(pool)
+        .compare_offers(vec![1, 2, 3])
+        .await
+        .unwrap();
+    offers.sort_by_key(|offer| offer.offer_id);
+    let results: Vec<(&str, &str)> = offers
+        .iter()
+        .map(|offer| {
+            (
+                offer.market_position.as_str(),
+                offer.recommendation.as_str(),
+            )
+        })
+        .collect();
 
-    assert_eq!(position, "at_market");
-
-    // Above market
-    let base_salary = 190000i64;
-    let position = if base_salary >= predicted_max {
-        "above_market"
-    } else if base_salary >= predicted_median {
-        "at_market"
-    } else {
-        "below_market"
-    };
-    assert_eq!(position, "above_market");
-
-    // Below market
-    let base_salary = 140000i64;
-    let position = if base_salary >= predicted_max {
-        "above_market"
-    } else if base_salary >= predicted_median {
-        "at_market"
-    } else {
-        "below_market"
-    };
-    assert_eq!(position, "below_market");
-}
-
-#[test]
-fn test_offer_comparison_recommendation_logic() {
-    let position = "above_market";
-    let rec = match position {
-        "above_market" => {
-            "This offer is above this sample range. Review benefits, schedule, title, and your floor before deciding.".to_string()
-        }
-        "at_market" => "Fair offer. Consider negotiating for 10-15% more.".to_string(),
-        "below_market" => format!("Below market. Counter with ${}-${}.", 150000, 180000),
-        _ => "Unknown".to_string(),
-    };
     assert_eq!(
-        rec,
-        "This offer is above this sample range. Review benefits, schedule, title, and your floor before deciding."
+        results,
+        [
+            ("above_market", "This offer is above this sample range. Review benefits, schedule, title, and your floor before deciding."),
+            ("at_market", "Fair offer. Consider negotiating for 10-15% more."),
+            ("below_market", "Below market. Counter with $150000-$180000."),
+        ]
     );
-
-    let position = "at_market";
-    let rec = match position {
-        "above_market" => {
-            "This offer is above this sample range. Review benefits, schedule, title, and your floor before deciding.".to_string()
-        }
-        "at_market" => "Fair offer. Consider negotiating for 10-15% more.".to_string(),
-        "below_market" => format!("Below market. Counter with ${}-${}.", 150000, 180000),
-        _ => "Unknown".to_string(),
-    };
-    assert_eq!(rec, "Fair offer. Consider negotiating for 10-15% more.");
-
-    let position = "below_market";
-    let rec = match position {
-        "above_market" => {
-            "This offer is above this sample range. Review benefits, schedule, title, and your floor before deciding.".to_string()
-        }
-        "at_market" => "Fair offer. Consider negotiating for 10-15% more.".to_string(),
-        "below_market" => format!("Below market. Counter with ${}-${}.", 150000, 180000),
-        _ => "Unknown".to_string(),
-    };
-    assert_eq!(rec, "Below market. Counter with $150000-$180000.");
 }
 
 mod database_tests;
