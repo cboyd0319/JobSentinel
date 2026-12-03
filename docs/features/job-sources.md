@@ -251,12 +251,12 @@ Examples from the 2026-06-19 source pass:
 | SpaceX careers | Custom page, but public Greenhouse board `spacex` exists behind it |
 | OpenAI careers | Ashby hiring-source path behind the employer page |
 | Anthropic careers | Greenhouse hiring-source path behind the employer page |
-| Optiv careers | Workday hiring-source path |
+| Optiv careers | Workday platform detected; no native adapter, so use Browser Import or manual entry |
 | Amazon Jobs | Employer-owned public job-search path |
 | GitHub careers | iCIMS/Jibe public career-site signals |
 | Dell Technologies and Albertsons careers | Oracle Fusion Candidate Experience JSON validated where robots allow |
 | Valero Energy and Enterprise Products Partners careers | Public Taleo career-section listings validated where robots allow |
-| Sysco and Chevron careers | Radancy/TalentBrew public listing paths validated where robots allow |
+| Sysco and Chevron careers | Radancy/TalentBrew platform detected; no native adapter, so use Browser Import or manual entry |
 | Remote First Jobs | Remote jobs source with attribution requirements |
 | Large employer company pages | Open in the user browser while native source support is reviewed |
 | Naukri, Bayt, and BDJobs | Regional candidate sources that need source-specific review before native checks |
@@ -266,12 +266,11 @@ Examples from the 2026-06-19 source pass:
 
 Additional local API research from the Fortune 100 source registry added public
 API foundation and employer-career lanes to the shared taxonomy: Greenhouse,
-Lever, SmartRecruiters, Workday CXS listing JSON, Phenom widget refineSearch
-JSON, Radancy/TalentBrew public HTML fallback, Oracle Fusion Candidate
-Experience JSON, and public Taleo career-section listings. The native Rust
-source-adapter layer now carries canonical record and parser contracts for the
-validated Workday CXS, Phenom widget, and Radancy/TalentBrew static HTML lanes,
-but live scheduled fetching still requires each employer tenant to pass
+Lever, SmartRecruiters, Oracle Fusion Candidate Experience JSON, and public
+Taleo career-section listings. Workday, Phenom, and Radancy/TalentBrew are
+classified for discovery only; JobSentinel has no native adapter for them, so
+their employer pages use Browser Import, pasted job links where policy allows,
+or manual entry. Live scheduled fetching for any employer tenant still requires
 JobSentinel's source-specific policy, robots, rate-limit, endpoint-stability,
 and parser checks.
 

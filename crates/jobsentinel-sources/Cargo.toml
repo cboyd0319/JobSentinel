@@ -1,3 +1,4 @@
+# Declares the jobsentinel-sources crate for job-board scrapers and external job-search lookups.
 [package]
 name = "jobsentinel-sources"
 description = "User-directed source adapters and external job-search lookups for JobSentinel"
@@ -21,7 +22,6 @@ regex.workspace = true
 scraper.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-sha2.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
 tracing.workspace = true

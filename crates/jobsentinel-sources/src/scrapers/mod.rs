@@ -74,8 +74,6 @@ mod linkedin;
 mod rate_limiter;
 mod remoteok;
 mod rss;
-#[cfg(test)]
-mod source_adapters;
 mod usajobs;
 mod weworkremotely;
 
