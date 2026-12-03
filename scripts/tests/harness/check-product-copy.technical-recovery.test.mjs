@@ -10,7 +10,6 @@ import {
   hasNonProtectiveScoreCopy,
   hasRawErrorBoundaryDetails,
   hasTechnicalRecoveryCopy,
-  hasTechnicalFirstUserCopy,
 } from "../../harness/checks/product-copy.mjs";
 function writeFixtureFile(root, path, content = "") {
   const fullPath = join(root, path);
