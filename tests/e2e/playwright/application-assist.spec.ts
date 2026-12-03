@@ -1,3 +1,4 @@
+// Drives the Application Assist profile, review pace and screening answer journeys.
 import { test, expect } from "@playwright/test";
 import { OneClickApplyPage } from "./page-objects/OneClickApplyPage";
 
@@ -44,7 +45,6 @@ test.describe("Application Assist Settings", () => {
     await expect(applyPage.portfolioInput).toHaveValue("https://jordanlee.example.com/work");
     await expect(applyPage.websiteInput).toHaveValue("https://jordanlee.example.com");
     await expect(applyPage.maxApplicationsSelect).toHaveValue("10");
-    await expect(applyPage.manualApprovalCheckbox).toBeChecked();
     await expect(applyPage.browseResumeButton).toBeVisible();
   });
 
@@ -96,9 +96,7 @@ test.describe("Application Assist Settings", () => {
     await expect(applyPage.maxApplicationsSelect).toHaveValue("15");
   });
 
-  test("keeps manual approval enabled and final submission manual", async ({ page }) => {
-    await expect(applyPage.manualApprovalCheckbox).toBeChecked();
-    await expect(page.getByText("Review every application before JobSentinel prepares details")).toBeVisible();
+  test("keeps final submission manual", async ({ page }) => {
     await expect(page.getByText("You review every field and decide whether to submit")).toBeVisible();
   });
 

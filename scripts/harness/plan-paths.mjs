@@ -1,3 +1,4 @@
+// Classifies one changed repository path into the verification lanes that can disprove a change there.
 export function normalizeRepoPath(path) {
   return path.replace(/\\/g, "/").replace(/^\.\//, "").trim();
 }
@@ -9,8 +10,11 @@ export function classifyVerificationPath(inputPath) {
 
   const isDocs = path.endsWith(".md") || path.startsWith("docs/");
   const isScript = path.startsWith("scripts/");
+  // Mirrors `npm run lint:scripts` and the scripts block of eslint.config.js.
+  const isLintableScript = isScript && /\.(?:js|mjs)$/.test(path);
+  // resources/ is shared: Rust embeds it and frontend modules import its taxonomies.
   const isFrontend =
-    path.startsWith("src/") || path.startsWith("public/") || path === "index.html" ||
+    path.startsWith("src/") || path.startsWith("public/") || path.startsWith("resources/") || path === "index.html" ||
     path === "playwright.config.ts" ||
     path === "package.json" || path === "package-lock.json" ||
     /^(?:eslint|postcss|tailwind|vite|vitest)\.config\./.test(path) ||
@@ -21,7 +25,12 @@ export function classifyVerificationPath(inputPath) {
     path === "clippy.toml" || path === "deny.toml" || path.startsWith(".cargo/") ||
     path.startsWith("crates/") || path.startsWith("src-tauri/") || path.startsWith(".sqlx/") ||
     path.startsWith("resources/");
-  const isDependency = ["package.json", "package-lock.json", ".nvmrc"].includes(path) || /Cargo\.toml$/.test(path);
+  const isDependency = ["package.json", "package-lock.json", ".npmrc", ".nvmrc", "Cargo.lock"].includes(path) || /Cargo\.toml$/.test(path);
+  // Roots scanned by the security, duplication, and test-quality sensors.
+  const isCode = ["src/", "src-tauri/", "crates/", "tests/", "scripts/"].some((prefix) => path.startsWith(prefix));
+  // Frontend invokes, backend command registration, and the published command-count claims.
+  const isIpc = path.startsWith("src/") || path.startsWith("src-tauri/") || path === "README.md" || path === "docs/ROADMAP.md";
+  const isWorkflow = path.startsWith(".github/workflows/");
   const isSecurity =
     path === ".github/CODEOWNERS" || path === ".github/dependabot.yml" ||
     path.startsWith(".github/workflows/") ||
@@ -36,10 +45,14 @@ export function classifyVerificationPath(inputPath) {
 
   if (isDocs) flags.add("docs");
   if (isScript) flags.add("scripts");
+  if (isLintableScript) flags.add("script-lint");
   if (isFrontend) flags.add("frontend");
   if (isE2e) flags.add("e2e");
   if (isRust) flags.add("rust");
   if (isDependency) flags.add("dependencies");
+  if (isCode) flags.add("code");
+  if (isIpc) flags.add("ipc");
+  if (isWorkflow) flags.add("actions");
   if (isSecurity) flags.add("security");
   if (isSkills) flags.add("skills");
   if (isHarness) {
@@ -53,11 +66,11 @@ export function classifyVerificationPath(inputPath) {
   ].some((prefix) => path.startsWith(prefix));
   const knownRoot = new Set([
     ".claudeignore", ".gitattributes", ".gitignore", ".lintstagedrc.json", ".markdownlint.json",
-    ".nvmrc", ".vale.ini", "AGENTS.md", "Cargo.lock", "Cargo.toml", "CHANGELOG.md",
+    ".npmrc", ".nvmrc", ".vale.ini", "AGENTS.md", "Cargo.lock", "Cargo.toml", "CHANGELOG.md",
     "CLAUDE.md", "CODE_OF_CONDUCT.md", "LICENSE", "PRIVACY.md",
     "README.md", "RESPONSIBLE_AI.md", "ROADMAP.md", "SECURITY.md", "clippy.toml", "deny.toml",
     "eslint.config.js", "index.html", "init.ps1", "init.sh",
-    "package-lock.json", "package.json", "playwright.config.ts", "postcss.config.js",
+    "package-lock.json", "package.json", "playwright.config.ts",
     "rust-toolchain.toml", "tailwind.config.js", "tsconfig.json", "tsconfig.node.json",
     "vite.config.ts", "vitest.config.ts",
   ]).has(path);

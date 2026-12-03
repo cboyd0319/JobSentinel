@@ -47,7 +47,7 @@ async fn linkedin_cookie_storage_is_disabled_before_keyring() {
 
     assert_eq!(err, LINKEDIN_CREDENTIALS_DISABLED);
     assert!(
-        !err.contains(&cookie),
+        !err.contains(cookie),
         "validation error must not echo cookie value: {err}"
     );
 }

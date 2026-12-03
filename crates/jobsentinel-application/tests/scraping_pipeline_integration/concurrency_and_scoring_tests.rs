@@ -1,3 +1,5 @@
+//! Verifies concurrent job upserts, score ordering, alert claims, and scoring behavior.
+
 use super::*;
 
 #[tokio::test]
@@ -61,7 +63,10 @@ async fn test_pipeline_job_ordering_by_score() {
     }
 
     // Get jobs above threshold 0.7
-    let high_scoring = db.get_jobs_by_score(0.7, 100).await.unwrap();
+    let high_scoring = db
+        .get_recent_jobs_matching(100, |job| job.score.is_some_and(|score| score >= 0.7))
+        .await
+        .unwrap();
 
     // Should be ordered by score descending
     assert_eq!(high_scoring.len(), 3); // 0.95, 0.9, 0.8
@@ -86,8 +91,8 @@ async fn test_pipeline_alert_sent_flag() {
 
     let id = db.upsert_job(&job).await.unwrap();
 
-    // Mark alert as sent
-    db.mark_alert_sent(id).await.unwrap();
+    // Claim the alert
+    assert!(db.claim_immediate_alert("alert_test_job").await.unwrap());
 
     // Verify flag was updated
     let updated_job = db.get_job_by_id(id).await.unwrap().unwrap();

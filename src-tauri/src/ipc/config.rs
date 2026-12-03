@@ -123,7 +123,7 @@ async fn resolve_smtp_password_for_test(
     decode_smtp_password_for_binding(&stored, &binding)
 }
 
-async fn save_config_to_runtime_and_path(
+pub(super) async fn save_config_to_runtime_and_path(
     config: Value,
     runtime_config: &RwLock<Config>,
     config_path: &Path,
@@ -131,10 +131,8 @@ async fn save_config_to_runtime_and_path(
 ) -> Result<(), String> {
     let mut parsed_config =
         Config::from_value(config).map_err(|e| user_friendly_error("Invalid configuration", e))?;
-    let previous = runtime_config.read().await.clone();
-    jobsentinel_application::restricted_source_consent::reconcile_restricted_source_consents(
+    jobsentinel_application::restricted_source_consent::refresh_restricted_source_acknowledgements(
         database,
-        &previous,
         &mut parsed_config,
     )
     .await
@@ -154,6 +152,8 @@ async fn save_config_to_runtime_and_path(
         let mut runtime_config = runtime_config.write().await;
         *runtime_config = parsed_config;
     }
+    // Cached scores were computed under the previous preferences.
+    crate::application::scoring::clear_score_cache().await;
 
     Ok(())
 }
@@ -173,6 +173,7 @@ pub(crate) async fn save_config(config: Value, state: State<'_, AppState>) -> Re
     tracing::info!("Command: save_config");
 
     let config_path = Config::default_path();
+    let previous_external_ai = state.config.read().await.external_ai.clone();
     save_config_to_runtime_and_path(
         config,
         state.config.as_ref(),
@@ -180,6 +181,8 @@ pub(crate) async fn save_config(config: Value, state: State<'_, AppState>) -> Re
         state.database.as_ref(),
     )
     .await?;
+    crate::ipc::external_ai::stop_outside_ai_after_settings_change(&state, &previous_external_ai)
+        .await;
 
     tracing::info!("Configuration saved successfully");
     Ok(())
@@ -333,6 +336,7 @@ pub(crate) async fn is_first_run(
 #[tauri::command]
 pub(crate) async fn complete_setup(
     config: Value,
+    app: tauri::AppHandle,
     state: State<'_, AppState>,
 ) -> Result<(), String> {
     tracing::info!("Command: complete_setup");
@@ -345,6 +349,7 @@ pub(crate) async fn complete_setup(
         state.database.as_ref(),
     )
     .await?;
+    crate::bootstrap::start_background_scheduler(&app);
 
     tracing::info!("Setup complete");
     Ok(())

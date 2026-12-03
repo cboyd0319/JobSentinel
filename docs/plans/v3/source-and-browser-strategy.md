@@ -1,3 +1,5 @@
+<!-- Describes the v3 plan for expanding job-source discovery and Browser Companion boundaries. -->
+
 # Source And Browser Strategy
 
 V3 should dramatically improve discovery without collapsing source boundaries.
@@ -46,9 +48,8 @@ needs a warning, and another is browser-only.
 
 Highest-value v3 source work:
 
-- Promote reviewed Workday CXS, Phenom widget, Radancy/TalentBrew, Oracle
-  Fusion Candidate Experience, and Taleo contracts from research into reliable
-  source adapters where tenant policy and fixtures pass.
+- Promote reviewed Oracle Fusion Candidate Experience and Taleo contracts from
+  research into reliable source adapters where tenant policy and fixtures pass.
 - Add Ashby, SmartRecruiters, Workable, Teamtailor, Recruitee, Breezy, JazzHR,
   Jobvite, iCIMS/Jibe, Bullhorn, Eightfold, and SAP SuccessFactors review lanes.
 - Add company-careers discovery that maps arbitrary company pages to native

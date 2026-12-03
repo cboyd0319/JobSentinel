@@ -1,10 +1,10 @@
+// Detects stale wrappers and unreferenced barrel modules in frontend source structure.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { listTrackedFiles, normalizeRepoPath } from "./repo-artifacts.mjs";
 
 const unreferencedBarrelModules = new Set([
   "src/features/application-assist/index.ts",
-  "src/features/dashboard/components/index.ts",
 ]);
 
 function isProductionTypeScriptSource(path) {
@@ -12,26 +12,6 @@ function isProductionTypeScriptSource(path) {
     path.startsWith("src/") &&
     /\.(?:ts|tsx)$/.test(path) &&
     !/(?:^|\/)[^/]+\.test\.(?:ts|tsx)$/.test(path)
-  );
-}
-
-export function hasStaleNotificationPreferenceSyncWrapper(root, path) {
-  if (
-    path !==
-    "src/features/settings/notifications/notificationPreferencesStore.ts"
-  ) {
-    return false;
-  }
-
-  const text = readFileSync(join(root, path), "utf8");
-  return (
-    /export function loadNotificationPreferences\(\): NotificationPreferences/.test(
-      text,
-    ) ||
-    /export function saveNotificationPreferences\(_?prefs: NotificationPreferences\): boolean/.test(
-      text,
-    ) ||
-    /@deprecated Use saveNotificationPreferencesAsync instead/.test(text)
   );
 }
 

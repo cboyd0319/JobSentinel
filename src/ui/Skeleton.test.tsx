@@ -1,13 +1,8 @@
+// Verifies the Skeleton primitive and the dashboard loading skeleton layout.
+
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
-import {
-  Skeleton,
-  SkeletonCard,
-  SkeletonJobCard,
-  SkeletonStatCard,
-  SkeletonJobList,
-  DashboardSkeleton,
-} from "./Skeleton";
+import { Skeleton, DashboardSkeleton } from "./Skeleton";
 
 describe("Skeleton", () => {
   describe("basic rendering", () => {
@@ -153,123 +148,6 @@ describe("Skeleton", () => {
   });
 });
 
-describe("SkeletonCard", () => {
-  it("renders card container with border", () => {
-    const { container } = render(<SkeletonCard />);
-    const card = container.querySelector(".border");
-    expect(card).toBeInTheDocument();
-    expect(card).toHaveClass("rounded-card");
-  });
-
-  it("renders circular avatar skeleton", () => {
-    const { container } = render(<SkeletonCard />);
-    const circular = container.querySelector(".rounded-full");
-    expect(circular).toBeInTheDocument();
-  });
-
-  it("renders multiple text skeletons", () => {
-    const { container } = render(<SkeletonCard />);
-    const skeletons = container.querySelectorAll(".animate-pulse");
-    expect(skeletons.length).toBeGreaterThan(3);
-  });
-
-  it("has flex layout", () => {
-    const { container } = render(<SkeletonCard />);
-    const flex = container.querySelector(".flex");
-    expect(flex).toBeInTheDocument();
-  });
-});
-
-describe("SkeletonJobCard", () => {
-  it("renders job card with rounded border", () => {
-    const { container } = render(<SkeletonJobCard />);
-    const card = container.querySelector(".rounded-card");
-    expect(card).toBeInTheDocument();
-  });
-
-  it("renders circular score display skeleton", () => {
-    const { container } = render(<SkeletonJobCard />);
-    const circular = container.querySelector(".rounded-full");
-    expect(circular).toBeInTheDocument();
-  });
-
-  it("renders multiple skeleton elements for job details", () => {
-    const { container } = render(<SkeletonJobCard />);
-    const skeletons = container.querySelectorAll(".animate-pulse");
-    expect(skeletons.length).toBeGreaterThan(5);
-  });
-
-  it("has padding", () => {
-    const { container } = render(<SkeletonJobCard />);
-    const card = container.querySelector(".p-5");
-    expect(card).toBeInTheDocument();
-  });
-
-  it("renders action button skeleton", () => {
-    const { container } = render(<SkeletonJobCard />);
-    const rounded = container.querySelector(".rounded-lg");
-    expect(rounded).toBeInTheDocument();
-  });
-});
-
-describe("SkeletonStatCard", () => {
-  it("renders stat card container", () => {
-    const { container } = render(<SkeletonStatCard />);
-    const card = container.querySelector(".rounded-card");
-    expect(card).toBeInTheDocument();
-  });
-
-  it("has justify-between layout", () => {
-    const { container } = render(<SkeletonStatCard />);
-    const flex = container.querySelector(".justify-between");
-    expect(flex).toBeInTheDocument();
-  });
-
-  it("renders multiple skeletons for stat data", () => {
-    const { container } = render(<SkeletonStatCard />);
-    const skeletons = container.querySelectorAll(".animate-pulse");
-    expect(skeletons.length).toBeGreaterThan(2);
-  });
-
-  it("has padding", () => {
-    const { container } = render(<SkeletonStatCard />);
-    const card = container.querySelector(".p-6");
-    expect(card).toBeInTheDocument();
-  });
-});
-
-describe("SkeletonJobList", () => {
-  it("renders default count of 5 job cards", () => {
-    const { container } = render(<SkeletonJobList />);
-    const cards = container.querySelectorAll(".rounded-card");
-    expect(cards.length).toBe(5);
-  });
-
-  it("renders custom count of job cards", () => {
-    const { container } = render(<SkeletonJobList count={3} />);
-    const cards = container.querySelectorAll(".rounded-card");
-    expect(cards.length).toBe(3);
-  });
-
-  it("renders cards with spacing", () => {
-    const { container } = render(<SkeletonJobList />);
-    const wrapper = container.querySelector(".space-y-3");
-    expect(wrapper).toBeInTheDocument();
-  });
-
-  it("renders 10 job cards when count is 10", () => {
-    const { container } = render(<SkeletonJobList count={10} />);
-    const cards = container.querySelectorAll(".rounded-card");
-    expect(cards.length).toBe(10);
-  });
-
-  it("renders single job card when count is 1", () => {
-    const { container } = render(<SkeletonJobList count={1} />);
-    const cards = container.querySelectorAll(".rounded-card");
-    expect(cards.length).toBe(1);
-  });
-});
-
 describe("DashboardSkeleton", () => {
   it("renders full page skeleton", () => {
     const { container } = render(<DashboardSkeleton />);
@@ -334,43 +212,11 @@ describe("DashboardSkeleton", () => {
 });
 
 describe("Skeleton accessibility", () => {
-  it("maintains semantic structure in SkeletonCard", () => {
-    const { container } = render(<SkeletonCard />);
-    const card = container.querySelector(".p-6");
-    expect(card).toBeInTheDocument();
-  });
-
   it("maintains semantic structure in DashboardSkeleton", () => {
     const { container } = render(<DashboardSkeleton />);
     const header = container.querySelector("header");
     const main = container.querySelector("main");
     expect(header).toBeInTheDocument();
     expect(main).toBeInTheDocument();
-  });
-});
-
-describe("Skeleton styling consistency", () => {
-  it("all skeleton components use consistent base styles", () => {
-    const { container: card } = render(<SkeletonCard />);
-    const { container: jobCard } = render(<SkeletonJobCard />);
-    const { container: statCard } = render(<SkeletonStatCard />);
-
-    const cardSkeletons = card.querySelectorAll(".animate-pulse");
-    const jobCardSkeletons = jobCard.querySelectorAll(".animate-pulse");
-    const statCardSkeletons = statCard.querySelectorAll(".animate-pulse");
-
-    expect(cardSkeletons.length).toBeGreaterThan(0);
-    expect(jobCardSkeletons.length).toBeGreaterThan(0);
-    expect(statCardSkeletons.length).toBeGreaterThan(0);
-  });
-
-  it("all cards use consistent border styles", () => {
-    const { container: card } = render(<SkeletonCard />);
-    const { container: jobCard } = render(<SkeletonJobCard />);
-    const { container: statCard } = render(<SkeletonStatCard />);
-
-    expect(card.querySelector(".border")).toBeInTheDocument();
-    expect(jobCard.querySelector(".border")).toBeInTheDocument();
-    expect(statCard.querySelector(".border")).toBeInTheDocument();
   });
 });

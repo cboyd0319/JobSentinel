@@ -1,7 +1,4 @@
-/**
- * Career Profile Selector for zero-config onboarding
- * Displays a grid of work areas for users to choose from
- */
+// Shows the grid of work areas a user picks from during zero-config onboarding.
 
 import { memo, type ComponentType } from "react";
 import {
@@ -351,5 +348,3 @@ function SettingsIcon() {
     </svg>
   );
 }
-
-export default CareerProfileSelector;

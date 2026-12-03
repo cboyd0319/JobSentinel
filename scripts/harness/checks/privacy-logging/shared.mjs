@@ -1,3 +1,4 @@
+// Names the files each privacy-logging sensor inspects and re-exports the shared fs helpers.
 export { existsSync, readFileSync } from "node:fs";
 export { join } from "node:path";
 
@@ -26,14 +27,11 @@ export const rawPrivateQueryLoggingPaths = new Set([
 ]);
 
 export const rawScraperLoggingPaths = new Set([
-  "crates/jobsentinel-sources/src/scrapers/dice.rs",
-  "crates/jobsentinel-sources/src/scrapers/glassdoor.rs",
   "crates/jobsentinel-sources/src/scrapers/greenhouse.rs",
   "crates/jobsentinel-network/src/external_request.rs",
   "crates/jobsentinel-sources/src/scrapers/jobswithgpt.rs",
   "crates/jobsentinel-sources/src/scrapers/lever/mod.rs",
   "crates/jobsentinel-sources/src/scrapers/linkedin.rs",
-  "crates/jobsentinel-sources/src/scrapers/simplyhired.rs",
   "crates/jobsentinel-sources/src/scrapers/usajobs.rs",
 ]);
 
@@ -78,9 +76,6 @@ export const jobsWithGptPrivacyPaths = new Set([
 ]);
 export const linkedInPrivacyPaths = new Set([
   "crates/jobsentinel-sources/src/scrapers/linkedin.rs",
-]);
-export const linkedInAuthPrivacyPaths = new Set([
-  "src-tauri/src/ipc/linkedin_auth.rs",
 ]);
 export const emailCommandPrivacyPaths = new Set([
   "src-tauri/src/ipc/config.rs",
@@ -158,12 +153,10 @@ export const healthSmokePrivacyPaths = new Set([
 ]);
 
 export const rawUrlLoggingPaths = new Set([
-  "src-tauri/src/ipc/linkedin_auth.rs",
   "crates/jobsentinel-assistance/src/automation/browser/manager.rs",
 ]);
 
 export const rawUrlErrorDisplayPaths = new Set([
-  "crates/jobsentinel-assistance/src/automation/error.rs",
   "crates/jobsentinel-network/src/body.rs",
   "crates/jobsentinel-sources/src/scrapers/error.rs",
 ]);
@@ -209,7 +202,6 @@ export const utilityCommandErrorPrivacyPaths = new Set([
   "src-tauri/src/ipc/deeplinks.rs",
   "src-tauri/src/ipc/geo.rs",
   "src-tauri/src/ipc/config.rs",
-  "src-tauri/src/ipc/linkedin_auth.rs",
 ]);
 
 export const rawCommandSetupErrorDisplayPaths = new Set([
@@ -238,7 +230,6 @@ export const urlSecurityPrivacyPaths = new Set([
 export const importBookmarkletCommandPrivacyPaths = new Set([
   "src-tauri/src/ipc/import.rs",
   "src-tauri/src/ipc/user_data.rs",
-  "src-tauri/src/ipc/scoring.rs",
   "src-tauri/src/ipc/bookmarklet.rs",
   "crates/jobsentinel-assistance/src/bookmarklet/server.rs",
 ]);
@@ -268,7 +259,6 @@ export const schedulerScraperWorkerPrivacyPaths = new Set([
 
 export const schedulerScoringPrivacyPaths = new Set([
   "crates/jobsentinel-application/src/scheduler/workers/scoring.rs",
-  "crates/jobsentinel-storage/src/scoring_config.rs",
 ]);
 
 export const scoringCachePrivacyPaths = new Set([
@@ -286,7 +276,6 @@ export const residualCorePrivacyPaths = new Set([
   "crates/jobsentinel-application/src/scheduler/mod.rs",
   "crates/jobsentinel-sources/src/scrapers/mod.rs",
   "crates/jobsentinel-sources/src/scrapers/usajobs.rs",
-  "crates/jobsentinel-sources/src/scrapers/yc_startup.rs",
 ]);
 
 export const rawAutomationQuestionLoggingPaths = new Set([

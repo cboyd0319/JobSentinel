@@ -49,7 +49,6 @@ pub struct OpportunityCaseSource {
     pub name: String,
     pub last_seen_at: DateTime<Utc>,
     pub stale: bool,
-    pub connectivity_required: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -249,7 +248,6 @@ fn renderer_snapshot(
             name: read.source_name,
             last_seen_at: read.last_seen_at,
             stale: source_stale,
-            connectivity_required: true,
         },
         posting_risk: OpportunityCasePostingRisk {
             score: read.posting_risk_score,
@@ -379,7 +377,7 @@ mod tests {
         assert_eq!(first.job.job_hash, job.hash);
         assert_eq!(first.job.title, "Office Assistant");
         assert_eq!(first.job.times_seen, 3);
-        assert!(first.source.connectivity_required);
+        assert!(!serialized.contains("connectivity_required"));
         assert_eq!(first.posting_risk.score, Some(0.7));
         assert_eq!(first.posting_risk.reasons, ["Reposted frequently"]);
         assert_eq!(first.timeline.len(), 1);

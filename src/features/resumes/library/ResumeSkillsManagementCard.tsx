@@ -1,3 +1,4 @@
+/** Lists, filters, adds, edits, and deletes saved resume skills with their strength and category. */
 import type { Dispatch, SetStateAction } from "react";
 import { Badge } from "../../../ui/Badge";
 import { Button } from "../../../ui/Button";

@@ -213,6 +213,18 @@ impl ResumeMatcher {
         skill_store::query_user_skills(&self.db, resume_id).await
     }
 
+    /// Match resume against job text, including an unsaved job, without writing storage
+    pub async fn preview_resume_match(
+        &self,
+        resume_id: i64,
+        job_hash: &str,
+        job_text: &str,
+    ) -> Result<MatchResult> {
+        self.job_matcher
+            .preview_match(resume_id, job_hash, job_text)
+            .await
+    }
+
     /// Match resume against a job
     pub async fn match_resume_to_job(&self, resume_id: i64, job_hash: &str) -> Result<MatchResult> {
         // Extract job skills if not already done
@@ -229,12 +241,15 @@ impl ResumeMatcher {
             r#"
             INSERT INTO resume_job_matches (
                 resume_id, job_hash, overall_match_score, skills_match_score,
+                experience_match_score, education_match_score,
                 missing_skills, matching_skills, gap_analysis
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(resume_id, job_hash) DO UPDATE SET
                 overall_match_score = excluded.overall_match_score,
                 skills_match_score = excluded.skills_match_score,
+                experience_match_score = excluded.experience_match_score,
+                education_match_score = excluded.education_match_score,
                 missing_skills = excluded.missing_skills,
                 matching_skills = excluded.matching_skills,
                 gap_analysis = excluded.gap_analysis
@@ -244,6 +259,8 @@ impl ResumeMatcher {
         .bind(job_hash)
         .bind(match_result.overall_match_score)
         .bind(match_result.skills_match_score)
+        .bind(match_result.experience_match_score)
+        .bind(match_result.education_match_score)
         .bind(serde_json::to_string(&match_result.missing_skills)?)
         .bind(serde_json::to_string(&match_result.matching_skills)?)
         .bind(&match_result.gap_analysis)

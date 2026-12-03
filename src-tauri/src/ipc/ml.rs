@@ -1,11 +1,11 @@
-//! Exposes reviewed local model setup, diagnostics and semantic matching.
+//! Exposes reviewed local model setup, diagnostics and the shared matching reservation.
 
 #![cfg(feature = "embedded-ml")]
 
-use crate::bootstrap::operation::{OperationAdmission, OperationLease, State};
+use crate::bootstrap::operation::{OperationAdmission, State};
 use crate::desktop;
 use crate::desktop::path_label_for_logging;
-use crate::desktop::{load_model_manifest, ModelManager, ModelStatus, SemanticMatcher};
+use crate::desktop::{load_model_manifest, ModelManager, ModelStatus};
 use crate::ipc::errors::user_friendly_error;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -165,51 +165,6 @@ pub(crate) async fn get_ml_status() -> Result<ModelStatus, String> {
     Ok(manager.get_status())
 }
 
-/// Perform semantic skill matching
-#[tauri::command]
-pub(crate) async fn semantic_match_skills(
-    user_skills: Vec<String>,
-    job_requirements: Vec<String>,
-    operation: State<'_, Arc<OperationAdmission>>,
-) -> Result<serde_json::Value, String> {
-    semantic_match_skills_inner(user_skills, job_requirements, operation.lease()).await
-}
-
-async fn semantic_match_skills_inner(
-    user_skills: Vec<String>,
-    job_requirements: Vec<String>,
-    operation: Arc<OperationLease>,
-) -> Result<serde_json::Value, String> {
-    tracing::info!(
-        "Command: semantic_match_skills ({} user skills, {} job requirements)",
-        user_skills.len(),
-        job_requirements.len()
-    );
-
-    desktop::validate_local_matching_inputs(&user_skills, &job_requirements)
-        .map_err(|error| user_friendly_error("Invalid local matching input", error))?;
-    #[cfg(test)]
-    assert!(
-        tests::FORBID_MATCHER_ALLOCATION.try_with(|_| ()).is_err(),
-        "input rejection must precede model access"
-    );
-    let reservation = reserve_model_lifecycle(None)?;
-    tokio::task::spawn_blocking(move || {
-        let _operation = operation;
-        let _reservation = reservation;
-        let directory = matching_directory()?;
-        let matcher = SemanticMatcher::new(directory.path)
-            .map_err(|error| user_friendly_error("Failed to create matcher", error))?;
-        let result = matcher
-            .match_skills(&user_skills, &job_requirements)
-            .map_err(|error| user_friendly_error("Failed to match skills", error))?;
-        serde_json::to_value(result)
-            .map_err(|error| user_friendly_error("Failed to serialize result", error))
-    })
-    .await
-    .map_err(|error| user_friendly_error("Local matching could not finish", error))?
-}
-
 async fn confirm_model_download(app: &tauri::AppHandle) -> Result<bool, String> {
     let manifest = load_model_manifest()
         .map_err(|_| "Local model setup could not be prepared.".to_string())?;
@@ -294,34 +249,6 @@ fn format_bytes(bytes: u64) -> String {
 mod tests {
     use super::*;
 
-    async fn semantic_match_skills(
-        user_skills: Vec<String>,
-        job_requirements: Vec<String>,
-    ) -> Result<serde_json::Value, String> {
-        semantic_match_skills_inner(
-            user_skills,
-            job_requirements,
-            Arc::new(OperationAdmission::default()).admit()?,
-        )
-        .await
-    }
-
-    tokio::task_local! { pub(super) static FORBID_MATCHER_ALLOCATION: (); }
-
-    #[tokio::test]
-    async fn oversized_semantic_arguments_are_refused_before_model_access() {
-        for skills in [
-            vec!["x".repeat(16 * 1024 + 1)],
-            vec!["x".into(); 257],
-            vec!["x".repeat(16 * 1024); 65],
-        ] {
-            let result = FORBID_MATCHER_ALLOCATION
-                .scope((), semantic_match_skills(skills, vec![]))
-                .await;
-            assert!(result.is_err());
-        }
-    }
-
     #[test]
     fn progress_emission_throttles_between_bounded_steps() {
         assert!(should_emit_progress(PROGRESS_NEVER_EMITTED, 0, 100));
@@ -340,11 +267,6 @@ mod tests {
         let exclusive = reserve_model_lifecycle(None).unwrap();
         assert!(reserve_model_lifecycle(None).is_err());
         assert!(!cancel_ml_model_download().await.unwrap());
-        assert!(
-            semantic_match_skills(vec!["Rust".into()], vec!["Rust".into()])
-                .await
-                .is_err()
-        );
         drop(exclusive);
 
         let (cancel_tx, mut cancel_rx) = watch::channel(false);
@@ -354,11 +276,6 @@ mod tests {
         drop(download);
 
         assert!(reserve_model_lifecycle(None).is_ok());
-        let matched = semantic_match_skills(vec!["Rust".into()], vec!["Rust".into()])
-            .await
-            .unwrap();
-        assert_eq!(matched["runtime_profile"], "deterministic_exact");
-        assert_eq!(matched["matched_skills"].as_array().unwrap().len(), 1);
     }
 
     #[tokio::test]

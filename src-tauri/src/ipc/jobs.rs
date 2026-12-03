@@ -91,7 +91,7 @@ pub(crate) fn get_search_country_options() -> Vec<(&'static str, &'static str)> 
 
 /// Search for jobs from all enabled sources
 ///
-/// This triggers a full scraping cycle across Greenhouse, Lever, and JobsWithGPT.
+/// This triggers one full scraping cycle across every enabled scheduled source.
 #[tauri::command]
 #[tracing::instrument(skip(state), level = "info")]
 pub(crate) async fn search_jobs(state: State<'_, AppState>) -> Result<Value, String> {
@@ -182,7 +182,7 @@ pub(crate) async fn get_job_by_id(
 
 /// Search jobs with filter
 #[tauri::command]
-#[tracing::instrument(skip(state))]
+#[tracing::instrument(skip(state, query))]
 pub(crate) async fn search_jobs_query(
     query: String,
     limit: usize,
@@ -341,26 +341,6 @@ pub(crate) async fn set_job_notes(
     }
 }
 
-/// Get notes for a job
-#[tauri::command]
-pub(crate) async fn get_job_notes(
-    id: i64,
-    state: State<'_, AppState>,
-) -> Result<Option<String>, String> {
-    tracing::info!("Command: get_job_notes (id: {})", id);
-
-    match state.database.get_job_notes(id).await {
-        Ok(notes) => Ok(notes),
-        Err(e) => {
-            tracing::error!(
-                error = %user_friendly_error("Failed to get notes", &e),
-                "Failed to get notes"
-            );
-            Err(user_friendly_error("Database operation failed", e))
-        }
-    }
-}
-
 /// Get application statistics
 #[tauri::command]
 pub(crate) async fn get_statistics(state: State<'_, AppState>) -> Result<Value, String> {
@@ -385,13 +365,11 @@ pub(crate) async fn get_scraping_status(state: State<'_, AppState>) -> Result<Va
     tracing::info!("Command: get_scraping_status");
 
     let status = state.scheduler_status.read().await;
-    let config = state.config.read().await;
 
     Ok(serde_json::json!({
         "is_running": status.is_running,
         "last_scrape": status.last_run.map(|dt| dt.to_rfc3339()),
         "next_scrape": status.next_run.map(|dt| dt.to_rfc3339()),
-        "interval_hours": config.scraping_interval_hours,
     }))
 }
 

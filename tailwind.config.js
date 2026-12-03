@@ -1,3 +1,4 @@
+// Defines Tailwind content sources and the JobSentinel design tokens the UI uses.
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -81,7 +82,6 @@ export default {
       },
       fontSize: {
         // Custom scale with tighter line heights for display
-        'display-2xl': ['3rem', { lineHeight: '1.1', letterSpacing: '0', fontWeight: '700' }],
         'display-xl': ['2.25rem', { lineHeight: '1.15', letterSpacing: '0', fontWeight: '700' }],
         'display-lg': ['1.5rem', { lineHeight: '1.2', letterSpacing: '0', fontWeight: '600' }],
         'display-md': ['1.25rem', { lineHeight: '1.25', letterSpacing: '0', fontWeight: '600' }],
@@ -89,7 +89,6 @@ export default {
       spacing: {
         // Custom rhythm (not default 4px base)
         '18': '4.5rem',
-        '22': '5.5rem',
         '30': '7.5rem',
       },
       borderRadius: {
@@ -107,7 +106,6 @@ export default {
         'card': '0 8px 28px -18px rgba(15, 23, 42, 0.35)',
         'card-hover': '0 14px 36px -22px rgba(15, 23, 42, 0.45)',
         'glow': '0 0 0 1px rgba(45, 212, 191, 0.22), 0 10px 32px -24px rgba(45, 212, 191, 0.45)',
-        'alert-glow': '0 0 0 1px rgba(251, 191, 36, 0.2), 0 10px 32px -24px rgba(251, 191, 36, 0.42)',
       },
       animation: {
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
@@ -115,9 +113,6 @@ export default {
         'fade-in': 'fadeIn 0.3s ease-out',
         'slide-up': 'slideUp 0.4s ease-out',
         'slide-in-right': 'slideInRight 0.3s ease-out',
-        'score-fill': 'scoreFill 1s ease-out forwards',
-        'progress-indeterminate': 'progressIndeterminate 1.5s ease-in-out infinite',
-        'shimmer': 'shimmer 2s linear infinite',
       },
       keyframes: {
         scan: {
@@ -136,21 +131,6 @@ export default {
           '0%': { opacity: '0', transform: 'translateX(16px)' },
           '100%': { opacity: '1', transform: 'translateX(0)' },
         },
-        scoreFill: {
-          '0%': { width: '0%' },
-          '100%': { width: 'var(--score-width)' },
-        },
-        progressIndeterminate: {
-          '0%': { transform: 'translateX(-100%)' },
-          '100%': { transform: 'translateX(400%)' },
-        },
-        shimmer: {
-          '0%': { backgroundPosition: '-200% 0' },
-          '100%': { backgroundPosition: '200% 0' },
-        },
-      },
-      backdropBlur: {
-        xs: '2px',
       },
     },
   },

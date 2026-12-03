@@ -1,3 +1,5 @@
+/** Implements browser-development resume, skill, match and draft state changes. */
+
 import { analyzeMockResumeForJob } from "./resumeAnalysisRunner";
 import {
   getEmptyBuilderContact,
@@ -411,27 +413,6 @@ export function setResumeSkills(
     resumeId,
     (draft) => ({ ...draft, skills }),
     state,
-  );
-}
-
-export function deleteResumeDraft(
-  args: Record<string, unknown> | undefined,
-  state: MockResumeCommandState,
-): MockResumeCommandResult {
-  const resumeId = getResumeIdArg(args);
-  if (
-    typeof resumeId !== "number" ||
-    !state.resumeDrafts.some((draft) => draft.id === resumeId)
-  ) {
-    throw new Error("Resume draft not found");
-  }
-
-  return withSave(
-    {
-      ...state,
-      resumeDrafts: state.resumeDrafts.filter((draft) => draft.id !== resumeId),
-    },
-    undefined,
   );
 }
 

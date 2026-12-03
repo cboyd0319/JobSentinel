@@ -21,12 +21,6 @@ pub(crate) const fn default_immediate_threshold() -> f64 {
     0.9
 }
 
-/// Default scraping interval in hours (2 hours)
-#[must_use]
-pub(crate) const fn default_scraping_interval() -> u64 {
-    2
-}
-
 /// Default country code (US)
 pub(crate) fn default_country() -> String {
     "US".to_string()

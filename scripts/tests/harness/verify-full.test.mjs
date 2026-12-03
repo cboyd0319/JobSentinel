@@ -30,7 +30,7 @@ test("full gate keeps every canonical check in canonical order", () => {
   assert.deepEqual(verifyFullSteps.map((step) => step.name), [
     "harness:check", "doctor", "lint:architecture", "lint:security", "lint:bloat",
     "lint:deps", "lint:deps:why", "lint:actions", "lint:sqlx", "lint:dup", "lint:tests",
-    "lint:tauri-invokes", "lint:md", "lint:prose", "lint:language", "typecheck", "lint",
+    "lint:tauri-invokes", "lint:md", "lint:links", "lint:skills", "lint:prose", "lint:language", "typecheck", "lint",
     "lint:scripts", "test:scripts", "test:run", "build:bundle", "build-storybook", "doctor:e2e",
     "test:e2e:smoke:budget", "verify:rust", "git diff --check",
   ]);
@@ -59,7 +59,8 @@ test("lane plan runs every step once, cargo in one lane, and the timed journey a
   assert.deepEqual(stages.flat(2).map((step) => step.name).sort(), verifyFullSteps.map((step) => step.name).sort());
   assert.deepEqual(stages.map((stage) => stage.map((lane) => lane[0].lane)), verifyFullStages);
   assert.deepEqual(stages[0][2].map((step) => step.name), ["lint:sqlx", "verify:rust"]);
-  assert.deepEqual(stages[1], [[verifyFullSteps[22], verifyFullSteps[23]]]);
+  assert.deepEqual(stages[1], [verifyFullSteps.filter((step) => step.lane === "runtime")]);
+  assert.deepEqual(stages[1][0].map((step) => step.name), ["doctor:e2e", "test:e2e:smoke:budget"]);
   assert.deepEqual(stages[2].flat().map((step) => step.name), ["git diff --check"]);
 });
 

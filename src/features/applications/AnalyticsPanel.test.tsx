@@ -1,3 +1,4 @@
+// Tests AnalyticsPanel loading, errors, rendered metrics, closing and download.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import {
@@ -169,46 +170,6 @@ describe("AnalyticsPanel", () => {
       });
     });
 
-    it("renders performance by source section", async () => {
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        expect(screen.getByText("Replies by Job Source")).toBeInTheDocument();
-        expect(screen.queryByText("Performance by Job Source")).not.toBeInTheDocument();
-      });
-    });
-
-    it("displays source names with proper labels", async () => {
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        expect(screen.getByText("LinkedIn job board")).toBeInTheDocument();
-        expect(screen.getByText("Greenhouse hiring page")).toBeInTheDocument();
-        expect(screen.getByText("Connected job source")).toBeInTheDocument();
-        expect(screen.queryByText("JobsWithGPT")).not.toBeInTheDocument();
-      });
-    });
-
-    it("renders average response time", async () => {
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        expect(screen.getByText("Average Reply Time")).toBeInTheDocument();
-        expect(screen.getByText("7.5")).toBeInTheDocument();
-      });
-    });
-
-    it("renders company response times", async () => {
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        expect(screen.getByText("Employer Reply Times")).toBeInTheDocument();
-        // FastCorp may appear in multiple lists, use getAllByText
-        expect(screen.getAllByText("FastCorp").length).toBeGreaterThan(0);
-        expect(screen.getAllByText("SlowCo").length).toBeGreaterThan(0);
-      });
-    });
-
     it("renders detailed status breakdown", async () => {
       render(<AnalyticsPanel onClose={mockOnClose} />);
 
@@ -256,45 +217,8 @@ describe("AnalyticsPanel", () => {
     });
   });
 
-  describe("date range filter", () => {
-    it("renders date range dropdown", async () => {
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        const select = screen.getByRole("combobox");
-        expect(select).toBeInTheDocument();
-      });
-    });
-
-    it("has all time selected by default", async () => {
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        const select = screen.getByRole("combobox") as HTMLSelectElement;
-        expect(select.value).toBe("all");
-      });
-    });
-
-    it("fetches data with date filter when changed", async () => {
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        expect(screen.getByText("Application Summary")).toBeInTheDocument();
-      });
-
-      const select = screen.getByRole("combobox");
-      fireEvent.change(select, { target: { value: "30" } });
-
-      await waitFor(() => {
-        expect(mockCachedInvoke).toHaveBeenCalledWith(
-          "get_application_stats",
-          { days: 30 },
-          30_000
-        );
-      });
-    });
-
-    it("fetches data without filter for all time", async () => {
+  describe("summary request", () => {
+    it("fetches the all-time summary", async () => {
       render(<AnalyticsPanel onClose={mockOnClose} />);
 
       await waitFor(() => {

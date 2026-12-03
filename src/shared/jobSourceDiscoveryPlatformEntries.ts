@@ -1,3 +1,4 @@
+// Defines job-source discovery entries for ATS and employer career platforms.
 import * as model from "./jobSourceDiscoveryModel";
 import { JOB_SOURCE_NON_ATS_PLATFORM_ENTRIES } from "./jobSourceDiscoveryNonAtsPlatformEntries";
 
@@ -100,7 +101,7 @@ export const JOB_SOURCE_PLATFORM_DISCOVERY_ENTRIES: readonly model.JobSourceDisc
     implementationPath:
       "Detect employer Workday tenant URLs and use the public Candidate Experience API only after tenant fixtures and rate limits are reviewed.",
     notes:
-      "Workday CXS pages can expose public job-search JSON for published jobs. Local Fortune 100 source research validated a Workday CXS listing lane across 19 public employer tenants with 57 canonical sample rows, but every new tenant still needs source-specific robots, fixture, and rate-limit review. " +
+      "Workday CXS pages can expose public job-search JSON for published jobs. JobSentinel has no native Workday adapter; detected tenants use Browser Import, pasted job links where policy allows, or manual entry until a tenant passes source-specific robots, fixture, and rate-limit review. " +
       model.EMPLOYER_CAREER_SYSTEM_NOTES,
   },
   {
@@ -219,7 +220,7 @@ export const JOB_SOURCE_PLATFORM_DISCOVERY_ENTRIES: readonly model.JobSourceDisc
     implementationPath:
       "Detect Eightfold-backed portals and review employer-specific web API endpoints before native automation.",
     notes:
-      "Local static readiness found five Fortune 100 Eightfold candidates. Microsoft has a frontend JSON endpoint candidate; Morgan Stanley, American Express, and HP still need endpoint payload or parser fixtures; Chevron is currently validated through a Radancy/TalentBrew search path. " +
+      "Local static readiness found five Fortune 100 Eightfold candidates. Microsoft has a frontend JSON endpoint candidate; Morgan Stanley, American Express, and HP still need endpoint payload or parser fixtures; Chevron uses a Radancy/TalentBrew career site. " +
       model.EMPLOYER_CAREER_SYSTEM_NOTES,
   },
   {
@@ -268,7 +269,7 @@ export const JOB_SOURCE_PLATFORM_DISCOVERY_ENTRIES: readonly model.JobSourceDisc
     implementationPath:
       "Detect Phenom pages and add source-specific widget support after endpoint and terms review.",
     notes:
-      "Local Fortune 100 source research validated a Phenom widget refineSearch lane across 13 public employer pages with 39 canonical sample rows. Keep it fixture-backed, robots-checked, and tenant-scoped before scheduling. " +
+      "JobSentinel has no native Phenom adapter; detected pages use Browser Import, pasted job links where policy allows, or manual entry until widget endpoints pass source-specific review. " +
       model.EMPLOYER_CAREER_SYSTEM_NOTES,
   },
   {
@@ -288,9 +289,9 @@ export const JOB_SOURCE_PLATFORM_DISCOVERY_ENTRIES: readonly model.JobSourceDisc
     ],
     examples: ["Sysco careers", "Radancy/TalentBrew career search pages"],
     implementationPath:
-      "Candidate HTML fallback adapter for validated source-specific public career pages; keep parsing fixture-backed and scoped to employer pages that pass policy and stability checks.",
+      "Detect Radancy/TalentBrew career pages and review employer-specific public listing paths before any native adapter.",
     notes:
-      "Local Fortune 100 source research validated a Sysco public HTML fallback lane with 45 canonical sample rows and a Chevron Radancy/TalentBrew search path with 15 sampled rows. Treat this as a narrow company-careers adapter family, not a broad crawling license. " +
+      "JobSentinel has no native Radancy/TalentBrew adapter; detected employer pages use Browser Import, pasted job links where policy allows, or manual entry. Any future support stays a narrow company-careers family, not a broad crawling license. " +
       model.EMPLOYER_CAREER_SYSTEM_NOTES,
   },
   {

@@ -77,10 +77,23 @@ pub(super) fn conservative_keyword_search_terms(
             terms.extend(experience_year_search_terms(5));
         }
         "staff/principal-level experience" => {
+            // Bare "staff" or "principal" also names supervised staff or a school principal.
             terms.extend(
-                ["staff", "principal", "architect", "10 years", "10+ years"]
-                    .into_iter()
-                    .map(str::to_string),
+                [
+                    "staff-level",
+                    "staff level",
+                    "staff engineer",
+                    "staff software engineer",
+                    "principal-level",
+                    "principal level",
+                    "principal engineer",
+                    "principal consultant",
+                    "architect",
+                    "10 years",
+                    "10+ years",
+                ]
+                .into_iter()
+                .map(str::to_string),
             );
             terms.extend(experience_year_search_terms(11));
         }

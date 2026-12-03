@@ -1,14 +1,14 @@
 {
   "source_id": "greenhouse",
-  "reviewed_on": "2026-08-12",
+  "reviewed_on": "2026-12-03",
   "reference_ids": [
     "source-review.greenhouse.public-get-api",
     "source-review.greenhouse.api-robots"
   ],
   "evidence": [
     {
-      "url": "https://developers.greenhouse.io/job-board",
-      "observed": "Job Board GET data is public and does not require authentication."
+      "url": "https://docs.greenhouse.io/job-board.html",
+      "observed": "Job Board GET data is public; only the application submission POST requires Basic Auth. Requests may be rate limited, with no numeric limit published. The former developers.greenhouse.io/job-board URL now redirects to a sign-in page."
     },
     {
       "url": "https://boards-api.greenhouse.io/robots.txt",

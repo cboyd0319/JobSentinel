@@ -400,11 +400,10 @@ fn sanitized_risk_reasons(raw: Option<&str>) -> Vec<String> {
 }
 
 fn terminal_outcome(status: &str) -> Option<&str> {
-    matches!(
-        status,
-        "offer_accepted" | "offer_rejected" | "rejected" | "ghosted" | "withdrawn"
-    )
-    .then_some(status)
+    status
+        .parse::<crate::application_tracking::ApplicationStatus>()
+        .is_ok_and(|status| status.is_terminal())
+        .then_some(status)
 }
 
 fn valid_job_hash(job_hash: &str) -> bool {

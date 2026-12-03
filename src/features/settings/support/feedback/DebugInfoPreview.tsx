@@ -1,3 +1,5 @@
+// Feedback review step: opt-in toggle and preview of the safe app details sent with a report.
+
 import { memo, useState } from "react";
 import {
   type ConfigSummary,
@@ -7,6 +9,8 @@ import {
 import {
   formatDebugEventDetails,
   formatDebugEventName,
+  formatSetState,
+  formatTurnedOnCount,
 } from "./feedbackReportFormatting";
 
 interface DebugInfoPreviewProps {
@@ -26,11 +30,12 @@ export const DebugInfoPreview = memo(function DebugInfoPreview({
 }: DebugInfoPreviewProps) {
   const [expanded, setExpanded] = useState(false);
 
+  // The modal shows its own loading state, so missing details here means loading failed.
   if (!systemInfo || !configSummary) {
     return (
       <div className="p-4 bg-surface-50 dark:bg-surface-900 rounded-lg border border-surface-200 dark:border-surface-700">
         <p className="text-sm text-surface-500 dark:text-surface-400">
-          Loading safe app details...
+          Safe app details could not be loaded. You can still send feedback without them.
         </p>
       </div>
     );
@@ -156,14 +161,6 @@ function InfoRow({ label, value }: { label: string; value: string | number }) {
       <span className="text-surface-700 dark:text-surface-300">{value}</span>
     </div>
   );
-}
-
-function formatSetState(value: boolean): string {
-  return value ? "set" : "not set";
-}
-
-function formatTurnedOnCount(count: number): string {
-  return count === 0 ? "none" : `${count} turned on`;
 }
 
 function DebugEventRow({ event }: { event: DebugEvent }) {

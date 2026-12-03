@@ -1,3 +1,4 @@
+/** Renders job source settings, optional source recommendations, and source setup sections. */
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { Badge } from "../../../ui/Badge";
 import { HelpIcon } from "../../../ui/HelpIcon";
@@ -29,7 +30,6 @@ interface SettingsJobSourcesSectionProps {
   jobsWithGptPayload: JobsWithGptPayload | null;
   jobsWithGptPayloadApproved: boolean;
   linkedinWorkbench?: ReactNode;
-  onApproveJobsWithGptPayload: () => void;
   onClearJobsWithGptApproval: () => void;
   setConfig: Dispatch<SetStateAction<Config | null>>;
   setCredentials: Dispatch<SetStateAction<Credentials>>;
@@ -46,7 +46,6 @@ export function SettingsJobSourcesSection({
   jobsWithGptPayload,
   jobsWithGptPayloadApproved,
   linkedinWorkbench,
-  onApproveJobsWithGptPayload,
   onClearJobsWithGptApproval,
   setConfig,
   setCredentials,
@@ -141,7 +140,7 @@ export function SettingsJobSourcesSection({
                       {rec.board}
                     </span>
                     <span className="text-xs text-surface-500 dark:text-surface-400 ml-0 block break-words sm:ml-2 sm:inline">
-                      — {rec.reason}
+                      {rec.reason}
                     </span>
                   </div>
                   <button
@@ -162,7 +161,6 @@ export function SettingsJobSourcesSection({
           jobsWithGptLastRequest={jobsWithGptLastRequest}
           jobsWithGptPayload={jobsWithGptPayload}
           jobsWithGptPayloadApproved={jobsWithGptPayloadApproved}
-          onApproveJobsWithGptPayload={onApproveJobsWithGptPayload}
           onClearJobsWithGptApproval={onClearJobsWithGptApproval}
           setConfig={setConfig}
           setShowJobsWithGptEndpoint={setShowJobsWithGptEndpoint}

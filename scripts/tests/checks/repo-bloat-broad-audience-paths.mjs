@@ -1,3 +1,4 @@
+// Lists fixture paths the broad-audience repo-bloat tests expect to be flagged.
 export const engineerFirstAudienceFixturePaths = [
       "src/features/salary/SalaryPage.tsx",
       "src/features/dashboard/DashboardPage.tsx",
@@ -41,12 +42,10 @@ export const engineerFirstAudienceFixturePaths = [
       "src-tauri/src/ipc/import.rs",
       "src-tauri/src/ipc/tests.rs",
       "crates/jobsentinel-storage/src/market_intelligence/tests.rs",
-      "crates/jobsentinel-sources/src/scrapers/glassdoor.rs",
       "crates/jobsentinel-sources/src/scrapers/greenhouse.rs",
       "crates/jobsentinel-network/src/external_request.rs",
       "crates/jobsentinel-sources/src/scrapers/jobswithgpt.rs",
       "crates/jobsentinel-sources/src/scrapers/lever/tests.rs",
-      "crates/jobsentinel-sources/src/scrapers/simplyhired.rs",
       "crates/jobsentinel-sources/src/scrapers/usajobs.rs",
       "crates/jobsentinel-sources/src/scrapers/weworkremotely.rs",
       "crates/jobsentinel-application/tests/api_contract_test.rs",

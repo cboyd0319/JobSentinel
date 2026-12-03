@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Prints the restart snapshot: active feature, blocked work, start commands, and recent commits from canonical state.
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -59,7 +60,7 @@ export function formatHarnessSessionSummary(summary) {
     `Active feature: ${summary.activeFeature.id} (priority ${summary.activeFeature.priority})`,
     `Outcome: ${summary.activeFeature.title}`,
     `Behavior: ${summary.activeFeature.behavior}`,
-    `Next trigger: ${summary.activeFeature.nextTrigger}`,
+    ...(summary.activeFeature.nextTrigger ? [`Next trigger: ${summary.activeFeature.nextTrigger}`] : []),
     `Initialize: ${summary.initCommand}`,
     `Start: ${summary.startCommand}`,
     "Verification:",

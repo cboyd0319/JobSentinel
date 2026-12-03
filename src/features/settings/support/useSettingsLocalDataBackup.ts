@@ -9,7 +9,7 @@ import {
   downloadPrivateSettingsBackup,
   selectSettingsBackupFile,
 } from "./settingsBackupFile";
-import type { Config } from "../config/SettingsConfig";
+import { normalizeSettingsConfig, type Config } from "../config/SettingsConfig";
 import {
   createSettingsLocalDataBackup,
   parseSettingsBackupImport,
@@ -105,7 +105,7 @@ export function useSettingsLocalDataBackup({
       }
 
       if (backupImport.type === "settings") {
-        setConfig(backupImport.settings);
+        setConfig(normalizeSettingsConfig(backupImport.settings));
         toastSuccess(
           "Settings restored",
           "Review settings and use Save. Saved connection details are not included in backups, so add them again if needed.",
@@ -118,7 +118,7 @@ export function useSettingsLocalDataBackup({
         templates: backup.coverLetterTemplates,
         searches: backup.savedSearches,
       });
-      setConfig(backup.settings);
+      setConfig(normalizeSettingsConfig(backup.settings));
       toastSuccess(
         "Local data restored",
         `Review settings and use Save. Restored ${templateCount} template(s) and ${searchCount} saved search(es). Saved connection details are not included.`,

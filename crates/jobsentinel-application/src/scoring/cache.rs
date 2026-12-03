@@ -1,11 +1,8 @@
-//! Scoring Result Cache
-//!
-//! Caches expensive scoring computations (skills matching, resume analysis)
-//! to improve dashboard and search performance.
-//!
+//! Caches scoring results so repeated source checks do not rescore unchanged jobs.
+
 //! # Features
 //! - LRU eviction (keeps most recently used scores)
-//! - Per-resume invalidation (when resume changes)
+//! - Keys include the active resume, and saved preference changes clear it
 //! - Thread-safe with async RwLock
 //! - Memory-bounded (max 1000 entries)
 
@@ -146,42 +143,6 @@ impl ScoringCache {
             .map(|(key, _)| key.clone())
     }
 
-    /// Invalidate all scores for a specific resume
-    fn invalidate_resume(&mut self, resume_id: i64) {
-        let to_remove: Vec<_> = self
-            .cache
-            .keys()
-            .filter(|k| k.resume_id == Some(resume_id))
-            .cloned()
-            .collect();
-
-        for key in to_remove {
-            tracing::debug!(
-                job_hash_len = key.job_hash.len(),
-                "Invalidating cached score for resume"
-            );
-            self.cache.remove(&key);
-        }
-    }
-
-    /// Invalidate a specific job's scores
-    fn invalidate_job(&mut self, job_hash: &str) {
-        let to_remove: Vec<_> = self
-            .cache
-            .keys()
-            .filter(|k| k.job_hash == job_hash)
-            .cloned()
-            .collect();
-
-        for key in to_remove {
-            tracing::debug!(
-                job_hash_len = key.job_hash.len(),
-                "Invalidating cached score for job"
-            );
-            self.cache.remove(&key);
-        }
-    }
-
     /// Clear all cached entries
     fn clear(&mut self) {
         let count = self.cache.len();
@@ -235,21 +196,6 @@ pub async fn get_cached_score(key: &ScoreCacheKey) -> Option<Arc<JobScore>> {
 pub async fn set_cached_score(key: ScoreCacheKey, score: JobScore) {
     let mut cache = CACHE.write().await;
     cache.set(key, score);
-}
-
-/// Invalidate all scores for a specific resume
-/// Call this when resume is updated
-pub async fn invalidate_resume(resume_id: i64) {
-    let mut cache = CACHE.write().await;
-    cache.invalidate_resume(resume_id);
-    tracing::info!("Invalidated cached scores for resume");
-}
-
-/// Invalidate all scores for a specific job
-/// Call this when job is updated (e.g., description changed)
-pub async fn invalidate_job(job_hash: &str) {
-    let mut cache = CACHE.write().await;
-    cache.invalidate_job(job_hash);
 }
 
 /// Clear all cached scores
@@ -307,64 +253,5 @@ mod tests {
 
         let stats = score_cache_stats().await;
         assert_eq!(stats.hits, 1);
-    }
-
-    #[tokio::test]
-    async fn test_invalidate_resume() {
-        let _guard = TEST_CACHE_LOCK.lock().await;
-        clear_score_cache().await;
-
-        let resume_id = 123;
-        let key = ScoreCacheKey::new("test_job_3", Some(resume_id));
-        let score = JobScore {
-            total: 0.75,
-            breakdown: crate::scoring::ScoreBreakdown {
-                skills: 0.3,
-                salary: 0.2,
-                location: 0.15,
-                company: 0.05,
-                recency: 0.05,
-            },
-            reasons: vec!["Match".to_string()],
-        };
-
-        set_cached_score(key.clone(), score).await;
-        assert!(get_cached_score(&key).await.is_some());
-
-        invalidate_resume(resume_id).await;
-        assert!(get_cached_score(&key).await.is_none());
-    }
-
-    #[tokio::test]
-    async fn test_invalidate_job() {
-        let _guard = TEST_CACHE_LOCK.lock().await;
-        clear_score_cache().await;
-
-        let job_hash = "test_job_4";
-        let key1 = ScoreCacheKey::base(job_hash);
-        let key2 = ScoreCacheKey::new(job_hash, Some(456));
-
-        let score = JobScore {
-            total: 0.65,
-            breakdown: crate::scoring::ScoreBreakdown {
-                skills: 0.25,
-                salary: 0.2,
-                location: 0.1,
-                company: 0.05,
-                recency: 0.05,
-            },
-            reasons: vec!["Partial match".to_string()],
-        };
-
-        set_cached_score(key1.clone(), score.clone()).await;
-        set_cached_score(key2.clone(), score).await;
-
-        assert!(get_cached_score(&key1).await.is_some());
-        assert!(get_cached_score(&key2).await.is_some());
-
-        invalidate_job(job_hash).await;
-
-        assert!(get_cached_score(&key1).await.is_none());
-        assert!(get_cached_score(&key2).await.is_none());
     }
 }

@@ -1,3 +1,4 @@
+// Proves the docs-drift check rejects stale documentation and status claims.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -364,7 +365,12 @@ test("docs drift check rejects stale active status last-updated date", () => {
     );
     writeFixtureFile(
       root,
-      "docs/plans/active/repository-residual-cleanup.md",
+      "docs/plans/index.json",
+      JSON.stringify({ active_plan: "docs/plans/v3/master-exec-plan.md" }),
+    );
+    writeFixtureFile(
+      root,
+      "docs/plans/v3/master-exec-plan.md",
       "| 2026-06-02 | In progress | Guarded active status drift. |\n",
     );
 

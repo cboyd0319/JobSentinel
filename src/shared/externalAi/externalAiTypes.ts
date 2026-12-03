@@ -1,3 +1,5 @@
+/** Defines outside AI settings, request, response and gateway error types. */
+
 export const FEATURE_PRIVACY_LABELS = [
   "Local only",
   "External AI optional",
@@ -35,7 +37,6 @@ export interface ExternalAiSettings {
   redaction: {
     enabled: boolean;
   };
-  logRequestsLocally: boolean;
 }
 
 export const DEFAULT_EXTERNAL_AI_SETTINGS: ExternalAiSettings = {
@@ -46,7 +47,6 @@ export const DEFAULT_EXTERNAL_AI_SETTINGS: ExternalAiSettings = {
   redaction: {
     enabled: true,
   },
-  logRequestsLocally: true,
 };
 
 export interface ExternalAiRequest {
@@ -78,14 +78,6 @@ export interface ExternalAiResponse {
   raw?: unknown;
 }
 
-export interface ExternalAiRequestLog {
-  feature: string;
-  provider: Exclude<ExternalAiProvider, "none">;
-  timestamp: string;
-  labels: FeaturePrivacyLabel[];
-  dataCategories: ExternalAiDataCategory[];
-}
-
 export interface ExternalAiTransport {
   send(request: PreparedExternalAiRequest): Promise<ExternalAiResponse>;
 }
@@ -93,10 +85,6 @@ export interface ExternalAiTransport {
 export interface ExternalAiGateway {
   send(request: ExternalAiRequest): Promise<ExternalAiResponse>;
 }
-
-export type ExternalAiRequestLogger = (
-  entry: ExternalAiRequestLog,
-) => void | Promise<void>;
 
 export type ExternalAiGatewayErrorCode =
   | "external_ai_disabled"

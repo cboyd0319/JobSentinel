@@ -1,3 +1,6 @@
+//! Covers how ATS requirement review counts credential and training evidence.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 
 #[test]

@@ -1,3 +1,4 @@
+// Provides shared source health summary, source, run, and check fixtures for dashboard tests.
 export const mockSummary = {
   total_scrapers: 13,
   healthy: 8,
@@ -110,7 +111,7 @@ export const mockRuns = [
     started_at: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
     finished_at: new Date(Date.now() - 89 * 60 * 1000).toISOString(),
     duration_ms: 3000,
-    status: "error" as const,
+    status: "failure" as const,
     jobs_found: 0,
     jobs_new: 0,
     error_message: "Timeout",

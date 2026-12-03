@@ -8,7 +8,6 @@ const SALARY_INPUT_MULTIPLIER = 1000;
 export interface SourceNotificationConfig {
   enabled: boolean;
   minScoreThreshold: number; // 0-100
-  soundEnabled: boolean;
 }
 
 export interface AdvancedFilters {
@@ -50,11 +49,11 @@ export const DEFAULT_ADVANCED_FILTERS: AdvancedFilters = {
 };
 
 export const DEFAULT_PREFERENCES: NotificationPreferences = {
-  linkedin: { enabled: false, minScoreThreshold: 70, soundEnabled: false },
-  indeed: { enabled: true, minScoreThreshold: 70, soundEnabled: false },
-  greenhouse: { enabled: true, minScoreThreshold: 80, soundEnabled: false },
-  lever: { enabled: true, minScoreThreshold: 80, soundEnabled: false },
-  jobswithgpt: { enabled: true, minScoreThreshold: 75, soundEnabled: false },
+  linkedin: { enabled: false, minScoreThreshold: 70 },
+  indeed: { enabled: true, minScoreThreshold: 70 },
+  greenhouse: { enabled: true, minScoreThreshold: 80 },
+  lever: { enabled: true, minScoreThreshold: 80 },
+  jobswithgpt: { enabled: true, minScoreThreshold: 75 },
   global: {
     enabled: true,
     quietHoursStart: "22:00",
@@ -108,27 +107,22 @@ export function normalizeNotificationPreferences(
       ...DEFAULT_PREFERENCES.linkedin,
       ...prefs.linkedin,
       enabled: false,
-      soundEnabled: false,
     },
     indeed: {
       ...DEFAULT_PREFERENCES.indeed,
       ...prefs.indeed,
-      soundEnabled: prefs.indeed?.soundEnabled ?? false,
     },
     greenhouse: {
       ...DEFAULT_PREFERENCES.greenhouse,
       ...prefs.greenhouse,
-      soundEnabled: prefs.greenhouse?.soundEnabled ?? false,
     },
     lever: {
       ...DEFAULT_PREFERENCES.lever,
       ...prefs.lever,
-      soundEnabled: prefs.lever?.soundEnabled ?? false,
     },
     jobswithgpt: {
       ...DEFAULT_PREFERENCES.jobswithgpt,
       ...prefs.jobswithgpt,
-      soundEnabled: prefs.jobswithgpt?.soundEnabled ?? false,
     },
     advancedFilters: {
       ...DEFAULT_ADVANCED_FILTERS,
@@ -184,18 +178,11 @@ export function shouldNotifyForJob(
   const sourceKey = source.toLowerCase().replace(/\s+/g, "") as SourceKey;
   if (sourceKey === "linkedin") return false;
 
-  const sourceConfig = prefs[sourceKey];
-  const scorePercent = score * 100;
+  const sourceConfig = prefs[sourceKey] as SourceNotificationConfig | undefined;
+  if (sourceConfig && !sourceConfig.enabled) return false;
 
-  if (!sourceConfig) {
-    // Unknown source, use default threshold
-    return scorePercent >= 70;
-  }
-
-  if (!sourceConfig.enabled) return false;
-
-  // Score is 0-1, threshold is 0-100
-  if (scorePercent < sourceConfig.minScoreThreshold) return false;
+  // Score is 0-1, threshold is 0-100; sources without settings use 70
+  if (score * 100 < (sourceConfig?.minScoreThreshold ?? 70)) return false;
 
   // Apply advanced filters if job info is provided
   if (job && prefs.advancedFilters) {

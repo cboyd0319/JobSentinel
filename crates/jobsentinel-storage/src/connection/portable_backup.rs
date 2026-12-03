@@ -10,10 +10,7 @@ use crate::encryption::{
 };
 use serde::{Deserialize, Serialize};
 use sqlx::SqlitePool;
-use std::{
-    fs::OpenOptions,
-    path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 use uuid::Uuid;
 use zeroize::Zeroizing;
 pub(super) const PORTABLE_BACKUP_FORMAT_VERSION: i64 = 1;
@@ -124,13 +121,12 @@ impl Database {
             .ok_or_else(|| protocol_error("Portable backup requires a database directory"))?
             .join("backups");
         jobsentinel_platform::ensure_private_dir(&work_dir).map_err(sqlx::Error::Io)?;
-        let work_path = work_dir.join(format!(".portable_backup_{}.tmp.db", Uuid::new_v4()));
         let work_key = Zeroizing::new(format!(
             "{}{}",
             Uuid::new_v4().simple(),
             Uuid::new_v4().simple()
         ));
-        let work_file = TemporaryDatabase::create(work_path)?;
+        let work_file = TemporaryDatabase::create(&work_dir, ".portable_backup_")?;
         export_pool_to_encrypted(&self.pool, work_file.path(), &work_key).await?;
         let work_pool = connect_encrypted_pool(work_file.path(), &work_key, false).await?;
         let prepared = async {
@@ -190,10 +186,8 @@ impl Database {
             .parent()
             .filter(|parent| !parent.as_os_str().is_empty())
             .ok_or_else(|| protocol_error("Portable backup destination requires a parent"))?;
-        let portable_file = TemporaryDatabase::create(destination_parent.join(format!(
-            ".jobsentinel_portable_backup_{}.tmp.db",
-            Uuid::new_v4()
-        )))?;
+        let portable_file =
+            TemporaryDatabase::create(destination_parent, ".jobsentinel_portable_backup_")?;
         export_encrypted_to_encrypted(
             work_file.path(),
             &work_key,
@@ -385,34 +379,33 @@ fn validate_backup_passphrase(passphrase: &str) -> Result<(), sqlx::Error> {
     Ok(())
 }
 
-fn create_exclusive_file(path: &Path) -> Result<(), sqlx::Error> {
-    OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(path)
-        .map_err(sqlx::Error::Io)?;
-    if let Err(error) = jobsentinel_platform::ensure_private_file(path) {
-        let _ = std::fs::remove_file(path);
-        return Err(sqlx::Error::Io(error));
-    }
-    Ok(())
-}
-
+/// Owner-private SQLite file that removes itself and its sidecars unless published.
 struct TemporaryDatabase {
+    file: Option<tempfile::NamedTempFile>,
     path: PathBuf,
 }
 
 impl TemporaryDatabase {
-    fn create(path: PathBuf) -> Result<Self, sqlx::Error> {
-        create_exclusive_file(&path)?;
-        Ok(Self { path })
+    fn create(directory: &Path, prefix: &str) -> Result<Self, sqlx::Error> {
+        let file = tempfile::Builder::new()
+            .prefix(prefix)
+            .suffix(".tmp.db")
+            .tempfile_in(directory)
+            .map_err(sqlx::Error::Io)?;
+        jobsentinel_platform::ensure_private_file(file.path()).map_err(sqlx::Error::Io)?;
+        let path = file.path().to_path_buf();
+        Ok(Self {
+            file: Some(file),
+            path,
+        })
     }
 
     fn path(&self) -> &Path {
         &self.path
     }
 
-    fn publish(self, destination: &Path) -> Result<(), sqlx::Error> {
+    /// Publish in the same directory without replacing any existing entry.
+    fn publish(mut self, destination: &Path) -> Result<(), sqlx::Error> {
         if ["-wal", "-shm", "-journal"]
             .into_iter()
             .any(|suffix| sqlite_sidecar_path(destination, suffix).exists())
@@ -421,22 +414,32 @@ impl TemporaryDatabase {
                 "Portable backup destination has SQLite sidecars",
             ));
         }
-        std::fs::hard_link(&self.path, destination).map_err(sqlx::Error::Io)
+        let file = self
+            .file
+            .take()
+            .ok_or_else(|| protocol_error("Portable backup was already published"))?;
+        file.as_file().sync_all().map_err(sqlx::Error::Io)?;
+        #[cfg(windows)]
+        jobsentinel_platform::persist_file_noclobber_write_through(file, destination)
+            .map_err(sqlx::Error::Io)?;
+        #[cfg(not(windows))]
+        file.persist_noclobber(destination)
+            .map_err(|error| sqlx::Error::Io(error.error))?;
+        // Publication is authoritative; directory sync is best effort, as for reviewed exports.
+        #[cfg(unix)]
+        if let Some(parent) = destination.parent() {
+            let _ = std::fs::File::open(parent).and_then(|directory| directory.sync_all());
+        }
+        Ok(())
     }
 }
 
 impl Drop for TemporaryDatabase {
     fn drop(&mut self) {
-        remove_database_files(&self.path);
+        // A remaining `NamedTempFile` removes the primary file itself.
+        remove_sqlite_sidecars(&self.path);
+        let _ = std::fs::remove_file(sqlite_sidecar_path(&self.path, "-journal"));
     }
-}
-
-fn remove_database_files(path: &Path) {
-    remove_sqlite_sidecars(path);
-    let mut journal = path.file_name().unwrap_or_default().to_os_string();
-    journal.push("-journal");
-    let _ = std::fs::remove_file(path.with_file_name(journal));
-    let _ = std::fs::remove_file(path);
 }
 
 fn protocol_error(message: &'static str) -> sqlx::Error {

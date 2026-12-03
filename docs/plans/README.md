@@ -1,3 +1,5 @@
+<!-- Indexes the active v3 plan, plan structure, requirements, and archived plans. -->
+
 # Plans
 
 This folder contains durable plans for release, feature, refactor, security, and
@@ -5,11 +7,10 @@ harness work.
 
 ## Structure
 
-- `active/` - Work in progress.
 - `archive/` - Preserved historical plan state that should not slow restarts.
 - `completed/` - Finished plans with outcomes.
-- `index.json` - Machine-readable active workstream index used by the harness
-  score and session snapshot.
+- `index.json` - Machine-readable pointer to the single active plan, used by the
+  harness.
 - `templates/` - Reusable plan and change-contract templates.
 - `tech-debt-tracker.md` - Durable debt and harness drift.
 - `v3/` - Major-release planning, moonshots, refactor options, and research
@@ -66,10 +67,9 @@ Each broad plan follows [the exec-plan template](templates/exec-plan-template.md
 | Superseded active history | Archived | [Guided intake](archive/guided-job-search-intake-superseded-2026-06-04.md) |
 | v2.5.0 | Complete | No formal plan. |
 | v2.0.0 | Complete | No formal plan. |
-| Release pipeline optimization | Deferred on 2026-07-13 | [Deferred plan](archive/release-pipeline-audit-and-optimization-deferred-2026-07-13.md) |
+| Release pipeline optimization | Superseded; v3 Milestone 11 owns the remaining corrections | [Deferred plan](archive/release-pipeline-audit-and-optimization-deferred-2026-07-13.md) |
 | v1.0.0 | Complete | No formal plan. |
 
-Starting with the harness alignment work, broad changes should use
-`docs/plans/active/` and move completed plans to `docs/plans/completed/`.
-Historical progress rows can move to `docs/plans/archive/` when they are useful
+The active plan is the one `index.json` selects. Move completed plans to
+`docs/plans/completed/`. Historical progress rows can move to `docs/plans/archive/` when they are useful
 for provenance but too noisy for active restart context.

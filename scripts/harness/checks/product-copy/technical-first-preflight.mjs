@@ -1,3 +1,5 @@
+// Decides which paths need plain-language or technical-first copy before product-copy checks run.
+
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -69,11 +71,6 @@ const publicIssueTemplatePrivacyPaths = new Set([
 ]);
 
 export function getTechnicalFirstPreflightResult(root, path) {
-  if (path === "src/dev-runtime/vitals.ts") {
-    const text = readFileSync(join(root, path), "utf8");
-    return /analytics service|analytics services|custom reporting|sendToAnalytics|telemetry/i.test(text);
-  }
-
   if (path === "src/features/company-research/CompanyResearchPanel.tsx") {
     const text = readFileSync(join(root, path), "utf8");
     const companyResearchPatterns = [

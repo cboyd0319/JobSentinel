@@ -217,7 +217,7 @@ async fn corrupt_primary_is_quarantined_before_staged_restore_promotion() {
         .await
         .unwrap();
 
-    let restored = Database::connect_with_staged_restore(&db_path)
+    let restored = Database::connect_with_update_authorization(&db_path, None)
         .await
         .unwrap();
 
@@ -457,7 +457,7 @@ async fn startup_connection_promotes_and_finishes_the_staged_restore() {
         .unwrap();
     database.pool().close().await;
     drop(database);
-    let restored = Database::connect_with_staged_restore(&db_path)
+    let restored = Database::connect_with_update_authorization(&db_path, None)
         .await
         .unwrap();
     let value: String = sqlx::query_scalar("SELECT value FROM restore_probe")

@@ -1,6 +1,6 @@
 {
   "source_id": "lever",
-  "reviewed_on": "2026-08-12",
+  "reviewed_on": "2026-12-03",
   "reference_ids": [
     "source-review.lever.public-postings-api",
     "source-review.lever.api-robots"
@@ -12,7 +12,7 @@
     },
     {
       "url": "https://github.com/lever/postings-api",
-      "observed": "The reviewed API documents public posting GET operations separately from authenticated application POST operations."
+      "observed": "The reviewed API documents public posting GET operations separately from application POST operations; its only published limit is 2 application POST requests per second."
     },
     {
       "url": "https://api.lever.co/robots.txt",

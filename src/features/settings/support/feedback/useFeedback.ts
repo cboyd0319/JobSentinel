@@ -1,3 +1,5 @@
+// Feedback modal state: steps, form fields, safe app details, and report submission.
+
 import { useState, useCallback, useEffect } from "react";
 import {
   FeedbackCategory,
@@ -102,12 +104,9 @@ export function useFeedback(): UseFeedbackResult {
           loading: false,
         }));
       } catch (error) {
+        // DebugInfoPreview tells the user the details are unavailable.
         logError("Failed to load feedback debug data:", error);
-        setState(prev => ({
-          ...prev,
-          error: "Could not load safe app details. You can still submit feedback.",
-          loading: false,
-        }));
+        setState(prev => ({ ...prev, loading: false }));
       }
     }
 
@@ -237,7 +236,7 @@ export function useFeedback(): UseFeedbackResult {
       setState(prev => ({
         ...prev,
         submitting: false,
-        error: "Could not save a safe support report. Copy the report instead, or try saving again after choosing another folder.",
+        error: "Could not save a safe support report. Try saving again after choosing another folder, or use Open Online Help Page to copy the report.",
       }));
     }
   }, [state.category, state.description, state.includeDebugInfo]);

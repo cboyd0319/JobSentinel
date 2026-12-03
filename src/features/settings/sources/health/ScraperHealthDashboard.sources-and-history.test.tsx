@@ -1,3 +1,4 @@
+// Tests the source health table rows, source controls, and per-source check history.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -341,6 +342,29 @@ describe("ScraperHealthDashboard sources and history", () => {
         expect(screen.getByText("Worked")).toBeInTheDocument();
       });
       expect(screen.getByText(/problem found after another try/i)).toBeInTheDocument();
+    });
+
+    it("labels backend timeout checks", async () => {
+      mockInvoke.mockImplementation((cmd: string) => {
+        if (cmd === "get_health_summary") return Promise.resolve(mockSummary);
+        if (cmd === "get_scraper_health") return Promise.resolve(mockScrapers);
+        if (cmd === "get_scraper_runs") {
+          return Promise.resolve([{ ...mockRuns[1], status: "timeout" as const, retry_attempt: 0 }]);
+        }
+        return Promise.resolve(null);
+      });
+      const user = userEvent.setup();
+      render(<ScraperHealthDashboard onClose={onClose} />);
+
+      await waitFor(() => {
+        expect(screen.getByText("Indeed")).toBeInTheDocument();
+      });
+
+      await user.click(screen.getByText("Indeed"));
+
+      await waitFor(() => {
+        expect(screen.getByText("Took too long")).toBeInTheDocument();
+      });
     });
 
     it("displays job counts in check history", async () => {

@@ -236,8 +236,15 @@ pub(crate) fn parse_contract<T: DeserializeOwned>(
         .ok_or_else(|| "contract schema is required".to_string())?;
     let expected_name = expected.as_str();
     if schema != expected_name {
-        let prefix = expected_name.trim_end_matches('1');
-        return Err(if schema.starts_with(prefix) {
+        let newer = expected_name
+            .rsplit_once(".v")
+            .and_then(|(family, current)| {
+                let version = schema.strip_prefix(family)?.strip_prefix(".v")?;
+                let numeric = !version.is_empty() && version.bytes().all(|b| b.is_ascii_digit());
+                Some(numeric && version.parse::<u64>().ok()? > current.parse::<u64>().ok()?)
+            })
+            .unwrap_or(false);
+        return Err(if newer {
             format!("unsupported newer contract schema {schema}")
         } else {
             format!("unknown contract schema {schema}")

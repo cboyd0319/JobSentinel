@@ -86,26 +86,6 @@ async fn import_resume_owned(
     .map_err(|_| "Resume import could not finish. Refresh Resumes before trying again.".to_string())?
 }
 
-/// Import resume from JSON Resume format
-#[tauri::command]
-pub(crate) async fn import_json_resume(
-    name: String,
-    json_string: String,
-    state: State<'_, AppState>,
-) -> Result<i64, String> {
-    tracing::info!(
-        name_chars = name.chars().count(),
-        json_chars = json_string.chars().count(),
-        "Command: import_json_resume"
-    );
-
-    let matcher = state.database.resume_matcher();
-    matcher
-        .import_json_resume(name, &json_string)
-        .await
-        .map_err(|e| user_friendly_error("Failed to import JSON Resume", e))
-}
-
 /// Select and import a JSON Resume file without exposing source paths to renderer IPC.
 #[tauri::command]
 pub(crate) async fn select_and_import_json_resume(

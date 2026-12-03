@@ -1,3 +1,4 @@
+/** Verifies Settings load behavior, source controls, and plain-language copy. */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -12,7 +13,7 @@ import {
 } from "./SettingsPage.testSupport";
 import Settings from "./SettingsPage";
 
-describe("Settings — loadConfig flow", () => {
+describe("Settings: loadConfig flow", () => {
   beforeEach(resetSettingsLoadTest);
   afterEach(cleanupSettingsLoadTest);
 
@@ -149,10 +150,11 @@ describe("Settings — loadConfig flow", () => {
     expect(
       screen.getByText("Warn after a posting appears this many times"),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Show posting-risk warning:/)).toBeInTheDocument();
+    // The detector never reads warning or hide thresholds, so no slider offers them.
+    expect(screen.queryByText(/Show posting-risk warning:/)).not.toBeInTheDocument();
     expect(
-      screen.getByText(/Hide postings that need review:/),
-    ).toBeInTheDocument();
+      screen.queryByText(/Hide postings that need review:/),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByText("Stale Threshold (days)"),
     ).not.toBeInTheDocument();
@@ -204,6 +206,7 @@ describe("Settings — loadConfig flow", () => {
     expect(
       screen.getByText(/Use an app password from Google Account Security/),
     ).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("\u2014");
     expect(
       screen.getByText("Only if your email service gave you these details"),
     ).toBeInTheDocument();

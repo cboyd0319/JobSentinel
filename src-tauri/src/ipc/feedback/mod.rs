@@ -5,7 +5,7 @@ mod report;
 mod sanitizer;
 mod system_info;
 
-use debug_log::{clear_debug_log, format_debug_log, get_debug_log, TimestampedEvent};
+use debug_log::{get_debug_log, TimestampedEvent};
 use sanitizer::{ConfigSummary, Sanitizer};
 use system_info::SystemInfo;
 
@@ -28,38 +28,6 @@ static SAVED_FEEDBACK_FILES: LazyLock<Mutex<HashMap<String, PathBuf>>> =
 pub(crate) struct SavedFeedbackFile {
     pub file_name: String,
     pub reveal_token: String,
-}
-
-/// Validate that a caller-supplied path is safe to reveal in the file manager.
-///
-/// Kept as a regression helper for the retired raw-path reveal command. The
-/// live reveal flow uses opaque tokens created by `save_feedback_file`.
-#[cfg(test)]
-fn validate_reveal_path(path: &str) -> Result<PathBuf, String> {
-    if path.is_empty() {
-        return Err("Path cannot be empty".to_string());
-    }
-
-    let canonical = PathBuf::from(path)
-        .canonicalize()
-        .map_err(|_| "File not found or inaccessible".to_string())?;
-
-    // Restrict to safe directories: home dir and app data dir
-    let home_dir = std::env::var("HOME")
-        .or_else(|_| std::env::var("USERPROFILE"))
-        .map(PathBuf::from)
-        .ok();
-    let data_dir = crate::desktop::get_data_dir();
-
-    let is_allowed = [home_dir.as_ref(), Some(&data_dir)]
-        .iter()
-        .any(|dir| dir.map(|d| canonical.starts_with(d)).unwrap_or(false));
-
-    if !is_allowed {
-        return Err("Access denied: path outside allowed directories".to_string());
-    }
-
-    Ok(canonical)
 }
 
 fn feedback_save_path(file_path: tauri_plugin_dialog::FilePath) -> Result<PathBuf, String> {
@@ -281,15 +249,6 @@ pub(crate) async fn save_feedback_file(
 // Debug Log Commands
 // ============================================================================
 
-/// Get the debug log as a formatted string (sanitized)
-///
-/// Returns the last 100 debug events, fully anonymized.
-/// Safe to include in bug reports and feedback submissions.
-#[tauri::command]
-pub(crate) async fn get_debug_log_formatted(_state: State<'_, AppState>) -> Result<String, String> {
-    Ok(format_debug_log())
-}
-
 /// Get the raw debug log events (sanitized)
 ///
 /// Returns structured event data. Frontend can format as needed.
@@ -298,15 +257,6 @@ pub(crate) async fn get_debug_log_events(
     _state: State<'_, AppState>,
 ) -> Result<Vec<TimestampedEvent>, String> {
     Ok(get_debug_log())
-}
-
-/// Clear the debug log
-///
-/// Useful for testing or resetting diagnostic state.
-#[tauri::command]
-pub(crate) async fn clear_debug_log_cmd(_state: State<'_, AppState>) -> Result<(), String> {
-    clear_debug_log();
-    Ok(())
 }
 
 #[cfg(test)]
@@ -328,55 +278,6 @@ mod tests {
         );
     }
 
-    // ========================================================================
-    // Security: retired raw-path reveal validation (CWE-22 Path Traversal)
-    // ========================================================================
-
-    #[test]
-    fn test_validate_reveal_path_rejects_traversal() {
-        // Path traversal with ".." should be rejected
-        let result = validate_reveal_path("/tmp/../../../etc/passwd");
-        assert!(result.is_err(), "Path traversal with .. must be rejected");
-    }
-
-    #[test]
-    fn test_validate_reveal_path_rejects_outside_home() {
-        // Paths outside user's home directory should be rejected
-        let result = validate_reveal_path("/etc/passwd");
-        assert!(result.is_err(), "Paths outside home dir must be rejected");
-    }
-
-    #[test]
-    fn test_validate_reveal_path_rejects_system_dirs() {
-        let system_paths = ["/etc/shadow", "/var/log/system.log", "/usr/bin/sudo"];
-        for path in &system_paths {
-            let result = validate_reveal_path(path);
-            assert!(result.is_err(), "System path {} must be rejected", path);
-        }
-    }
-
-    #[test]
-    fn test_validate_reveal_path_allows_home_dir() {
-        // Paths within $HOME should be allowed (if they exist)
-        if let Ok(home) = std::env::var("HOME") {
-            // Use a path we know exists
-            let result = validate_reveal_path(&home);
-            assert!(result.is_ok(), "Home dir itself should be allowed");
-        }
-    }
-
-    #[test]
-    fn test_validate_reveal_path_rejects_nonexistent() {
-        let result = validate_reveal_path("/nonexistent/path/that/does/not/exist");
-        assert!(result.is_err(), "Nonexistent paths must be rejected");
-    }
-
-    #[test]
-    fn test_validate_reveal_path_rejects_empty() {
-        let result = validate_reveal_path("");
-        assert!(result.is_err(), "Empty path must be rejected");
-    }
-
     #[test]
     fn test_feedback_suggested_filename_strips_path_components() {
         let filename = feedback_suggested_filename(Some("../jobsentinel-feedback.txt".to_string()));
@@ -387,7 +288,10 @@ mod tests {
     fn test_feedback_suggested_filename_uses_generated_fallback() {
         let filename = feedback_suggested_filename(Some("   ".to_string()));
         assert!(filename.starts_with("jobsentinel-feedback-"));
-        assert!(filename.ends_with(".txt"));
+        assert_eq!(
+            std::path::Path::new(&filename).extension(),
+            Some(std::ffi::OsStr::new("txt"))
+        );
     }
 
     #[test]

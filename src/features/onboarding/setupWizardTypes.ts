@@ -72,7 +72,6 @@ export interface SetupConfig {
     };
     desktop: {
       enabled: boolean;
-      play_sound: boolean;
       show_when_focused: boolean;
     };
   };

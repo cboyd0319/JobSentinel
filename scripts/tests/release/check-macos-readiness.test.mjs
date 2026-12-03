@@ -160,6 +160,7 @@ test("macOS readiness checks no-account release workflow order", () => {
     "- name: Verify macOS app and DMG",
     "  run: npm run tauri:verify:macos",
     "- name: Label no-account macOS DMG",
+    "  if: env.JOBSENTINEL_MACOS_NO_ACCOUNT == 'true'",
     "  run: rm -f \"$current_path.sha256\" \"$labeled_path.sha256\"",
     "- name: Create macOS checksum",
     "  run: shasum -a 256 \"${dmg_paths[0]}\" > \"${dmg_paths[0]}.sha256\"",
@@ -205,6 +206,10 @@ test("macOS readiness checks no-account release workflow order", () => {
 
   assert.equal(hasNoAccountMacosReleaseOrder(orderedWorkflow), true);
   assert.equal(hasNoAccountMacosReleaseOrder(staleWorkflow), false);
+  assert.equal(
+    hasNoAccountMacosReleaseOrder(orderedWorkflow.replace("  if: env.JOBSENTINEL_MACOS_NO_ACCOUNT == 'true'\n", "")),
+    false,
+  );
   assert.equal(
     hasNoAccountMacosReleaseOrder(
       orderedWorkflow.replace(
@@ -335,6 +340,7 @@ test("macOS readiness checks Windows installers are signed or unsigned-labeled",
     "    Partial Windows signing secrets are configured",
     "    JOBSENTINEL_WINDOWS_REQUIRE_SIGNATURE=true",
     "- name: Label unsigned Windows installers",
+    "  if: env.JOBSENTINEL_WINDOWS_UNSIGNED == 'true'",
     "  run: |",
     "    Kind = \"Windows MSI\"",
     "    Kind = \"Windows NSIS setup\"",
@@ -371,6 +377,12 @@ test("macOS readiness checks Windows installers are signed or unsigned-labeled",
   assert.equal(
     windowsInstallerUploadRequiresSignatureOrUnsignedLabel(
       workflow.replace("JOBSENTINEL_WINDOWS_UNSIGNED=true", ""),
+    ),
+    false,
+  );
+  assert.equal(
+    windowsInstallerUploadRequiresSignatureOrUnsignedLabel(
+      workflow.replace("  if: env.JOBSENTINEL_WINDOWS_UNSIGNED == 'true'\n", ""),
     ),
     false,
   );

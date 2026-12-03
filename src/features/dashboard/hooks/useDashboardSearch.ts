@@ -34,7 +34,7 @@ export function useDashboardSearch() {
       // Update local state optimistically
       setSearchHistory(prev => {
         const filtered = prev.filter(h => h.toLowerCase() !== query.toLowerCase());
-        return [query.trim(), ...filtered];
+        return [query.trim(), ...filtered].slice(0, SEARCH_HISTORY_LIMIT);
       });
     } catch (err: unknown) {
       logError("Failed to save search history:", err);

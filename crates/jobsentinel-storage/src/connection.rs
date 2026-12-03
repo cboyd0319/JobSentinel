@@ -330,7 +330,7 @@ impl Database {
     }
 
     pub(super) fn acquire_owner_lock(path: &Path) -> Result<File, sqlx::Error> {
-        let lock_path = Self::sibling_path(path, ".owner.lock");
+        let lock_path = crate::encryption::sqlite_sidecar_path(path, ".owner.lock");
         let lock = loop {
             match std::fs::symlink_metadata(&lock_path) {
                 Ok(metadata) if metadata.file_type().is_file() => {
@@ -393,15 +393,9 @@ impl Database {
         Ok(lock)
     }
 
-    fn sibling_path(path: &Path, suffix: &str) -> PathBuf {
-        let mut name = path.file_name().unwrap_or_default().to_os_string();
-        name.push(suffix);
-        path.with_file_name(name)
-    }
-
     /// Configure SQLite PRAGMA settings compatible with in-memory databases (tests).
     ///
-    /// Applies the same integrity and performance settings as [`configure_pragmas`]
+    /// Applies the same integrity and performance settings as `connect_encrypted_pool`
     /// except for features that require a real file (WAL, mmap, auto_vacuum).
     /// Most importantly, this enables `foreign_keys = ON` so that FK violations
     /// are caught in tests the same way they would be in production.

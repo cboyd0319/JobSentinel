@@ -1,3 +1,4 @@
+// Renders the interview scheduler tabs and the open and past interview lists.
 import { Badge } from "../../ui/Badge";
 import {
   CalendarIcon,
@@ -41,7 +42,7 @@ export function InterviewSchedulerTabs({
             ? "bg-white dark:bg-surface-600 text-surface-900 dark:text-white shadow-sm"
             : "text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-white"
         }`}
-        aria-label="View open interviews (press Tab to switch)"
+        aria-label="View open interviews"
       >
         Open ({upcomingCount})
       </button>
@@ -53,7 +54,7 @@ export function InterviewSchedulerTabs({
             ? "bg-white dark:bg-surface-600 text-surface-900 dark:text-white shadow-sm"
             : "text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-white"
         }`}
-        aria-label="View past interviews (press Tab to switch)"
+        aria-label="View past interviews"
       >
         Past ({pastCount})
       </button>

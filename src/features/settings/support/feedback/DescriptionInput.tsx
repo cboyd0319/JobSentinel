@@ -1,3 +1,5 @@
+// Feedback description textarea with category-specific prompts and a privacy reminder.
+
 import { memo, useId } from "react";
 import type { FeedbackCategory } from "./feedbackClient";
 
@@ -5,7 +7,6 @@ interface DescriptionInputProps {
   category: FeedbackCategory | null;
   value: string;
   onChange: (value: string) => void;
-  error?: string;
 }
 
 const PLACEHOLDERS: Record<FeedbackCategory, string> = {
@@ -18,10 +19,8 @@ export const DescriptionInput = memo(function DescriptionInput({
   category,
   value,
   onChange,
-  error,
 }: DescriptionInputProps) {
   const id = useId();
-  const errorId = `${id}-error`;
   const placeholder = category ? PLACEHOLDERS[category] : "Choose a topic first...";
 
   return (
@@ -40,8 +39,6 @@ export const DescriptionInput = memo(function DescriptionInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         disabled={!category}
-        aria-describedby={error ? errorId : undefined}
-        aria-invalid={error ? true : undefined}
         rows={8}
         className={`
           w-full px-4 py-3 rounded-lg border
@@ -53,20 +50,9 @@ export const DescriptionInput = memo(function DescriptionInput({
           focus:outline-none focus-visible:ring-2 focus-visible:ring-sentinel-500 focus-visible:ring-offset-2
           disabled:bg-surface-50 dark:disabled:bg-surface-900
           disabled:cursor-not-allowed disabled:text-surface-500
-          ${
-            error
-              ? "border-danger focus:border-danger"
-              : "border-surface-200 dark:border-surface-700 hover:border-surface-300 dark:hover:border-surface-600 focus:border-sentinel-400"
-          }
+          border-surface-200 dark:border-surface-700 hover:border-surface-300 dark:hover:border-surface-600 focus:border-sentinel-400
         `}
       />
-
-      {error && (
-        <p id={errorId} className="text-sm text-danger flex items-center gap-1">
-          <ErrorIcon />
-          {error}
-        </p>
-      )}
 
       <p className="text-xs text-surface-500 dark:text-surface-400">
         Please don't include personal information like job titles you're searching for,
@@ -75,22 +61,3 @@ export const DescriptionInput = memo(function DescriptionInput({
     </div>
   );
 });
-
-function ErrorIcon() {
-  return (
-    <svg
-      className="w-4 h-4"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-      />
-    </svg>
-  );
-}

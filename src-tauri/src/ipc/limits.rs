@@ -41,14 +41,6 @@ pub(crate) fn validate_command_limit_usize(limit: usize) -> Result<usize, String
     Ok(limit)
 }
 
-/// Validate an optional unsigned command limit.
-pub(crate) fn validate_optional_command_limit_usize(
-    limit: Option<usize>,
-    default_limit: usize,
-) -> Result<usize, String> {
-    validate_command_limit_usize(limit.unwrap_or(default_limit))
-}
-
 /// Validate an unsigned command limit and convert it for SQL bindings.
 pub(crate) fn validate_command_limit_usize_as_i64(limit: usize) -> Result<i64, String> {
     let limit = validate_command_limit_usize(limit)?;
@@ -60,7 +52,7 @@ mod tests {
     use super::{
         validate_command_limit_i64, validate_command_limit_usize,
         validate_command_limit_usize_as_i64, validate_optional_command_limit_i32,
-        validate_optional_command_limit_i64, validate_optional_command_limit_usize,
+        validate_optional_command_limit_i64,
     };
 
     #[test]
@@ -74,7 +66,6 @@ mod tests {
     fn validates_optional_command_limits_with_defaults() {
         assert_eq!(validate_optional_command_limit_i64(None, 10).unwrap(), 10);
         assert_eq!(validate_optional_command_limit_i32(None, 20).unwrap(), 20);
-        assert_eq!(validate_optional_command_limit_usize(None, 5).unwrap(), 5);
     }
 
     #[test]

@@ -77,7 +77,6 @@ jobs:
           DISPATCH_PLATFORMS: ${{ inputs.platforms }}
           DISPATCH_EVIDENCE_REF: ${{ inputs.evidence_ref }}
           DISPATCH_REQUIRE_WINDOWS_UNSIGNED_LABEL: ${{ inputs.require_windows_unsigned_label }}
-          VAR_REQUIRE_WINDOWS_UNSIGNED_LABEL: ${{ vars.JOBSENTINEL_WINDOWS_REQUIRE_UNSIGNED_LABEL }}
           # API metadata reads and gh attestation only; asset downloads are always anonymous.
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -98,11 +97,7 @@ jobs:
             args+=(--evidence-revision "$DISPATCH_EVIDENCE_REF")
           fi
 
-          require_windows_unsigned_label="${VAR_REQUIRE_WINDOWS_UNSIGNED_LABEL:-true}"
-          if [ -n "${DISPATCH_REQUIRE_WINDOWS_UNSIGNED_LABEL:-}" ]; then
-            require_windows_unsigned_label="$DISPATCH_REQUIRE_WINDOWS_UNSIGNED_LABEL"
-          fi
-          if [ "$require_windows_unsigned_label" = "true" ]; then
+          if [ "$DISPATCH_REQUIRE_WINDOWS_UNSIGNED_LABEL" = "true" ]; then
             args+=(--require-windows-unsigned-label)
           fi
 

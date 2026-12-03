@@ -161,10 +161,13 @@ async fn outside_ai_context_and_lifecycle_fail_closed_in_sql() {
     .await
     .is_err());
 
-    database
-        .cancel_outside_ai_review(&reviewed.operation_id)
-        .await
-        .unwrap();
+    assert_eq!(
+        database
+            .cancel_outside_ai_operation(&reviewed.operation_id)
+            .await
+            .unwrap(),
+        OutsideAiStatus::Cancelled
+    );
     assert!(database
         .finish_outside_ai_request(&reviewed.operation_id, OutsideAiCompletion::Failed)
         .await
@@ -366,10 +369,10 @@ async fn recent_activity_is_bounded_status_only_recovery_metadata() {
 async fn outside_ai_ledger_is_metadata_only_and_excluded_from_reviewed_export() {
     let database = migrated_database().await;
     let marker = "private-provider-marker";
-    let mut marked = context();
-    marked.provider_id = marker.to_string();
+    let mut marked_context = context();
+    marked_context.provider_id = marker.to_string();
     database
-        .create_outside_ai_review(&marked, Utc::now() + Duration::minutes(10))
+        .create_outside_ai_review(&marked_context, Utc::now() + Duration::minutes(10))
         .await
         .unwrap();
 

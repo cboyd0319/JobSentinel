@@ -185,7 +185,7 @@ async fn packet_claim_persists_only_reviewed_text_and_ordered_opaque_evidence() 
     assert_eq!(stored.reviewed_text(), input.reviewed_text);
     assert_eq!(
         stored.evidence_ids(),
-        [fixture.citation.evidence_id.clone()]
+        std::slice::from_ref(&fixture.citation.evidence_id)
     );
     assert_eq!(
         stored.boundaries(),

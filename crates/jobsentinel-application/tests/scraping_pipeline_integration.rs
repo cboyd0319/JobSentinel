@@ -1,6 +1,6 @@
-//! Integration Tests for Scraping Pipeline
-//!
 //! Exercises the scraper, scorer, storage, and notification pipeline.
+// Exact float comparison of computed test scores is intended.
+#![allow(clippy::float_cmp)]
 
 mod support;
 
@@ -154,7 +154,10 @@ async fn test_pipeline_high_score_filtering() {
     database.upsert_job(&low_score_job).await.unwrap();
 
     // Query by score threshold (config has threshold of 0.85)
-    let high_scoring_jobs = database.get_jobs_by_score(0.85, 100).await.unwrap();
+    let high_scoring_jobs = database
+        .get_recent_jobs_matching(100, |job| job.score.is_some_and(|score| score >= 0.85))
+        .await
+        .unwrap();
 
     assert_eq!(
         high_scoring_jobs.len(),

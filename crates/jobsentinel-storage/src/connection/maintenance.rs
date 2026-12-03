@@ -218,20 +218,7 @@ impl Database {
         operation_id: &str,
         error_kind: Option<&str>,
     ) -> Result<(), sqlx::Error> {
-        let updated = sqlx::query(
-            "UPDATE recovery_operations
-             SET outcome = CASE WHEN ? IS NULL THEN 'succeeded' ELSE 'failed' END,
-                 error_kind = ?, completed_at = datetime('now')
-             WHERE operation_id = ? AND operation_kind = 'cleanup'
-               AND (outcome = 'started' OR (? IS NOT NULL AND outcome = 'succeeded'))",
-        )
-        .bind(error_kind)
-        .bind(error_kind)
-        .bind(operation_id)
-        .bind(error_kind)
-        .execute(&self.pool)
-        .await?;
-        if updated.rows_affected() == 1 {
+        if finish_recovery_operation_record(&self.pool, operation_id, error_kind).await? {
             Ok(())
         } else {
             Err(maintenance_error(
@@ -244,7 +231,7 @@ impl Database {
         let Some(path) = self.db_path.as_deref() else {
             return Ok(None);
         };
-        let wal = Self::sibling_path(path, "-wal");
+        let wal = crate::encryption::sqlite_sidecar_path(path, "-wal");
         match std::fs::symlink_metadata(wal) {
             Ok(metadata) if metadata.file_type().is_file() => Ok(Some(metadata.len())),
             Ok(_) => Err(maintenance_error("Database WAL is not a regular file")),

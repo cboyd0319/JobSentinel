@@ -1,6 +1,4 @@
-//! Scheduler Integration Tests
-//!
-//! Exercises scheduling, scoring, persistence, errors, and shutdown.
+//! Exercises scheduler scheduling, scoring, persistence, errors, and shutdown.
 
 mod support;
 
@@ -66,7 +64,7 @@ async fn test_scheduler_creation() {
     // Scheduler should be created successfully
     assert!(scheduler.shutdown().is_ok());
     let schedule_config = ScheduleConfig::from(config.as_ref());
-    assert_eq!(schedule_config.interval_hours, 2);
+    assert_eq!(schedule_config.interval_minutes, 30);
 }
 
 #[tokio::test]
@@ -82,7 +80,8 @@ async fn test_scheduler_graceful_shutdown() {
     let scheduler_clone = Arc::new(scheduler);
     let scheduler_handle = scheduler_clone.clone();
 
-    let handle = tokio::spawn(async move { scheduler_handle.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_handle.start(&Default::default(), |_| {}).await });
 
     // Give it time to start
     tokio::time::sleep(Duration::from_millis(100)).await;
@@ -154,12 +153,12 @@ mod persistence_tests;
 #[tokio::test]
 async fn test_schedule_config_from_config() {
     let mut config = create_test_config();
-    config.scraping_interval_hours = 4;
+    config.auto_refresh.interval_minutes = 4;
     config.auto_refresh.enabled = true;
 
     let schedule_config = ScheduleConfig::from(&config);
 
-    assert_eq!(schedule_config.interval_hours, 4);
+    assert_eq!(schedule_config.interval_minutes, 4);
     assert!(schedule_config.enabled);
 }
 
@@ -269,10 +268,10 @@ async fn test_job_ordering_by_score() {
     db.upsert_job(&job3).await.unwrap();
 
     // Get jobs ordered by score
-    let jobs = db.get_recent_jobs(10).await.unwrap();
+    let recent_jobs = db.get_recent_jobs(10).await.unwrap();
 
     // Should be ordered by score descending
-    let scores: Vec<f64> = jobs.iter().filter_map(|j| j.score).collect();
+    let scores: Vec<f64> = recent_jobs.iter().filter_map(|j| j.score).collect();
     let mut sorted_scores = scores.clone();
     sorted_scores.sort_by(|a, b| b.partial_cmp(a).unwrap());
 

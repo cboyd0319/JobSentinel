@@ -1,3 +1,4 @@
+// Renders the source health table with status, controls, and the selected source's check history.
 import { Badge } from "../../../../ui/Badge";
 import { LoadingSpinner } from "../../../../ui/LoadingSpinner";
 import { Tooltip } from "../../../../ui/Tooltip";
@@ -404,7 +405,7 @@ function ScraperRunHistory({
                           ? "success"
                           : run.status === "running"
                             ? "sentinel"
-                            : run.status === "rate_limited"
+                            : run.status === "timeout"
                               ? "alert"
                               : "danger"
                       }

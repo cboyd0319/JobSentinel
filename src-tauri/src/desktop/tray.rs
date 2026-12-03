@@ -3,7 +3,7 @@
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    App, AppHandle, Manager,
+    App, AppHandle, Emitter, Manager,
 };
 
 use crate::bootstrap::{AppState, StartupRecoveryState};
@@ -11,6 +11,11 @@ use crate::ipc;
 
 fn tray_search_allowed(recovery: &StartupRecoveryState) -> bool {
     !recovery.required()
+}
+
+/// Builds the `jobs-updated` payload the dashboard listens for, matching the background scheduler.
+fn jobs_updated_payload(result: &serde_json::Value) -> serde_json::Value {
+    serde_json::json!({ "jobs_found": result["jobs_found"], "jobs_new": result["jobs_new"] })
 }
 
 pub(crate) fn initialize_tray(app: &App) -> tauri::Result<()> {
@@ -46,7 +51,10 @@ pub(crate) fn initialize_tray(app: &App) -> tauri::Result<()> {
                         return;
                     };
                     match ipc::jobs::search_jobs(state).await {
-                        Ok(_) => tracing::info!("Manual search completed successfully"),
+                        Ok(result) => {
+                            tracing::info!("Manual search completed successfully");
+                            let _ = app_handle.emit("jobs-updated", jobs_updated_payload(&result));
+                        }
                         Err(error) => tracing::error!("Manual search failed: {}", error),
                     }
                 });
@@ -104,5 +112,14 @@ mod tests {
             false,
             Some(DesktopStartupFailureKind::Database),
         )));
+    }
+
+    #[test]
+    fn tray_search_result_maps_to_dashboard_refresh_payload() {
+        let result = serde_json::json!({ "success": true, "jobs_found": 12, "jobs_new": 3 });
+        assert_eq!(
+            jobs_updated_payload(&result),
+            serde_json::json!({ "jobs_found": 12, "jobs_new": 3 })
+        );
     }
 }

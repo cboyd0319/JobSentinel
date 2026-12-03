@@ -7,7 +7,7 @@ interface LocalOperationResult {
   outcome: "succeeded" | "cancelled";
   connectivity_required: false;
 }
-type StagedRestoreStatus =
+export type StagedRestoreStatus =
   | "none"
   | "incomplete"
   | "invalid"

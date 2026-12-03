@@ -1,8 +1,4 @@
-//! Candidate-controlled application assistance.
-//!
-//! Users explicitly enable assistance, review every application before
-//! submission, and remain responsible for the target site's terms. The app
-//! stops at security challenges and does not bypass site protections.
+//! Persists candidate-controlled application assistance attempts, their status transitions, and statistics.
 
 use crate::sqlite_time::parse_sqlite_datetime;
 use anyhow::Result;
@@ -26,10 +22,7 @@ use sqlx::{sqlite::SqliteRow, Row, SqlitePool};
 /// // Create new automation attempt
 /// let attempt_id = manager.create_attempt("job_abc123", AtsPlatform::Greenhouse).await?;
 ///
-/// // User reviews and approves
-/// manager.approve_attempt(attempt_id).await?;
-///
-/// // Mark as submitted after automation completes
+/// // Mark as submitted after the user submits
 /// manager.mark_submitted(attempt_id).await?;
 /// # Ok(())
 /// # }
@@ -139,6 +132,18 @@ impl AutomationManager {
         attempt_from_row(row)
     }
 
+    /// Count attempts created since local midnight, for the daily review pace.
+    pub async fn count_attempts_created_today(&self) -> Result<i64> {
+        let count = sqlx::query_scalar(
+            "SELECT COUNT(*) FROM application_attempts \
+             WHERE date(created_at, 'localtime') = date('now', 'localtime')",
+        )
+        .fetch_one(&self.db)
+        .await?;
+
+        Ok(count)
+    }
+
     /// Retrieve recent automation attempts for a job, newest first.
     pub async fn get_attempts_for_job(
         &self,
@@ -210,41 +215,6 @@ impl AutomationManager {
         Ok(())
     }
 
-    /// Mark an attempt as approved by the user (human-in-the-loop).
-    ///
-    /// Sets `user_approved = true` and transitions status to `Pending` so the
-    /// automation can proceed. This enforces the human review requirement.
-    ///
-    /// # Arguments
-    ///
-    /// * `attempt_id` - Database ID of the attempt to approve
-    ///
-    /// # Examples
-    ///
-    /// ```no_run
-    /// # use jobsentinel_storage::automation::AutomationManager;
-    /// # async fn example(manager: &AutomationManager) -> anyhow::Result<()> {
-    /// // User reviews filled application and approves it
-    /// manager.approve_attempt(123).await?;
-    /// # Ok(())
-    /// # }
-    /// ```
-    pub async fn approve_attempt(&self, attempt_id: i64) -> Result<()> {
-        sqlx::query(
-            r#"
-            UPDATE application_attempts
-            SET user_approved = 1, status = ?
-            WHERE id = ?
-            "#,
-        )
-        .bind(AutomationStatus::Pending.as_str())
-        .bind(attempt_id)
-        .execute(&self.db)
-        .await?;
-
-        Ok(())
-    }
-
     /// Mark an attempt as successfully submitted.
     ///
     /// Sets status to `Submitted` and records the submission timestamp.
@@ -270,38 +240,6 @@ impl AutomationManager {
         .await?;
 
         Ok(())
-    }
-
-    /// Retrieve pending automation attempts that are ready to process.
-    ///
-    /// Returns attempts with `Pending` status AND `user_approved = true`,
-    /// ordered by creation time (FIFO queue).
-    ///
-    /// # Arguments
-    ///
-    /// * `limit` - Maximum number of attempts to return
-    ///
-    /// # Returns
-    ///
-    /// Vector of approved attempts ready for automation, oldest first.
-    pub async fn get_pending_attempts(&self, limit: usize) -> Result<Vec<ApplicationAttempt>> {
-        let rows = sqlx::query(
-            r#"
-            SELECT id, job_hash, application_id, status, ats_platform,
-                   error_message, screenshot_path, confirmation_screenshot_path,
-                   automation_duration_ms, user_approved, submitted_at, created_at
-            FROM application_attempts
-            WHERE status = ? AND user_approved = 1
-            ORDER BY created_at ASC
-            LIMIT ?
-            "#,
-        )
-        .bind(AutomationStatus::Pending.as_str())
-        .bind(limit as i64)
-        .fetch_all(&self.db)
-        .await?;
-
-        rows.into_iter().map(attempt_from_row).collect()
     }
 
     /// Calculate aggregated automation statistics.

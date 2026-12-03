@@ -1,3 +1,5 @@
+// Verifies resume export DOM helpers: print iframe sandboxing and download naming.
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   downloadResumeDocx,
@@ -21,7 +23,7 @@ describe("openResumePrintDialog", () => {
 
     const iframe = document.querySelector("iframe");
     expect(iframe).not.toBeNull();
-    expect(iframe).toHaveAttribute("sandbox", "allow-modals");
+    expect(iframe).toHaveAttribute("sandbox", "allow-modals allow-same-origin");
     expect(iframe).toHaveAttribute("referrerpolicy", "no-referrer");
     const html = iframe?.getAttribute("srcdoc") ?? "";
 
@@ -36,6 +38,23 @@ describe("openResumePrintDialog", () => {
     expect(html).not.toContain('name="location"');
     expect(html).not.toContain('id="constructor"');
     expect(html).toContain("Portfolio");
+  });
+
+  it("prints once from the loaded iframe and removes it afterwards", () => {
+    vi.useFakeTimers();
+
+    openResumePrintDialog("<h1>Portfolio</h1>");
+
+    const iframe = document.querySelector("iframe");
+    const frameWindow = iframe?.contentWindow;
+    expect(frameWindow).toBeTruthy();
+    const print = vi.spyOn(frameWindow as Window, "print").mockImplementation(() => {});
+
+    iframe?.dispatchEvent(new Event("load"));
+    vi.advanceTimersByTime(5000);
+
+    expect(print).toHaveBeenCalledTimes(1);
+    expect(document.querySelector("iframe")).toBeNull();
   });
 
   it("sanitizes DOCX download names from candidate names", () => {

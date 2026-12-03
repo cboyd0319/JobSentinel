@@ -1,6 +1,8 @@
+// Verifies Card and CardHeader rendering, styling, and interaction.
+
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { Card, CardHeader, CardDivider } from "./Card";
+import { Card, CardHeader } from "./Card";
 
 describe("Card", () => {
   describe("basic rendering", () => {
@@ -190,21 +192,5 @@ describe("CardHeader", () => {
     render(<CardHeader title="Title" action={<button>Action</button>} />);
 
     expect(screen.getByRole("button", { name: "Action" })).toBeInTheDocument();
-  });
-});
-
-describe("CardDivider", () => {
-  it("renders a separator", () => {
-    render(<CardDivider />);
-
-    expect(screen.getByRole("separator")).toBeInTheDocument();
-  });
-
-  it("applies border classes", () => {
-    render(<CardDivider />);
-
-    const hr = screen.getByRole("separator");
-    expect(hr.className).toContain("border-surface-100");
-    expect(hr.className).toContain("my-4");
   });
 });

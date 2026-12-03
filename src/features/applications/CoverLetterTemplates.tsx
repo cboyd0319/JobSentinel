@@ -1,3 +1,4 @@
+// Lists, edits, copies and deletes local cover letter templates with undo support.
 import { useState, useEffect, useCallback, memo, useRef } from 'react';
 import { invoke } from '../../platform/tauri';
 import { Button } from '../../ui/Button';
@@ -7,7 +8,6 @@ import { useToast } from '../../shared/toast/useToast';
 import { useUndo } from '../../shared/undo/useUndo';
 import { LoadingSpinner } from '../../ui/LoadingSpinner';
 import { logError } from '../../shared/errorReporting/logger';
-import type { JobForTemplate } from './coverLetterTemplate';
 import { getUserFriendlyError } from '../../shared/errorReporting/messages';
 import { CoverLetterReviewChecklist } from './CoverLetterReviewChecklist';
 import {
@@ -23,12 +23,7 @@ function getTemplateErrorAction(error: unknown): string {
   return friendly.action ?? friendly.message;
 }
 
-interface CoverLetterTemplatesProps {
-  /** Optional job to enable "Use for Job" template button */
-  selectedJob?: JobForTemplate | null;
-}
-
-export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selectedJob }: CoverLetterTemplatesProps = {}) {
+export const CoverLetterTemplates = memo(function CoverLetterTemplates() {
   const [templates, setTemplates] = useState<CoverLetterTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -150,15 +145,17 @@ export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selecte
         if (!isMountedRef.current) return;
         setTemplates((prev) => [newTemplate, ...prev]);
         setIsCreating(false);
+        let createdId = newTemplate.id;
 
         // Push undoable action
         pushAction({
           type: "notes", // Reusing notes type for template creation
           description: `Created template: ${data.name}`,
           undo: async () => {
-            await invoke<boolean>('delete_cover_letter_template', { id: newTemplate.id });
+            const id = createdId;
+            await invoke<boolean>('delete_cover_letter_template', { id });
             if (isMountedRef.current) {
-              setTemplates((prev) => prev.filter((t) => t.id !== newTemplate.id));
+              setTemplates((prev) => prev.filter((t) => t.id !== id));
             }
           },
           redo: async () => {
@@ -167,6 +164,7 @@ export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selecte
               content: data.content,
               category: data.category,
             });
+            createdId = recreated.id;
             if (isMountedRef.current) {
               setTemplates((prev) => [recreated, ...prev]);
             }
@@ -195,6 +193,8 @@ export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selecte
       if (deleted) {
         setTemplates((prev) => prev.filter((t) => t.id !== id));
         setDeleteConfirm(null);
+        // Undo recreates the template under a new id, so redo must delete that id.
+        let currentId = id;
 
         // Push undoable action
         pushAction({
@@ -206,14 +206,16 @@ export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selecte
               content: templateToDelete.content,
               category: templateToDelete.category,
             });
+            currentId = restored.id;
             if (isMountedRef.current) {
               setTemplates((prev) => [restored, ...prev]);
             }
           },
           redo: async () => {
-            await invoke<boolean>('delete_cover_letter_template', { id });
+            const restoredId = currentId;
+            await invoke<boolean>('delete_cover_letter_template', { id: restoredId });
             if (isMountedRef.current) {
-              setTemplates((prev) => prev.filter((t) => t.id !== id));
+              setTemplates((prev) => prev.filter((t) => t.id !== restoredId));
             }
           },
         });
@@ -235,18 +237,6 @@ export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selecte
     try {
       await navigator.clipboard.writeText(template.content);
       toast.success('Template copied', 'Review any blanks before sending');
-    } catch {
-      toast.error('Could not copy template', CLIPBOARD_RECOVERY_MESSAGE);
-    }
-  };
-
-  const handleUseForJob = async (filledContent: string) => {
-    try {
-      await navigator.clipboard.writeText(filledContent);
-      toast.success(
-        'Draft copied',
-        'Review any blanks before sending'
-      );
     } catch {
       toast.error('Could not copy template', CLIPBOARD_RECOVERY_MESSAGE);
     }
@@ -389,11 +379,9 @@ export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selecte
               <TemplatePreview
                 key={template.id}
                 template={template}
-                selectedJob={selectedJob}
                 onEdit={() => setEditingTemplate(template)}
                 onDelete={() => setDeleteConfirm(template.id)}
                 onCopy={() => handleCopyTemplate(template)}
-                onUseForJob={selectedJob ? handleUseForJob : undefined}
               />
             ))}
           </div>
@@ -408,7 +396,7 @@ export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selecte
           title="Delete Template"
         >
           <p className="text-surface-600 dark:text-surface-400 mb-4">
-            Are you sure you want to delete this template? This action cannot be undone.
+            Are you sure you want to delete this template?
           </p>
           <ModalFooter>
             <Button variant="secondary" onClick={() => setDeleteConfirm(null)}>

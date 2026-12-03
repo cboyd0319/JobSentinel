@@ -27,7 +27,6 @@ pub(crate) fn test_config() -> Config {
         penalize_missing_salary: false,
         auto_refresh: Default::default(),
         immediate_alert_threshold: 0.85,
-        scraping_interval_hours: 2,
         bookmarklet_port: 4321,
         alerts: Default::default(),
         external_ai: Default::default(),

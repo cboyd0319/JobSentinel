@@ -1,5 +1,7 @@
+// Storybook stories for the Card and CardHeader primitives.
+
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Card, CardHeader, CardDivider } from "./Card";
+import { Card, CardHeader } from "./Card";
 import { Button } from "./Button";
 
 const meta = {
@@ -36,7 +38,6 @@ export const WithHeader: Story = {
           subtitle="This card has a header component"
           action={<Button size="sm">Action</Button>}
         />
-        <CardDivider />
         <div className="p-6">
           <p className="text-surface-600 dark:text-surface-400">
             Card content goes here. The header provides a consistent look.

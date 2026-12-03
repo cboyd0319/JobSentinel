@@ -1,7 +1,4 @@
-//! Debug Log Ring Buffer
-//!
-//! Lightweight event logging for diagnosing issues WITHOUT tracking users.
-//! Only logs action types and outcomes - NEVER content (job titles, companies, etc.)
+//! Defines metadata-only support events; no background activity is collected, so the log stays empty.
 
 use super::sanitizer::Sanitizer;
 use chrono::{DateTime, Utc};
@@ -143,31 +140,6 @@ pub(super) fn format_event_for_support(event: &DebugEvent) -> String {
     }
 }
 
-/// Clear recorded activity. No background activity is collected.
-pub(super) fn clear_debug_log() {}
-
-/// Format debug log as a human-readable string (sanitized)
-pub(super) fn format_debug_log() -> String {
-    let events = get_debug_log();
-
-    if events.is_empty() {
-        return "No app activity recorded.".to_string();
-    }
-
-    let mut output = String::new();
-    output.push_str(&format!("Safe app activity ({} events):\n\n", events.len()));
-
-    for event in events {
-        let timestamp = event.timestamp.format("%Y-%m-%d %H:%M:%S UTC");
-        let event_str = format_event_for_support(&event.event);
-
-        output.push_str(&format!("{} {}\n", timestamp, event_str));
-    }
-
-    // Final sanitization pass (defense in depth)
-    Sanitizer::sanitize(&output)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -196,8 +168,6 @@ mod tests {
     fn background_activity_collection_stays_disabled() {
         assert!(get_debug_log().is_empty());
         assert!(get_recent_events(20).is_empty());
-        clear_debug_log();
-        assert_eq!(format_debug_log(), "No app activity recorded.");
     }
 
     #[test]

@@ -1,3 +1,4 @@
+# Launches the shared Node initializer (scripts/harness/init.mjs) on Windows with PowerShell.
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 

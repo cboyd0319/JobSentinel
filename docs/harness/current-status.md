@@ -2,7 +2,7 @@
 
 # Current Status
 
-Last updated: 2026-12-02
+Last updated: 2026-12-03
 
 ## Execution
 
@@ -15,21 +15,20 @@ Last updated: 2026-12-02
 - The checkpoint's update and Region public trust are enrolled, reviewed and full-gate verified.
 - The integrated tree passed `verify:full` and independent review:
   [evidence](evidence/v3-release-candidate-2026-11-26.json).
-- Head `d00406ea` adds three reviewed Linux gate fixes and passed `verify:full` and the all-features Rust lane
-  in an Ubuntu x86_64 container: [evidence](evidence/v3-release-candidate-2026-12-01.json).
-- Head `54086a24` merges `main` at `d8d0beb1` (PR #401: dependency and security updates and gate speed work)
-  and passed `verify:full` and the all-features Rust lane in the same kind of container:
-  [evidence](evidence/v3-release-candidate-2026-12-02.json).
 - Head `a7aec30f` adds faster database setup in Rust tests and exact scheduler policy-gate assertions,
   both test-only, and passed the same two lanes in 554 s and 502 s against 980 s and 988 s:
   [evidence](evidence/v3-release-candidate-2026-12-02-test-speed.json).
+- Head `36bc96a` audits Milestones 0-6, state machines, the harness and every file, and passed
+  `verify:full`: [evidence](evidence/v3-release-candidate-2026-12-03.json).
   macOS and Windows are not yet rerun on any of these heads.
 - Qualification: a draft built by the [local release route](../developer/RELEASING.md#local-release-route),
   with no hosted runner, then R1 Stability → R2 Performance → R3 Security on that draft, per the
   [R1 plan](../plans/v3/evaluation-and-release-bar.md#r1-stability-plan).
 - Phase evidence goes only in `docs/releases/v3.0.0-final-phases.json` and its records;
   any source change after tagging needs a new candidate tag.
-- Earlier [2026-11-21](evidence/v3-release-candidate-2026-11-21.json),
+- Earlier [2026-12-02](evidence/v3-release-candidate-2026-12-02.json),
+  [2026-12-01](evidence/v3-release-candidate-2026-12-01.json),
+  [2026-11-21](evidence/v3-release-candidate-2026-11-21.json),
   [2026-11-20](evidence/v3-release-candidate-2026-11-20.json) and
   [2026-11-06](evidence/v3-release-candidate-2026-11-06.json) evidence covers its own trees.
 
@@ -46,10 +45,15 @@ Last updated: 2026-12-02
 - Final full phases remain Stability → Performance → Security, in order, before publication.
 - Existing M11 and retrospective audit records remain partial, not current passes.
 - No final release phase or native VM test has passed.
+- Source reviews were renewed on 2026-12-03 (Greenhouse, Lever, RemoteOK and the Workbench
+  until 2027-01-02; Hacker News until 2027-03-03). WeWorkRemotely stays expired because its feed
+  terms could not be read; USAJobs enablement is a separate decision; JobsWithGPT stays disabled.
 - Windows 11 and Linux are planned for local ARM64 UTM guests under x86_64 translation.
   Their toolchains, cross-builds and isolated launchers are not yet established.
+- PDF text extraction now runs in a limited child process; its Windows Job Object and
+  macOS CPU limits compile but are not yet run on those systems.
 - Exact macOS 26 and enforced 8 GiB proof remain open.
 - Qualification signatures, OS signing/notarization, Region artifacts and public-download proof remain open.
 - The local release route is unexecuted; tag push, draft upload and publication need explicit authority.
 - Hosted general CI remains absent under `pre-alpha-private-no-ci`; its release decision remains open.
-- Keep governed Qwen and numeric thresholds unchanged. Workbench policy remains expired and fail-closed.
+- Keep governed Qwen and numeric thresholds unchanged.

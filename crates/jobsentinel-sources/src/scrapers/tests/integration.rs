@@ -1,14 +1,9 @@
-//! Scraper Integration Tests
-//!
-//! Tests for job scrapers using wiremock for HTTP mocking infrastructure.
-//! These tests verify scraper construction and trait implementation.
-//!
-//! Note: Parsing logic is tested in unit tests within each scraper module.
-//! Integration tests focus on the scraper owner's internal trait interface.
+//! Verifies scraper construction and the shared trait interface; parsing is tested in each
+//! scraper module.
 
 use super::{
-    linkedin::LinkedInScraper, GreenhouseCompany, GreenhouseScraper, HnHiringScraper, JobScraper,
-    LeverCompany, LeverScraper, RemoteOkScraper, WeWorkRemotelyScraper,
+    GreenhouseCompany, GreenhouseScraper, HnHiringScraper, JobScraper, LeverCompany, LeverScraper,
+    RemoteOkScraper, WeWorkRemotelyScraper,
 };
 
 // ============================================================================
@@ -139,14 +134,6 @@ fn test_lever_scraper_multiple_companies() {
     assert_eq!(scraper.companies.len(), 2);
 }
 
-#[test]
-fn test_linkedin_scraper_construction() {
-    let scraper = LinkedInScraper::new("customer support".to_string(), "Chicago".to_string());
-    assert_eq!(scraper.name(), "LinkedIn");
-    assert_eq!(scraper.query, "customer support");
-    assert_eq!(scraper.location, "Chicago");
-}
-
 // ============================================================================
 // Scraper Trait Implementation Tests
 // ============================================================================
@@ -171,21 +158,17 @@ fn test_all_scrapers_implement_job_scraper() {
 
     let lever = LeverScraper::new(vec![test_lever_company()]);
     assert_job_scraper(&lever);
-
-    let linkedin = LinkedInScraper::new("query".to_string(), "location".to_string());
-    assert_job_scraper(&linkedin);
 }
 
 /// Verify all scrapers return distinct names
 #[test]
 fn test_scraper_names_are_unique() {
-    let names = vec![
+    let names = [
         RemoteOkScraper::new(vec![], 10).name(),
         WeWorkRemotelyScraper::new(None, 10).name(),
         HnHiringScraper::new(10, false).name(),
         GreenhouseScraper::new(vec![test_greenhouse_company()]).name(),
         LeverScraper::new(vec![test_lever_company()]).name(),
-        LinkedInScraper::new("q".to_string(), "l".to_string()).name(),
     ];
 
     // Check all names are unique (case-insensitive to catch duplicates)
@@ -212,7 +195,7 @@ fn test_scraper_count() {
     // - greenhouse, lever
     // - linkedin, indeed
     // (wellfound, jobswithgpt have more complex constructors - tested separately)
-    let names = vec![
+    let names = [
         "ziprecruiter",
         "remoteok",
         "weworkremotely",

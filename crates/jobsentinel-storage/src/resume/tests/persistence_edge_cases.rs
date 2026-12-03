@@ -1,3 +1,6 @@
+//! Tests resume match persistence, upserts, component scores, and matching edge cases.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 
 #[tokio::test]
@@ -249,4 +252,53 @@ async fn test_match_with_special_characters_in_skills() {
     // Note: Some special char skills may not be in the skill database
     assert!(match_result.overall_match_score >= 0.0);
     assert!(match_result.overall_match_score <= 1.0);
+}
+
+#[tokio::test]
+async fn match_component_scores_round_trip_on_insert_and_update() {
+    let pool = crate::test_support::migrated_pool().await;
+    let matcher = ResumeMatcher::new(pool.clone());
+    let resume_id = create_test_resume(&pool, "Resume", "Python").await;
+    let job_hash = "job_component_scores";
+    create_test_job(
+        &pool,
+        job_hash,
+        "Care Coordinator",
+        "5+ years Python. Bachelor's degree in Nursing.",
+    )
+    .await;
+
+    let first = matcher
+        .match_resume_to_job(resume_id, job_hash)
+        .await
+        .unwrap();
+    let stored = matcher
+        .get_match_result(resume_id, job_hash)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(stored.experience_match_score, first.experience_match_score);
+    assert_eq!(stored.education_match_score, first.education_match_score);
+    assert_eq!(first.experience_match_score, Some(0.0));
+
+    sqlx::query("UPDATE jobs SET description = 'Python' WHERE hash = ?")
+        .bind(job_hash)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let second = matcher
+        .match_resume_to_job(resume_id, job_hash)
+        .await
+        .unwrap();
+    let updated = matcher
+        .get_match_result(resume_id, job_hash)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(second.experience_match_score, Some(1.0));
+    assert_eq!(
+        updated.experience_match_score,
+        second.experience_match_score
+    );
+    assert_eq!(updated.education_match_score, second.education_match_score);
 }

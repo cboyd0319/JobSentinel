@@ -30,6 +30,7 @@ impl ModelManager {
             .await
     }
 
+    #[cfg(test)]
     pub async fn download_model_by_id(&self, model_id: &str) -> Result<PathBuf> {
         let manifest = load_model_manifest()?;
         let spec = manifest.model(model_id).ok_or_else(|| {
@@ -39,21 +40,9 @@ impl ModelManager {
             .await
     }
 
-    pub async fn download_default_semantic_models(&self) -> Result<Vec<PathBuf>> {
-        self.download_default_semantic_models_inner(None).await
-    }
-
     pub async fn download_default_semantic_models_with_progress(
         &self,
         report: Arc<dyn Fn(u64, u64) + Send + Sync>,
-    ) -> Result<Vec<PathBuf>> {
-        self.download_default_semantic_models_inner(Some(report))
-            .await
-    }
-
-    async fn download_default_semantic_models_inner(
-        &self,
-        report: Option<Arc<dyn Fn(u64, u64) + Send + Sync>>,
     ) -> Result<Vec<PathBuf>> {
         let manifest = load_model_manifest()?;
         let embedding = manifest.default_embedding().ok_or_else(|| {
@@ -63,9 +52,7 @@ impl ModelManager {
             MlError::ModelLoadFailed(DEFAULT_RERANKER_MODEL_LOCK_MISSING.to_string())
         })?;
         let total_bytes = locked_bytes(embedding) + locked_bytes(reranker);
-        if let Some(report) = &report {
-            report(0, total_bytes);
-        }
+        report(0, total_bytes);
 
         let mut paths = Vec::with_capacity(2);
         let mut completed_bytes = 0;
@@ -78,7 +65,7 @@ impl ModelManager {
                     self.download_model_spec(
                         &manifest,
                         spec,
-                        report.as_ref(),
+                        Some(&report),
                         completed_bytes,
                         total_bytes,
                     )
@@ -86,9 +73,7 @@ impl ModelManager {
                 );
             }
             completed_bytes += locked_bytes(spec);
-            if let Some(report) = &report {
-                report(completed_bytes.min(total_bytes), total_bytes);
-            }
+            report(completed_bytes.min(total_bytes), total_bytes);
         }
 
         Ok(paths)

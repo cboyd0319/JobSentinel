@@ -237,6 +237,7 @@ jobs:
           rm -f "$RUNNER_TEMP"/AuthKey_*.p8
 
       - name: Label no-account macOS DMG
+        if: env.JOBSENTINEL_MACOS_NO_ACCOUNT == 'true'
         shell: bash
         run: |
           set -euo pipefail

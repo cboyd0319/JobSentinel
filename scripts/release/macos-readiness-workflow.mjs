@@ -18,6 +18,7 @@ export function hasNoAccountMacosReleaseOrder(releaseWorkflow) {
     hasOrderedSnippets(releaseWorkflow, [
       "- name: Verify macOS app and DMG",
       "- name: Label no-account macOS DMG",
+      "if: env.JOBSENTINEL_MACOS_NO_ACCOUNT == 'true'",
       "- name: Create macOS checksum",
       "- name: Remove old macOS release assets",
       "- name: Stage macOS release assets",
@@ -160,6 +161,7 @@ export function windowsInstallerUploadRequiresSignatureOrUnsignedLabel(releaseWo
       "JOBSENTINEL_WINDOWS_REQUIRE_SIGNATURE=true",
     ]) &&
     hasAll(getWorkflowStepBlock(releaseWorkflow, "Label unsigned Windows installers"), [
+      "if: env.JOBSENTINEL_WINDOWS_UNSIGNED == 'true'",
       'Kind = "Windows MSI"',
       'Kind = "Windows NSIS setup"',
       "*_unsigned.msi",
@@ -188,12 +190,6 @@ export function windowsInstallerUploadRequiresSignatureOrUnsignedLabel(releaseWo
     releaseAssetUploadsStayDraft(releaseWorkflow)
   );
 }
-
-export const windowsMsiUploadRequiresSignatureOrUnsignedLabel =
-  windowsInstallerUploadRequiresSignatureOrUnsignedLabel;
-
-export const windowsMsiUploadRequiresSignature =
-  windowsInstallerUploadRequiresSignatureOrUnsignedLabel;
 
 export function linuxPackageUploadRequiresVerification(releaseWorkflow) {
   return (

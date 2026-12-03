@@ -1,3 +1,5 @@
+/** Registers app-wide keyboard shortcuts and owns quick actions and help visibility. */
+
 import {
   useCallback,
   useMemo,
@@ -185,53 +187,11 @@ export function KeyboardShortcutsProvider({
         category: "ui",
       },
       {
-        key: "r",
-        modifiers: [],
-        description: "Refresh current view",
-        action: () => window.dispatchEvent(new CustomEvent('keyboard-refresh')),
-        category: "actions",
-      },
-      {
         key: "f",
         modifiers: ["meta"],
         description: "Focus job search",
         action: () => window.dispatchEvent(new CustomEvent('keyboard-focus-search')),
         category: "ui",
-      },
-      {
-        key: "Enter",
-        modifiers: ["meta"],
-        description: "Save current form changes",
-        action: () => window.dispatchEvent(new CustomEvent('keyboard-submit-form')),
-        category: "actions",
-      },
-      {
-        key: "z",
-        modifiers: ["meta"],
-        description: "Undo last action",
-        action: () => window.dispatchEvent(new CustomEvent('keyboard-undo')),
-        category: "actions",
-      },
-      {
-        key: "z",
-        modifiers: ["meta", "shift"],
-        description: "Redo last action",
-        action: () => window.dispatchEvent(new CustomEvent('keyboard-redo')),
-        category: "actions",
-      },
-      {
-        key: "n",
-        modifiers: ["meta"],
-        description: "Add new item",
-        action: () => window.dispatchEvent(new CustomEvent('keyboard-new-item')),
-        category: "actions",
-      },
-      {
-        key: "s",
-        modifiers: ["meta"],
-        description: "Save current changes",
-        action: () => window.dispatchEvent(new CustomEvent('keyboard-save')),
-        category: "actions",
       },
       {
         key: "/",

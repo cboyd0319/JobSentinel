@@ -243,7 +243,7 @@ async fn storage_inspection_rejects_non_file_wal_without_exposing_its_path() {
     let mut database = Database::connect_memory().await.unwrap();
     MIGRATOR.run(database.pool()).await.unwrap();
     database.db_path = Some(db_path.clone());
-    std::fs::create_dir(Database::sibling_path(&db_path, "-wal")).unwrap();
+    std::fs::create_dir(crate::encryption::sqlite_sidecar_path(&db_path, "-wal")).unwrap();
 
     let error = database.inspect_storage_maintenance().await.unwrap_err();
 

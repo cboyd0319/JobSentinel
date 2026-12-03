@@ -14,31 +14,24 @@ import { Cell } from "recharts/es6/component/Cell";
 import { Pie } from "recharts/es6/polar/Pie";
 import {
   getCurrentWeekApplications,
-  getSourceDisplayName,
-  SOURCE_COLORS,
   STATUS_COLORS,
   STATUS_LABELS,
   type ApplicationStats,
-  type DateRange,
   type WeeklyGoal,
 } from "./analyticsPanelModel";
 import {
   ApplicationIcon,
   ExportIcon,
-  FastIcon,
   InProgressIcon,
   MetricCard,
   OfferIcon,
   ResponseIcon,
-  SlowIcon,
 } from "./analyticsPanelComponents";
 
 interface AnalyticsDashboardProps {
-  dateRange: DateRange;
   goalInput: string;
   handleExportCSV: () => void;
   handleSetGoal: () => void;
-  setDateRange: Dispatch<SetStateAction<DateRange>>;
   setGoalInput: Dispatch<SetStateAction<string>>;
   setShowGoalInput: Dispatch<SetStateAction<boolean>>;
   showGoalInput: boolean;
@@ -47,11 +40,9 @@ interface AnalyticsDashboardProps {
 }
 
 export function AnalyticsDashboard({
-  dateRange,
   goalInput,
   handleExportCSV,
   handleSetGoal,
-  setDateRange,
   setGoalInput,
   setShowGoalInput,
   showGoalInput,
@@ -79,17 +70,6 @@ export function AnalyticsDashboard({
   return (
     <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-end gap-3">
-            <select
-              value={dateRange}
-              onChange={(e) => setDateRange(e.target.value as DateRange)}
-              className="rounded-lg border border-surface-300 bg-white px-3 py-1.5 text-sm text-surface-900 dark:border-surface-600 dark:bg-surface-700 dark:text-surface-100"
-              aria-label="Application summary date range"
-            >
-              <option value="all">All Time</option>
-              <option value="30">Last 30 Days</option>
-              <option value="60">Last 60 Days</option>
-              <option value="90">Last 90 Days</option>
-            </select>
             <button
               onClick={handleExportCSV}
               className="flex items-center gap-1 rounded-lg bg-surface-100 px-3 py-1.5 text-sm text-surface-700 transition-colors hover:bg-surface-200 dark:bg-surface-700 dark:text-surface-300 dark:hover:bg-surface-600"
@@ -217,61 +197,6 @@ export function AnalyticsDashboard({
             </div>
           )}
 
-          {/* Response rate by source */}
-          {stats.by_source && stats.by_source.length > 0 && (
-            <div className="bg-surface-50 dark:bg-surface-700 rounded-lg p-4">
-              <h3 className="font-medium text-surface-800 dark:text-surface-200 mb-4">
-                Replies by Job Source
-              </h3>
-              <div className="space-y-3">
-                {stats.by_source.map((source) => (
-                  <div key={source.source} className="flex items-center gap-3">
-                    <div
-                      className="w-2 h-8 rounded-full"
-                      style={{ backgroundColor: SOURCE_COLORS[source.source.toLowerCase()] || '#6B7280' }}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="font-medium text-surface-800 dark:text-surface-200">
-                          {getSourceDisplayName(source.source)}
-                        </span>
-                        <span className="text-sm text-surface-500 dark:text-surface-400">
-                          {source.count} applications · {source.response_rate.toFixed(0)}% replies
-                        </span>
-                      </div>
-                      <div className="h-2 bg-surface-200 dark:bg-surface-600 rounded-full overflow-hidden">
-                        <div
-                          className="h-full rounded-full transition-all"
-                          style={{
-                            width: `${source.response_rate}%`,
-                            backgroundColor: SOURCE_COLORS[source.source.toLowerCase()] || '#6B7280',
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Average Reply Time */}
-          {stats.avg_response_days !== undefined && stats.avg_response_days > 0 && (
-            <div className="bg-surface-50 dark:bg-surface-700 rounded-lg p-4">
-              <h3 className="font-medium text-surface-800 dark:text-surface-200 mb-2">
-                Average Reply Time
-              </h3>
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-bold text-surface-900 dark:text-white">
-                  {stats.avg_response_days.toFixed(1)}
-                </span>
-                <span className="text-surface-500 dark:text-surface-400">
-                  days from application to first reply
-                </span>
-              </div>
-            </div>
-          )}
-
           {/* Weekly application plan */}
           <div className="bg-surface-50 dark:bg-surface-700 rounded-lg p-4">
             <div className="flex items-center justify-between mb-3">
@@ -349,93 +274,6 @@ export function AnalyticsDashboard({
               </p>
             )}
           </div>
-
-          {/* Company reply timing */}
-          {stats.company_response_times && stats.company_response_times.length > 0 && (
-            <div className="bg-surface-50 dark:bg-surface-700 rounded-lg p-4">
-              <h3 className="font-medium text-surface-800 dark:text-surface-200 mb-4">
-                Employer Reply Times
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Fastest Replies */}
-                <div>
-                  <h4 className="text-sm font-medium text-green-600 dark:text-green-400 mb-2 flex items-center gap-1">
-                    <FastIcon /> Fastest Replies
-                  </h4>
-                  <div className="space-y-2">
-                    {stats.company_response_times
-                      .filter((c) => c.avg_days !== null)
-                      .sort((a, b) => (a.avg_days || 999) - (b.avg_days || 999))
-                      .slice(0, 5)
-                      .map((company) => (
-                        <div
-                          key={company.company}
-                          className="flex items-center justify-between p-2 bg-white dark:bg-surface-600 rounded text-sm"
-                        >
-                          <span className="min-w-0 break-words font-medium text-surface-800 [overflow-wrap:anywhere] dark:text-surface-200">
-                            {company.company}
-                          </span>
-                          <span className="text-green-600 dark:text-green-400 whitespace-nowrap ml-2">
-                            {company.avg_days?.toFixed(0)} days
-                          </span>
-                        </div>
-                      ))}
-                  </div>
-                </div>
-                {/* Slowest Replies */}
-                <div>
-                  <h4 className="text-sm font-medium text-amber-600 dark:text-amber-400 mb-2 flex items-center gap-1">
-                    <SlowIcon /> Slowest Replies
-                  </h4>
-                  <div className="space-y-2">
-                    {stats.company_response_times
-                      .filter((c) => c.avg_days !== null)
-                      .sort((a, b) => (b.avg_days || 0) - (a.avg_days || 0))
-                      .slice(0, 5)
-                      .map((company) => (
-                        <div
-                          key={company.company}
-                          className="flex items-center justify-between p-2 bg-white dark:bg-surface-600 rounded text-sm"
-                        >
-                          <span className="min-w-0 break-words font-medium text-surface-800 [overflow-wrap:anywhere] dark:text-surface-200">
-                            {company.company}
-                          </span>
-                          <span className="text-amber-600 dark:text-amber-400 whitespace-nowrap ml-2">
-                            {company.avg_days?.toFixed(0)} days
-                          </span>
-                        </div>
-                      ))}
-                  </div>
-                </div>
-              </div>
-              {/* No Response Yet */}
-              {stats.company_response_times.filter((c) => c.avg_days === null).length > 0 && (
-                <div className="mt-4 pt-4 border-t border-surface-200 dark:border-surface-600">
-                  <h4 className="text-sm font-medium text-surface-500 dark:text-surface-400 mb-2">
-                    Awaiting Reply ({stats.company_response_times.filter((c) => c.avg_days === null).length} companies)
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    {stats.company_response_times
-                      .filter((c) => c.avg_days === null)
-                      .slice(0, 10)
-                      .map((company) => (
-                        <span
-                          key={company.company}
-                          className="text-xs px-2 py-1 bg-surface-200 dark:bg-surface-600 rounded text-surface-600 dark:text-surface-400"
-                        >
-                          {company.company}
-                        </span>
-                      ))}
-                    {stats.company_response_times.filter((c) => c.avg_days === null).length > 10 && (
-                      <span className="text-xs px-2 py-1 text-surface-400">
-                        +{stats.company_response_times.filter((c) => c.avg_days === null).length - 10} more
-                      </span>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
 
           {/* Status Breakdown */}
           <div className="bg-surface-50 dark:bg-surface-700 rounded-lg p-4">

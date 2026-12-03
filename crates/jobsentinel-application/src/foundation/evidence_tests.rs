@@ -261,7 +261,7 @@ async fn packet_claim_rejects_stale_draft_tampered_and_unconfirmed_evidence() {
             &claim_id,
             "Claim".to_string(),
             &snapshot,
-            &[confirmed.clone()],
+            std::slice::from_ref(&confirmed),
         )
         .await
         .err()
@@ -325,7 +325,7 @@ async fn packet_claim_rejects_stale_draft_tampered_and_unconfirmed_evidence() {
             &claim_id,
             "Claim".to_string(),
             &snapshot,
-            &[confirmed.clone()],
+            std::slice::from_ref(&confirmed),
         )
         .await
         .err()

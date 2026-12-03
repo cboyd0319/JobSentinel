@@ -256,20 +256,6 @@ export default function SetupWizard({ onComplete, onSkip = () => undefined }: Se
     setConfig((prev) => applyReviewVolumePreference(prev, preference));
   };
 
-  const handleQuietAlertModeChange = (enabled: boolean) => {
-    setConfig((prev) => ({
-      ...prev,
-      alerts: {
-        ...prev.alerts,
-        desktop: {
-          ...prev.alerts.desktop,
-          play_sound: !enabled,
-          show_when_focused: false,
-        },
-      },
-    }));
-  };
-
   const handleDesktopAlertsChange = (enabled: boolean) => {
     setConfig((prev) => ({
       ...prev,
@@ -278,7 +264,6 @@ export default function SetupWizard({ onComplete, onSkip = () => undefined }: Se
         desktop: {
           ...prev.alerts.desktop,
           enabled,
-          play_sound: enabled ? prev.alerts.desktop.play_sound : false,
           show_when_focused: false,
         },
       },
@@ -482,7 +467,6 @@ export default function SetupWizard({ onComplete, onSkip = () => undefined }: Se
                 isSaving={isSaving}
                 onDesktopAlertsChange={handleDesktopAlertsChange}
                 onFreshnessPreferenceChange={handleFreshnessPreferenceChange}
-                onQuietAlertModeChange={handleQuietAlertModeChange}
                 onReviewVolumePreferenceChange={handleReviewVolumePreferenceChange}
                 onToggleJobSource={handleToggleJobSource}
               />

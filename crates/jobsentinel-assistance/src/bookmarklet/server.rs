@@ -1,6 +1,4 @@
-//! HTTP server implementation for bookmarklet
-//!
-//! Runs a simple HTTP server on localhost to receive job data from browser bookmarklets.
+//! Runs the localhost HTTP server that receives job data from the Browser Import bookmarklet.
 
 use super::pending::{
     new_pending_bookmarklet_imports, pending_bookmarklet_import_previews,
@@ -309,7 +307,7 @@ async fn handle_connection(
         )
     };
 
-    // Send response with CORS headers
+    // Send response
     let status = if response.starts_with("{\"error\"") {
         "400 Bad Request"
     } else {

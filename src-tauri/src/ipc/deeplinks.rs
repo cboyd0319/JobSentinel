@@ -1,6 +1,4 @@
-//! Deep Link Generation Commands
-//!
-//! Tauri commands for generating job search deep links.
+//! Tauri commands that build and open job search deep links.
 
 use crate::desktop::sanitize_url_for_logging;
 use crate::desktop::validate_external_https_url_for_fetch;
@@ -9,8 +7,7 @@ use crate::desktop::{
     SiteCategory, SiteInfo,
 };
 use crate::ipc::errors::user_friendly_error;
-use serde::{Deserialize, Serialize};
-use tauri::{Emitter, Url};
+use tauri::Url;
 
 /// Generate deep links for all supported sites
 #[tauri::command]
@@ -72,7 +69,7 @@ async fn validate_deep_link_url(url: &str) -> Result<(), String> {
 
 /// Open a deep link URL in the default browser
 #[tauri::command]
-#[tracing::instrument(skip(app))]
+#[tracing::instrument(skip(app, url))]
 pub(crate) async fn open_deep_link(app: tauri::AppHandle, url: String) -> Result<(), String> {
     use tauri_plugin_shell::ShellExt;
 
@@ -92,10 +89,6 @@ pub(crate) async fn open_deep_link(app: tauri::AppHandle, url: String) -> Result
         tracing::error!(error = %message, url = %url_label, "Failed to open URL");
         message
     })?;
-
-    // Emit event for analytics/tracking
-    app.emit("deep-link-opened", DeepLinkOpenedEvent { url: url_label })
-        .map_err(|e| user_friendly_error("Failed to emit event", e))?;
 
     Ok(())
 }
@@ -130,12 +123,6 @@ fn requires_linkedin_workbench_review(value: &str) -> bool {
             host == "linkedin.com" || host.ends_with(".linkedin.com")
         })
     }) == Some(true)
-}
-
-/// Event emitted when a deep link is opened
-#[derive(Debug, Clone, Serialize, Deserialize)]
-struct DeepLinkOpenedEvent {
-    url: String,
 }
 
 #[cfg(test)]

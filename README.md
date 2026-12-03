@@ -67,15 +67,16 @@ not need terminal commands or debugging skill to get value.
 - **Resume help stays evidence-bound.** It can help a user clarify real
   experience, improve readability, and map resume evidence to job requirements
   without fabricating qualifications.
-- **Restricted-source work is user-driven.** LinkedIn-style workflows are built
-  around user-opened sessions, visible-job import, local review, clear warnings,
-  and no session-token storage.
+- **Restricted-source work is user-driven.** Sign-in sites stay user-opened,
+  need exact acknowledgement, and never have session tokens stored. Page capture
+  stops where a site's policy forbids it, and the LinkedIn Workbench stays
+  blocked unless its policy review is current.
 - **Pay protection is a core workflow.** Salary floors, listed ranges,
   written-vs-verbal offers, total compensation, commute costs, relocation, and
   pressure deadlines are treated as first-class job-search data.
 - **Local match intelligence goes beyond keywords.** Embedded builds can use
   governed Qwen3-Embedding-0.6B retrieval plus Qwen3-Reranker-0.6B reranking,
-  combined with exact skill, BM25, seniority, blocker, and evidence signals.
+  combined with exact skill, seniority, blocker, and evidence signals.
 - **Security is part of the product mechanics.** Safe support reports, local
   encrypted secrets, optional AI request previews, and release artifact
   checksums are built into normal flows instead of bolted on later.
@@ -191,15 +192,16 @@ Version 3.0.0 carries forward the user-facing product work introduced in the
 
 - Browser Import review queue for visible jobs the user chooses to send into
   JobSentinel before saving.
-- LinkedIn-compatible Workbench model for user-opened sessions, local ledger
-  actions, visible-card import, and explicit restricted-source acknowledgement
-  without cookie, token, storage, auth-header, or hidden-page capture.
+- Restricted-source rules for user-opened sessions and exact acknowledgement
+  without cookie, token, storage, auth-header, or hidden-page capture. LinkedIn
+  Browser Import is blocked, and the LinkedIn Workbench stays blocked unless its
+  policy review is current.
 - Broader job-source taxonomy for public APIs, public employer pages, regional
   boards, restricted public boards, authenticated sources, and no-account limits.
 - Resume Builder, Resume Match, hard-requirement review, ATS/readability
   guidance, evidence-bounded bullet drafting, and JSON Resume import/export.
 - Local semantic matching architecture with governed Qwen3 embeddings,
-  bounded Qwen3 reranking, hybrid skill/BM25 scoring, deterministic fallback,
+  bounded Qwen3 reranking, hybrid skill scoring, deterministic fallback,
   and privacy-safe diagnostics.
 - Application Assist for review-first form guidance, screening-answer review,
   cover-letter checks, and manual final submission.
@@ -247,7 +249,7 @@ review. See [Job Sources](docs/features/job-sources.md).
 | Resumes | Resume library, builder, PDF/DOCX/JSON Resume export, ATS/readability review, and match review. |
 | Applications | Application board, notes, contacts, reminders, interviews, offers, no-response review, and Application Assist. |
 | Pay | Salary floors, listed-pay review, total compensation prompts, written-offer separation, and negotiation notes. |
-| Local matching | Optional Qwen3 embedding plus reranker pipeline with exact skill, BM25, blocker, seniority, and evidence signals. |
+| Local matching | Optional Qwen3 embedding plus reranker pipeline with exact skill, blocker, seniority, and evidence signals. |
 | Alerts | Desktop notifications plus optional email, Slack, Discord, Teams, and Telegram after setup. |
 | AI | Optional provider gateway with preview, approval, redaction, cancellation, and metadata-only local logs. |
 | Skills | Downloadable Agent Skills packages for job hunting and resume workflows. |
@@ -265,13 +267,13 @@ into a system administrator.
 | --- | --- |
 | Local Qwen3 match intelligence | Compares jobs and resumes with semantic retrieval, reranking, exact skills, blockers, and evidence instead of only keyword counts. |
 | Source taxonomy and routing | Separates official feeds, employer career pages, ATS families, regional boards, public boards, restricted sources, and manual paths. |
-| Restricted-source Workbench | Lets users work from sign-in-backed sites through visible, user-started sessions without storing cookies, tokens, browser storage, or hidden page state. |
+| Restricted-source Workbench | Keeps sign-in-backed sites user-started and local, without storing cookies, tokens, browser storage, or hidden page state. It stays blocked unless its site policy review is current. |
 | Evidence-bounded resume help | Connects job requirements to real resume passages, readability issues, hard gaps, and truthful draft improvements. |
 | Pay and offer protection | Keeps salary floors, listed ranges, written offers, verbal numbers, commute, relocation, and deadline pressure in one review flow. |
 | Privacy-first AI gateway | Lets users configure providers, preview payloads, redact or cancel, approve sends, and keep metadata-only local logs. |
 | Local vault and safe reports | Stores saved secrets locally and creates sanitized support reports the user can review before sharing. |
 | Downloadable Agent Skills | Packages job-search workflows as portable skills for compatible agent tools, with both ZIP and tar.gz release assets. |
-| Release supply-chain checks | Publishes checksums, SBOMs, attestations, no-account labels, unsigned labels, and public asset verification. |
+| Release supply-chain checks | Publishes checksums, SBOMs, no-account labels, unsigned labels, and public asset verification. Locally built packages carry no hosted build attestation. |
 
 ### Local Match Intelligence
 
@@ -281,7 +283,7 @@ an embedded-ML build has verified model files, matching uses:
 | Layer | What it does |
 | --- | --- |
 | Qwen3-Embedding-0.6B | Retrieves resume and job passages that are meaningfully related, not only exact keyword matches. |
-| Exact skill and BM25 scoring | Keeps concrete tools, certifications, titles, and requirement words grounded. |
+| Exact skill scoring | Keeps concrete tools, certifications, titles, and requirement words grounded. |
 | Qwen3-Reranker-0.6B | Reranks a bounded top-K set so direct evidence beats keyword-only near misses. |
 | Blockers and evidence classes | Flags missing hard requirements, salary/location mismatch, seniority mismatch, and weak evidence. |
 | Model governance | `crates/jobsentinel-local-ai/models.lock.toml` pins model identity, revisions, hashes, sizes, licenses, and instruction profiles. |
@@ -356,7 +358,7 @@ Requirements:
 - Rust 1.97.1 from `rust-toolchain.toml`
 - Platform packages from [developer setup](docs/developer/GETTING_STARTED.md)
 
-Current backend surface: **264 registered Tauri commands**.
+Current backend surface: **217 registered Tauri commands**.
 
 ```bash
 git clone https://github.com/cboyd0319/JobSentinel
@@ -379,7 +381,7 @@ npm run test:run
 npm run test:e2e:smoke
 npm run build
 cargo fmt --all -- --check
-cargo clippy --workspace -- -D warnings
+cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 

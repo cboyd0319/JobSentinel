@@ -16,7 +16,7 @@ describe("Opportunity case mock command", () => {
     expect(result).toMatchObject({ handled: true, shouldSave: false });
     expect(result.value).toMatchObject({
       job: { job_hash: mockJobs[0].hash, title: mockJobs[0].title },
-      source: { connectivity_required: true, stale: false },
+      source: { stale: false },
       evidence: {
         confirmed_count: 0,
         current_packet_count: 0,
@@ -66,6 +66,32 @@ describe("Opportunity case mock command", () => {
         },
       },
     });
+  });
+
+  it("returns null like the native command when the job has no application", () => {
+    const result = handleMockOpportunityCaseCommand(
+      "open_opportunity_case",
+      { jobHash: mockJobs[0].hash },
+      { jobs: mockJobs, applications: {} as typeof mockApplications },
+    );
+
+    expect((result.value as { application: unknown }).application).toBeNull();
+  });
+
+  it("keeps a current reviewed source inside its review window on any day", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const result = handleMockOpportunityCaseCommand(
+      "open_opportunity_case",
+      { jobHash: mockJobs[2].hash },
+      { jobs: mockJobs, applications: mockApplications },
+    );
+    const source = (result.value as {
+      employer_dossier: { source: { status: string; verified_on: string; expires_on: string } };
+    }).employer_dossier.source;
+
+    expect(source.status).toBe("current");
+    expect(source.verified_on <= today).toBe(true);
+    expect(source.expires_on >= today).toBe(true);
   });
 
   it("does not invent reviewed ATS provenance for unsupported saved sources", () => {

@@ -1,3 +1,6 @@
+//! Covers scoring boundaries: empty inputs and the immediate-alert threshold.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 
 #[test]

@@ -68,14 +68,15 @@ pub(crate) async fn persist_and_notify(
             .flatten()
             .is_some();
 
-        if was_existing {
-            jobs_updated += 1;
-        } else {
-            jobs_new += 1;
-        }
-
         let persisted = match database.upsert_job(job).await {
-            Ok(_) => true,
+            Ok(_) => {
+                if was_existing {
+                    jobs_updated += 1;
+                } else {
+                    jobs_new += 1;
+                }
+                true
+            }
             Err(e) => {
                 tracing::error!(
                     job_hash = %job.hash,
@@ -439,6 +440,7 @@ mod tests {
         let stats = persist_high(incoming, &config, &database, &credentials).await;
 
         assert_eq!(stats.high_matches, 0);
+        assert_eq!((stats.jobs_new, stats.jobs_updated), (0, 0));
         assert_eq!(stats.errors.len(), 1);
         assert!(
             !persisted_job(&database, "failed-save")

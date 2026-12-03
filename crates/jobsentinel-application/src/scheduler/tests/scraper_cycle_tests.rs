@@ -331,20 +331,15 @@ async fn test_retired_scheduled_source_stops_without_transport() {
 
 #[tokio::test]
 async fn test_local_acknowledgement_cannot_restore_a_retired_source() {
-    let previous = create_test_config();
-    let mut config = previous.clone();
+    let mut config = create_test_config();
     config.glassdoor.enabled = true;
     config.glassdoor.query = "care coordinator".to_string();
     config.restricted_source_acknowledgements.glassdoor = true;
     let db = Database::connect_memory().await.unwrap();
     db.migrate().await.unwrap();
-    crate::restricted_source_consent::reconcile_restricted_source_consents(
-        &db,
-        &previous,
-        &mut config,
-    )
-    .await
-    .unwrap();
+    crate::restricted_source_consent::refresh_restricted_source_acknowledgements(&db, &mut config)
+        .await
+        .unwrap();
     assert!(!config.glassdoor.enabled);
     assert!(!config.restricted_source_acknowledgements.glassdoor);
     let config = Arc::new(config);
@@ -381,7 +376,7 @@ async fn test_scraping_cycle_with_jobswithgpt_remote_only() {
     let result = scheduler.run_scraping_cycle().await.unwrap();
 
     // Cycle should complete (JobsWithGPT errors expected)
-    assert!(result.jobs_found == 0 || result.errors.len() > 0);
+    assert!(result.jobs_found == 0 || !result.errors.is_empty());
 }
 
 #[tokio::test]
@@ -403,7 +398,7 @@ async fn test_scraping_cycle_with_jobswithgpt_not_remote_only() {
     let result = scheduler.run_scraping_cycle().await.unwrap();
 
     // Cycle should complete
-    assert!(result.jobs_found == 0 || result.errors.len() > 0);
+    assert!(result.jobs_found == 0 || !result.errors.is_empty());
 }
 
 #[tokio::test]

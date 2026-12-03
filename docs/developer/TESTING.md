@@ -1,3 +1,5 @@
+<!-- Explains how to write and run JobSentinel tests and verification commands. -->
+
 # Testing Guide
 
 Complete guide to testing in JobSentinel.
@@ -62,7 +64,7 @@ cargo test -p jobsentinel-notifications slack
 ### Run a Specific Test
 
 ```bash
-cargo test -p jobsentinel-storage test_negative_salary_floor_fails
+cargo test -p jobsentinel-application test_negative_salary_floor_fails
 ```
 
 ### Run Tests with Output
@@ -94,14 +96,14 @@ crates/jobsentinel-*/
 - src/: owner implementation and adjacent tests
 - tests/: owner-specific integration test crates where needed
 src-tauri/
-- src/commands/: private Tauri RPC handlers and command tests
+- src/ipc/: private Tauri IPC command handlers and command tests
 ```
 
 **Note**: Large Rust modules keep most tests in separate `tests.rs` files or
 feature-specific test subdirectories. This improves code organization and keeps
 module files easier to maintain under the current
 [harness file-size policy](../harness/README.md), enforced by
-`scripts/harness/contracts/repository-structure.json` through `npm run lint:bloat`.
+`scripts/harness/contracts/repository-structure.json` through `npm run lint:file-size`.
 
 Repeated Rust setup belongs to a crate-local `test_support` owner. Keep
 scenario-specific mutations and assertions in each test, and use production
@@ -118,14 +120,14 @@ Test counts change as features move. Use fresh command output as source of truth
 | `jobsentinel-application/config` | Validation and defaults |
 | `jobsentinel-storage` | CRUD, queries, analytics, integrity checks |
 | `jobsentinel-notifications` | Slack, Discord, Teams, Telegram, email |
-| `commands` | Tauri RPC handler behavior |
-| `core/scoring` | Scoring config and score calculations |
-| `core/scheduler` | Lifecycle, workers, shutdown |
-| `core/scrapers/*` | Parser behavior, rate limiting, error handling |
-| `core/ats` | Application tracking |
-| `core/resume` | Parser, matcher, builder, export |
-| `core/salary` | Benchmarks, prediction, offer comparison |
-| `core/market_intelligence` | Trends, alerts, analytics |
+| `src-tauri/src/ipc` | Tauri IPC command behavior |
+| `jobsentinel-application/scoring` | Scoring config and score calculations |
+| `jobsentinel-application/scheduler` | Lifecycle, workers, shutdown |
+| `jobsentinel-sources/scrapers` | Parser behavior, rate limiting, error handling |
+| `jobsentinel-storage/application_tracking` | Application tracking |
+| `jobsentinel-documents` and `jobsentinel-storage/resume` | Parser, matcher, builder, export |
+| `jobsentinel-storage/salary` | Benchmarks, prediction, offer comparison |
+| `jobsentinel-storage/market_intelligence` | Trends, alerts, analytics |
 | `src/**/*.test.*` | App composition, feature owners, shared services, UI primitives, and development mocks |
 | `tests/e2e/playwright/*` | Browser-level user flows |
 
@@ -336,16 +338,6 @@ fn test_invalid_webhook_url_fails() {
 
 ## Test Coverage
 
-### Current Coverage Summary
-
-As of the latest test suite addition:
-
-- **Config validation**: 100% of validation rules tested
-- **Database operations**: All CRUD operations + edge cases
-- **Slack notifications**: Webhook validation + message formatting
-- **Tauri commands**: All RPC endpoints tested
-- **Scraper hashing**: Comprehensive hash computation tests
-
 ### Checking Coverage (Manual)
 
 Run tests with coverage flags:
@@ -360,16 +352,9 @@ cargo tarpaulin --out Html --output-dir coverage
 
 Open `coverage/index.html` to view detailed coverage.
 
-### Coverage Goals
-
-| Category            | Target | Status         |
-| ------------------- | ------ | -------------- |
-| Core business logic | 90%+   | Achieved       |
-| Database layer      | 85%+   | Achieved       |
-| Configuration       | 100%   | Achieved       |
-| Tauri commands      | 80%+   | Achieved       |
-| Scrapers            | 70%+   | In progress    |
-| Platform-specific   | 60%+   | Achieved       |
+Coverage percentages are diagnostic, not repository pass thresholds. No current
+coverage measurement is recorded, so don't claim a percentage without fresh
+command output.
 
 ---
 
@@ -523,6 +508,10 @@ loopback port if another process already owns that port.
 | Resume Builder  | `resume-builder.spec.ts` | Draft init, contact/summary validation, experience, education, skills/import, preview/template, PDF/DOCX/JSON export |
 | Keyboard        | `keyboard-navigation.spec.ts` | Page shortcuts, command palette, help modal, search focus, focus trap, skip link |
 | Application Assist | `application-assist.spec.ts` | Settings stats, profile validation/save/load, screening answers, human-review guardrails |
+| Job actions     | `job-interactions.spec.ts` | Bookmarks, notes, keyword search, location filters, persistence |
+| First run       | `setup-wizard.spec.ts` | Session-only skip and reviewed setup at each viewport |
+| Opportunity Case | `opportunity-case-states.spec.ts` | Empty, partial, duplicate, offline, failed-source, and restored states at desktop and narrow widths |
+| Military and inclusive journeys | `military-inclusive-journey.spec.ts` | Search country, optional guidance, early-career builder, military review, work arrangements |
 
 Documentation screenshots live in `screenshots.spec.ts` and run only through
 `npm run docs:screenshots`.

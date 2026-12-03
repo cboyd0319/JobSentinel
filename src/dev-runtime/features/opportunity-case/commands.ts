@@ -56,6 +56,11 @@ export function handleMockOpportunityCaseCommand(
     .flat()
     .filter((candidate) => employerJobs.some((candidateJob) => candidateJob.hash === candidate.job_hash));
   const reviewedSource = reviewedSourceById[job.source as keyof typeof reviewedSourceById];
+  // Sample review window around today so the "current" status stays true, as the native freshness check would report.
+  const reviewWindow = {
+    verifiedOn: new Date().toISOString().slice(0, 10),
+    expiresOn: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10),
+  };
   const hasNativePay = job.listed_pay !== null && job.listed_pay !== undefined;
   const nativePay = hasNativePay ? parseListedPay(job.listed_pay) : null;
   const hasLegacyPay =
@@ -114,14 +119,12 @@ export function handleMockOpportunityCaseCommand(
       source: {
         name: "Saved job source",
         last_seen_at: job.created_at,
-        connectivity_required: true,
         stale: false,
       },
       posting_risk: { score: 0, reasons: [] },
-      application: application && {
-        status: application.status,
-        has_contact: Boolean(application.last_contact),
-      },
+      application: application
+        ? { status: application.status, has_contact: Boolean(application.last_contact) }
+        : null,
       interviews: null,
       offer: null,
       outcome: null,
@@ -160,8 +163,8 @@ export function handleMockOpportunityCaseCommand(
           documentation_url: reviewedSource?.documentationUrl ?? null,
           observed_at: job.created_at,
           retrieved_at: null,
-          verified_on: reviewedSource ? "2026-08-12" : null,
-          expires_on: reviewedSource ? "2026-09-11" : null,
+          verified_on: reviewedSource ? reviewWindow.verifiedOn : null,
+          expires_on: reviewedSource ? reviewWindow.expiresOn : null,
           jurisdiction: null,
           confidence_percent: reviewedSource ? 95 : null,
           policy_ref: reviewedSource?.policyRef ?? null,

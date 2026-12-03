@@ -1,3 +1,5 @@
+//! Defines application-assist records: attempts, ATS platforms, profiles, and screening answers.
+
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::{collections::HashSet, sync::LazyLock};
@@ -359,50 +361,6 @@ pub struct ScreeningAnswer {
     pub last_used_at: Option<DateTime<Utc>>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
-}
-
-/// Suggested screening answer with a confidence score.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AnswerSuggestion {
-    pub answer: String,
-    pub confidence: f64,
-    pub source: AnswerSource,
-    pub times_used: i32,
-    pub times_modified: i32,
-    pub last_used_days_ago: Option<i32>,
-    pub modification_rate: f64,
-}
-
-/// Origin of a screening-answer suggestion.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-#[serde(tag = "type", rename_all = "snake_case")]
-pub enum AnswerSource {
-    Manual { pattern: String, answer_id: i64 },
-    Learned { pattern: String, learned_id: i64 },
-    Historical { original_question: String },
-}
-
-/// Aggregate statistics for a saved answer pattern.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AnswerStatistics {
-    pub pattern: String,
-    pub answer: String,
-    pub times_used: i32,
-    pub times_modified: i32,
-    pub modification_rate: f64,
-    pub confidence_score: f64,
-    pub last_used_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
-    pub recent_modifications: Vec<ModificationExample>,
-}
-
-/// Example of a user-modified screening answer.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ModificationExample {
-    pub original_answer: String,
-    pub modified_to: String,
-    pub question_text: String,
-    pub modified_at: DateTime<Utc>,
 }
 
 mod matching;

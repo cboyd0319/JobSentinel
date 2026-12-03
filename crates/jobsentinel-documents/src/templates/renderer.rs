@@ -18,33 +18,28 @@ impl TemplateRenderer {
                 name: "Classic Professional",
                 description:
                     "Traditional chronological format with clear sections. Works with most upload forms.",
-                preview_image: "/templates/classic-preview.png",
             },
             Template {
                 id: TemplateId::Modern,
                 name: "Modern Minimal",
                 description: "Clean, contemporary design with subtle styling and readable structure.",
-                preview_image: "/templates/modern-preview.png",
             },
             Template {
                 id: TemplateId::Technical,
                 name: "Skills-First",
                 description: "Highlights relevant skills and projects when skills matter most.",
-                preview_image: "/templates/technical-preview.png",
             },
             Template {
                 id: TemplateId::Executive,
                 name: "Executive Summary",
                 description:
                     "Highlights leadership and impact metrics. Ideal for senior positions.",
-                preview_image: "/templates/executive-preview.png",
             },
             Template {
                 id: TemplateId::Military,
                 name: "Military Transition",
                 description:
                     "Formats user-reviewed service experience for civilian applications.",
-                preview_image: "/templates/military-preview.png",
             },
         ]
     }
@@ -58,115 +53,6 @@ impl TemplateRenderer {
             TemplateId::Executive | TemplateId::Traditional => Self::render_executive(resume),
             TemplateId::Military => Self::render_military(resume),
         }
-    }
-
-    /// Render resume as plain text (ATS fallback)
-    pub fn render_plain_text(resume: &StructuredResume) -> String {
-        let mut text = String::new();
-
-        // Contact
-        text.push_str(&format!("{}\n", resume.personal.name));
-        text.push_str(&format!("{}\n", resume.personal.email));
-        if let Some(phone) = &resume.personal.phone {
-            text.push_str(&format!("{}\n", phone));
-        }
-        if let Some(location) = &resume.personal.location {
-            text.push_str(&format!("{}\n", location));
-        }
-        text.push_str("\n");
-
-        // Summary
-        if let Some(summary) = &resume.summary {
-            text.push_str("SUMMARY\n");
-            text.push_str(&format!("{}\n\n", summary));
-        }
-
-        // Experience
-        if !resume.experience.is_empty() {
-            text.push_str("EXPERIENCE\n\n");
-            for exp in &resume.experience {
-                let end = exp.end_date.as_deref().unwrap_or("Present");
-                text.push_str(&format!(
-                    "{} | {} | {} - {}\n",
-                    exp.title, exp.company, exp.start_date, end
-                ));
-                for achievement in &exp.achievements {
-                    text.push_str(&format!("• {}\n", achievement));
-                }
-                text.push_str("\n");
-            }
-        }
-
-        // Education
-        if !resume.education.is_empty() {
-            text.push_str("EDUCATION\n\n");
-            for edu in &resume.education {
-                text.push_str(&format!("{}\n{}\n", edu.degree, edu.institution));
-                if let Some(grad) = &edu.graduation_date {
-                    text.push_str(&format!("Graduated: {}\n", grad));
-                }
-                text.push_str("\n");
-            }
-        }
-
-        // Skills
-        if !resume.skills.is_empty() {
-            text.push_str("SKILLS\n\n");
-            for category in &resume.skills {
-                text.push_str(&format!("{}: ", category.name));
-                text.push_str(
-                    &category
-                        .skills
-                        .iter()
-                        .map(|skill| skill.name.as_str())
-                        .collect::<Vec<_>>()
-                        .join(", "),
-                );
-                text.push_str("\n");
-            }
-        }
-
-        if !resume.certifications.is_empty() {
-            text.push_str("\nCERTIFICATIONS\n\n");
-            for cert in &resume.certifications {
-                text.push_str(&cert.name);
-                if !cert.issuer.is_empty() {
-                    text.push_str(&format!(" - {}", cert.issuer));
-                }
-                if let Some(date) = &cert.date_obtained {
-                    text.push_str(&format!(" - {}", date));
-                }
-                if let Some(expiry) = &cert.expiration_date {
-                    text.push_str(&format!(" - Expires {}", expiry));
-                }
-                text.push_str("\n");
-            }
-        }
-
-        if !resume.projects.is_empty() {
-            text.push_str("\nPROJECTS\n\n");
-            for project in &resume.projects {
-                text.push_str(&project.name);
-                text.push_str("\n");
-                if !project.description.is_empty() {
-                    text.push_str(&project.description);
-                    text.push_str("\n");
-                }
-                if !project.technologies.is_empty() {
-                    text.push_str(&format!(
-                        "Technologies: {}\n",
-                        project.technologies.join(", ")
-                    ));
-                }
-                if let Some(url) = &project.url {
-                    text.push_str(url);
-                    text.push_str("\n");
-                }
-                text.push_str("\n");
-            }
-        }
-
-        text
     }
 
     fn append_certifications(html: &mut String, resume: &StructuredResume) {

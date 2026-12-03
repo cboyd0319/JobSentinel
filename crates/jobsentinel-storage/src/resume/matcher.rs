@@ -319,16 +319,43 @@ impl JobMatcher {
         }
     }
 
-    /// Calculate match between resume and job
+    /// Calculate match between resume and a stored job and its stored skills
     pub(super) async fn calculate_match(
         &self,
         resume_id: i64,
         job_hash: &str,
     ) -> Result<MatchResult> {
-        // Get job details for experience/education extraction
         let job = self.get_job(job_hash).await?;
         let job_text = format!("{} {}", job.title, job.description);
+        let job_skills = self.get_job_skills(job_hash).await?;
+        self.calculate_text_match(resume_id, job_hash, &job_text, job_skills)
+            .await
+    }
 
+    /// Calculate match against job text without reading or writing job rows
+    pub(super) async fn preview_match(
+        &self,
+        resume_id: i64,
+        job_hash: &str,
+        job_text: &str,
+    ) -> Result<MatchResult> {
+        let job_skills = self
+            .skill_extractor
+            .extract_skills(job_text)
+            .into_iter()
+            .map(|skill| skill.skill_name)
+            .collect();
+        self.calculate_text_match(resume_id, job_hash, job_text, job_skills)
+            .await
+    }
+
+    async fn calculate_text_match(
+        &self,
+        resume_id: i64,
+        job_hash: &str,
+        job_text: &str,
+        job_skills: Vec<String>,
+    ) -> Result<MatchResult> {
         // Get user skills
         let user_skills = self.get_user_skills(resume_id).await?;
         let user_skill_names: HashSet<String> = user_skills
@@ -336,13 +363,11 @@ impl JobMatcher {
             .map(|s| s.skill_name.to_lowercase())
             .collect();
 
-        // Get job skills
-        let job_skills = self.get_job_skills(job_hash).await?;
         let job_skill_names: HashSet<String> =
             job_skills.iter().map(|s| s.to_lowercase()).collect();
 
-        // Calculate matching skills
-        let matching_skills: Vec<String> = job_skill_names
+        // Sorted lists keep stored claims and their truncated explanations reproducible.
+        let mut matching_skills: Vec<String> = job_skill_names
             .intersection(&user_skill_names)
             .map(|s| {
                 // Find original casing from job_skills
@@ -354,8 +379,7 @@ impl JobMatcher {
             })
             .collect();
 
-        // Calculate missing skills
-        let missing_skills: Vec<String> = job_skill_names
+        let mut missing_skills: Vec<String> = job_skill_names
             .difference(&user_skill_names)
             .map(|s| {
                 job_skills
@@ -365,6 +389,8 @@ impl JobMatcher {
                     .clone()
             })
             .collect();
+        matching_skills.sort();
+        missing_skills.sort();
 
         // Calculate skills match score
         let skills_match_score = if !job_skill_names.is_empty() {
@@ -374,13 +400,13 @@ impl JobMatcher {
         };
 
         // Extract and calculate experience match
-        let experience_reqs = self.extract_experience_requirements(&job_text);
+        let experience_reqs = self.extract_experience_requirements(job_text);
         let experience_match_score =
             self.calculate_experience_match(&user_skills, &experience_reqs);
 
         // Extract and calculate education match
         // For now, we'll try to detect user's education from their resume text
-        let education_req = self.extract_education_requirements(&job_text);
+        let education_req = self.extract_education_requirements(job_text);
         let user_education = if education_req.is_some() {
             self.get_user_education(resume_id).await?
         } else {

@@ -1,3 +1,5 @@
+/** Tests outside AI gateway consent, redaction and minimized payload checks. */
+
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -47,7 +49,6 @@ describe("aiGateway", () => {
       redaction: {
         enabled: true,
       },
-      logRequestsLocally: true,
     });
   });
 
@@ -262,16 +263,11 @@ describe("aiGateway", () => {
     expect(transport.send).not.toHaveBeenCalled();
   });
 
-  it("sends minimized public payloads and logs local metadata", async () => {
+  it("sends minimized public payloads", async () => {
     const transport = {
       send: vi.fn().mockResolvedValue({ text: "summary" }),
     };
-    const logRequest = vi.fn();
-    const gateway = createExternalAiGateway(
-      enabledSettings(),
-      transport,
-      logRequest,
-    );
+    const gateway = createExternalAiGateway(enabledSettings(), transport);
 
     await expect(gateway.send(publicJobSummaryRequest)).resolves.toEqual({
       text: "summary",
@@ -287,13 +283,6 @@ describe("aiGateway", () => {
       previewShown: true,
       userApproved: true,
       explicitlyIncludedSensitiveData: undefined,
-    });
-    expect(logRequest).toHaveBeenCalledWith({
-      feature: "job-description-summary",
-      provider: "open_ai",
-      timestamp: expect.any(String),
-      labels: ["External AI optional", "Public-data only"],
-      dataCategories: ["job_posting", "public_metadata"],
     });
   });
 

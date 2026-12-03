@@ -1,8 +1,9 @@
+// Renders the cover letter template editor, delete confirmation and template preview card.
+
 import { useState } from 'react';
 import { Button } from '../../ui/Button';
 import { Input } from '../../ui/Input';
 import { Modal, ModalFooter } from '../../ui/Modal';
-import { fillTemplatePlaceholders, type JobForTemplate } from './coverLetterTemplate';
 import {
   CATEGORY_LABELS,
   PLACEHOLDER_HINTS,
@@ -99,7 +100,7 @@ export function TemplateEditor({ template, onSave, onCancel, saving }: TemplateE
 
       <div className="p-3 bg-surface-50 dark:bg-surface-800/50 rounded-lg">
         <p className="text-xs font-medium text-surface-600 dark:text-surface-400 mb-2">
-          Use a label to add an auto-fill blank:
+          Insert a blank to replace yourself before sending:
         </p>
         <div className="flex flex-wrap gap-2">
           {PLACEHOLDER_HINTS.map(({ token, label, description }) => (
@@ -153,22 +154,14 @@ export function TemplateEditor({ template, onSave, onCancel, saving }: TemplateE
 
 interface TemplatePreviewProps {
   template: CoverLetterTemplate;
-  selectedJob?: JobForTemplate | null;
   onEdit: () => void;
   onDelete: () => void;
   onCopy: () => void;
-  onUseForJob?: (filledContent: string) => void;
 }
 
-export function TemplatePreview({ template, selectedJob, onEdit, onDelete, onCopy, onUseForJob }: TemplatePreviewProps) {
+export function TemplatePreview({ template, onEdit, onDelete, onCopy }: TemplatePreviewProps) {
   // Calculate word count for preview
   const wordCount = template.content.trim() ? template.content.trim().split(/\s+/).length : 0;
-
-  const handleUseForJob = () => {
-    if (!selectedJob || !onUseForJob) return;
-    const filledContent = fillTemplatePlaceholders(template.content, selectedJob);
-    onUseForJob(filledContent);
-  };
 
   return (
     <div className="border border-surface-200 dark:border-surface-700 rounded-lg overflow-hidden">
@@ -187,11 +180,6 @@ export function TemplatePreview({ template, selectedJob, onEdit, onDelete, onCop
           </p>
         </div>
         <div className="flex flex-wrap gap-2 sm:justify-end">
-          {selectedJob && onUseForJob && (
-            <Button size="sm" onClick={handleUseForJob} title={`Fill for ${selectedJob.company}`}>
-              Use for Job
-            </Button>
-          )}
           <Button size="sm" variant="secondary" onClick={onCopy}>
             Copy
           </Button>

@@ -1,3 +1,5 @@
+// Tests that the repo-bloat check rejects raw URL and private-data logging.
+
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
@@ -23,11 +25,6 @@ test("checkRepoBloat rejects raw URL logging outside approved sanitizers", () =>
         "",
       ].join("\n"),
     );
-    writeFixtureFile(
-      root,
-      "src-tauri/src/ipc/linkedin_auth.rs",
-      'tracing::debug!("LinkedIn navigation: {}", url_str);\n',
-    );
 
     execFileSync(
       "git",
@@ -35,7 +32,6 @@ test("checkRepoBloat rejects raw URL logging outside approved sanitizers", () =>
         "add",
         "package.json",
         "crates/jobsentinel-assistance/src/automation/browser/manager.rs",
-        "src-tauri/src/ipc/linkedin_auth.rs",
       ],
       { cwd: root },
     );
@@ -45,12 +41,6 @@ test("checkRepoBloat rejects raw URL logging outside approved sanitizers", () =>
     assert.ok(
       violations.includes(
         "replace raw URL logging: crates/jobsentinel-assistance/src/automation/browser/manager.rs",
-      ),
-      violations.join("\n"),
-    );
-    assert.ok(
-      violations.includes(
-        "replace raw URL logging: src-tauri/src/ipc/linkedin_auth.rs",
       ),
       violations.join("\n"),
     );

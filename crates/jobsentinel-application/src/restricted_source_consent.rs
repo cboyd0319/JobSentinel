@@ -23,7 +23,7 @@ use crate::{
 };
 
 const RESTRICTED_SOURCE_IDS: [&str; 4] = ["builtin", "dice", "simplyhired", "glassdoor"];
-const POLICY_REVISION: u32 = 2;
+const POLICY_REVISION: u32 = 3;
 const WARNING_VERSION: u32 = 1;
 const BEHAVIOR_REVISION: u32 = 1;
 const POLICY_REVIEWED_AT: &str = "2026-07-19T00:00:00Z";
@@ -58,14 +58,6 @@ pub async fn refresh_restricted_source_acknowledgements(
         retire_source_config(config, source_id);
     }
     Ok(())
-}
-
-pub async fn reconcile_restricted_source_consents(
-    database: &Database,
-    _previous: &Config,
-    requested: &mut Config,
-) -> Result<(), FoundationError> {
-    refresh_restricted_source_acknowledgements(database, requested).await
 }
 
 fn consent_context(
@@ -281,10 +273,7 @@ mod tests {
 
     use crate::Config;
 
-    use super::{
-        reconcile_restricted_source_consents, refresh_restricted_source_acknowledgements,
-        review_restricted_source_consent,
-    };
+    use super::{refresh_restricted_source_acknowledgements, review_restricted_source_consent};
 
     async fn database() -> Database {
         let database = Database::connect_migrated_memory_fixture().await.unwrap();
@@ -326,8 +315,7 @@ mod tests {
     #[tokio::test]
     async fn provider_policy_retirement_cannot_be_overridden_by_local_consent() {
         let database = database().await;
-        let previous = dice_config();
-        let mut requested = previous.clone();
+        let mut requested = dice_config();
         requested.builtin.enabled = true;
         requested.simplyhired.enabled = true;
         requested.glassdoor.enabled = true;
@@ -336,7 +324,7 @@ mod tests {
         requested.restricted_source_acknowledgements.simplyhired = true;
         requested.restricted_source_acknowledgements.glassdoor = true;
 
-        reconcile_restricted_source_consents(&database, &previous, &mut requested)
+        refresh_restricted_source_acknowledgements(&database, &mut requested)
             .await
             .unwrap();
 
@@ -355,7 +343,7 @@ mod tests {
                 .unwrap()
                 .unwrap();
             assert_eq!(policy.access, SourceAccess::Disabled);
-            assert_eq!(policy.revision, 2);
+            assert_eq!(policy.revision, super::POLICY_REVISION);
             assert!(database
                 .get_source_manifest(source_id)
                 .await

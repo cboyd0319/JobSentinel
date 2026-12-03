@@ -1,14 +1,13 @@
+// Verifies the lazy-load skeleton fallbacks render their loading layouts.
+
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import {
   ChartSkeleton,
   ModalSkeleton,
   PanelSkeleton,
   AnalyticsSkeleton,
   WidgetSkeleton,
-  SettingsSkeleton,
-  FormSkeleton,
-  CompactLoadingSpinner,
 } from "./LoadingFallbacks";
 
 describe("LoadingFallbacks", () => {
@@ -190,93 +189,6 @@ describe("LoadingFallbacks", () => {
     });
   });
 
-  describe("SettingsSkeleton", () => {
-    it("has padding", () => {
-      const { container } = render(<SettingsSkeleton />);
-      const padded = container.querySelector(".p-6");
-      expect(padded).toBeInTheDocument();
-    });
-
-    it("renders title placeholder", () => {
-      const { container } = render(<SettingsSkeleton />);
-      const title = container.querySelector(".h-10.w-64");
-      expect(title).toBeInTheDocument();
-    });
-
-    it("renders four setting sections", () => {
-      const { container } = render(<SettingsSkeleton />);
-      const sections = container.querySelectorAll(".space-y-3");
-      expect(sections.length).toBe(4);
-    });
-
-    it("each section has label and input placeholder", () => {
-      const { container } = render(<SettingsSkeleton />);
-      const labels = container.querySelectorAll(".h-6.w-32");
-      const inputs = container.querySelectorAll(".h-16");
-      expect(labels.length).toBe(4);
-      expect(inputs.length).toBe(4);
-    });
-
-    it("proper spacing between sections", () => {
-      const { container } = render(<SettingsSkeleton />);
-      const spaced = container.querySelector(".space-y-6");
-      expect(spaced).toBeInTheDocument();
-    });
-  });
-
-  describe("FormSkeleton", () => {
-    it("renders three form fields", () => {
-      const { container } = render(<FormSkeleton />);
-      const fields = container.querySelectorAll(".space-y-2");
-      expect(fields.length).toBe(3);
-    });
-
-    it("each field has label and input", () => {
-      const { container } = render(<FormSkeleton />);
-      const labels = container.querySelectorAll(".h-4.w-24");
-      const inputs = container.querySelectorAll(".h-10");
-      expect(labels.length).toBe(3);
-      expect(inputs.length).toBe(3);
-    });
-
-    it("applies pulse animation", () => {
-      const { container } = render(<FormSkeleton />);
-      const animated = container.querySelector(".animate-pulse");
-      expect(animated).toBeInTheDocument();
-    });
-
-    it("has proper vertical spacing", () => {
-      const { container } = render(<FormSkeleton />);
-      const spaced = container.querySelector(".space-y-4");
-      expect(spaced).toBeInTheDocument();
-    });
-  });
-
-  describe("CompactLoadingSpinner", () => {
-    it("renders without message", () => {
-      const { container } = render(<CompactLoadingSpinner />);
-      const spinner = container.querySelector(".flex.items-center.justify-center");
-      expect(spinner).toBeInTheDocument();
-    });
-
-    it("renders with custom message", () => {
-      render(<CompactLoadingSpinner message="Loading data..." />);
-      expect(screen.getByText("Loading data...")).toBeInTheDocument();
-    });
-
-    it("has vertical padding", () => {
-      const { container } = render(<CompactLoadingSpinner />);
-      const padded = container.querySelector(".py-4");
-      expect(padded).toBeInTheDocument();
-    });
-
-    it("centers content", () => {
-      const { container } = render(<CompactLoadingSpinner />);
-      const centered = container.querySelector(".justify-center");
-      expect(centered).toBeInTheDocument();
-    });
-  });
-
   describe("dark mode styling", () => {
     it("ChartSkeleton has dark mode styles", () => {
       const { container } = render(<ChartSkeleton />);
@@ -304,11 +216,6 @@ describe("LoadingFallbacks", () => {
   });
 
   describe("accessibility", () => {
-    it("CompactLoadingSpinner message is readable by screen readers", () => {
-      render(<CompactLoadingSpinner message="Please wait" />);
-      expect(screen.getByText("Please wait")).toBeInTheDocument();
-    });
-
     it("skeletons use semantic HTML", () => {
       const { container } = render(<PanelSkeleton />);
       // Skeletons are divs (no interactive elements during loading)
@@ -333,17 +240,11 @@ describe("LoadingFallbacks", () => {
       expect(typeof PanelSkeleton).toBe("object");
     });
 
-    it("exports CompactLoadingSpinner component", () => {
-      expect(CompactLoadingSpinner).toBeDefined();
-      expect(typeof CompactLoadingSpinner).toBe("object");
-    });
-
     it("all components are memoized", () => {
       // Components wrapped in memo are objects with $$typeof property
       expect(ChartSkeleton).toHaveProperty("$$typeof");
       expect(ModalSkeleton).toHaveProperty("$$typeof");
       expect(PanelSkeleton).toHaveProperty("$$typeof");
-      expect(CompactLoadingSpinner).toHaveProperty("$$typeof");
     });
   });
 });

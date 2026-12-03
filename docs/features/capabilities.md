@@ -24,7 +24,7 @@ account, telemetry, cloud sync, or external AI provider.
 | Resume Match and Builder | Connects job requirements to concrete resume evidence, readability checks, and truthful draft improvements. |
 | Application Assist | Keeps repeated profile details, screening questions, attachments, and final submission under user review. |
 | Pay Protection | Keeps salary floors, listed ranges, written offers, verbal numbers, total compensation, commute, relocation, and deadline pressure visible. |
-| Local Qwen3 matching | Uses governed Qwen3 embeddings plus bounded Qwen3 reranking in embedded-ML builds, then blends exact skill, BM25, blocker, seniority, and evidence signals. |
+| Local Qwen3 matching | Uses governed Qwen3 embeddings plus bounded Qwen3 reranking in embedded-ML builds, then blends exact skill, blocker, seniority, and evidence signals. |
 | Agent Skills | Packages repeatable job-search, resume, outreach, interview, and offer workflows for agent-capable tools. |
 | Optional external AI gateway | Supports provider choice and request approval without making cloud AI required for core workflows. |
 
@@ -36,9 +36,9 @@ account, telemetry, cloud sync, or external AI provider.
 | Restricted-source Workbench | Sign-in-backed sources stay user-started and visible, with native review, local ledger actions, user-entered details, and no page capture or stored session material. |
 | Evidence-bounded resume matching | Resume help connects requirements to concrete local resume evidence, readability signals, hard gaps, and truthful draft suggestions. |
 | Local model governance | `crates/jobsentinel-local-ai/models.lock.toml` controls model identity, revision, hashes, size, license, backend compatibility, instructions, thresholds, and stale-vector rules. |
-| Hybrid ranking | Dense retrieval, BM25, exact skill taxonomy hits, required coverage, seniority, blocker caps, reranker scores, and provenance are scored separately. |
+| Hybrid ranking | Exact skill taxonomy hits, required coverage, seniority, and blocker caps are scored separately with provenance. Qwen3 dense and reranker scores appear only in cited semantic review. |
 | Privacy-first AI gateway | Provider setup supports OpenAI, Anthropic, Google Gemini, GitHub Copilot, and custom HTTPS providers without making external AI required. |
-| Secure local operations | Saved secrets use the local vault, safe support reports stay review-first, and release assets carry checksums, SBOMs, and attestations. |
+| Secure local operations | Saved secrets use the local vault, safe support reports stay review-first, and release assets carry checksums and SBOMs. |
 | Agent Skills packaging | Job search, resume, outreach, interview, and offer/pay skills ship as validated ZIP and tar.gz archives with checksums. |
 
 ## Status
@@ -64,7 +64,7 @@ Use [current status](../harness/current-status.md) for current release gates and
 | Setup and saved searches | Start from plain job goals, locations, pay floors, work modes, and reviewed source choices | Local only, sensitive | [Quick Start](../user/QUICK_START.md), [local data](user-data-management.md) |
 | Job discovery and source checks | Check approved public job sources, official feeds, and employer career pages within source limits | Local storage; source requests only after user configuration or opt-in | [Job Sources](job-sources.md), [Job Source Status](job-source-status.md) |
 | Company careers discovery | Classify employer career pages and route them to native source support, Browser Import, pasted links, or manual entry | Local classification, then user-approved source action | [Job Sources](job-sources.md) |
-| Restricted-source Workbench | Help users work from user-opened restricted sites with acknowledgement, visible-page import, local ledger actions, and no stored auth material | Local only after user action; no cookies, tokens, browser storage, or hidden page state | [Job Sources](job-sources.md), [Browser Import Button](browser-import.md) |
+| Restricted-source Workbench | Help users work from user-opened restricted sites with acknowledgement, local ledger actions, and no stored auth material | Local only after user action; no cookies, tokens, browser storage, or hidden page state | [Job Sources](job-sources.md), [Browser Import Button](browser-import.md) |
 | Browser Import | Send visible jobs from a user-opened browser page into a local review queue | Local one-use import detail; reviewed records stay local | [Browser Import Button](browser-import.md) |
 | Dashboard and job cards | Show fit, source, pay, freshness, posting-risk, reminders, and next actions | Local job records and public posting details | [Fit Review](smart-scoring.md), [Ghost Detection](ghost-detection.md), [Pay Protection](pay-protection.md) |
 | Fit review | Sort and explain jobs using titles, work words, salary, location, company preferences, freshness, and optionally reviewed resume skills | Local only | [Fit Review](smart-scoring.md), [Remote And Work-Mode Matching](remote-preference-scoring.md), [Synonym Matching](synonym-matching.md) |
@@ -81,7 +81,7 @@ Use [current status](../harness/current-status.md) for current release gates and
 | Safe support and backups | Create sanitized support reports, local settings backups, and recovery guidance | Local by default; user reviews before sharing | [Local Job-Search Data](user-data-management.md), [Privacy](../../PRIVACY.md) |
 | Saved secrets | Store alert passwords, connection links, and source access codes in a local encrypted vault | Local vault protected by the operating system password store or passphrase mode | [Saved Secrets](saved-secrets.md), [Keyring](../security/KEYRING.md) |
 | External AI gateway | Let users configure OpenAI, Anthropic, Google Gemini, GitHub Copilot, or custom HTTPS providers for approved optional actions | Disabled by default; preview, edit, cancel, approval, redaction, and metadata-only logs | [Privacy-first AI Gateway](../security/privacy-first-ai-gateway.md), [Responsible AI](../../RESPONSIBLE_AI.md) |
-| Local semantic matching | Optional Qwen3-Embedding-0.6B retrieval, Qwen3-Reranker-0.6B bounded reranking, exact skill/BM25 scoring, blocker caps, evidence labels, governed model manifests, and deterministic fallback | Local only when enabled; no provider required | [Local Semantic Matching](../developer/LOCAL_SEMANTIC_MATCHING.md) |
+| Local semantic matching | Optional Qwen3-Embedding-0.6B retrieval, Qwen3-Reranker-0.6B bounded reranking, exact skill scoring, blocker caps, evidence labels, governed model manifests, and deterministic fallback | Local only when enabled; no provider required | [Local Semantic Matching](../developer/LOCAL_SEMANTIC_MATCHING.md) |
 | Agent Skills | Downloadable skill packages for job search planning, posting-risk review, resume tailoring, application review, tracking, outreach, interview prep, and offer/pay review | Skill files are static local content | [Agent Skills](../../skills/README.md) |
 
 ## Local Match Intelligence
@@ -94,9 +94,9 @@ convenience downloader own model identity or scoring semantics.
 | --- | --- |
 | Governed model lock | `crates/jobsentinel-local-ai/models.lock.toml` pins Qwen3 embedding, Qwen3 reranker, MiniLM fallback, revisions, hashes, sizes, licenses, backends, instructions, thresholds, and stale-vector rules. |
 | Dense retrieval | Qwen3-Embedding-0.6B retrieves resume and job passages that are meaningfully related. |
-| Lexical grounding | BM25 and exact skill taxonomy matches keep tools, credentials, role terms, and hard requirements concrete. |
+| Lexical grounding | Exact skill taxonomy matches and conservative local term rules keep tools, credentials, role terms, and hard requirements concrete. No BM25 index is used. |
 | Bounded reranking | Qwen3-Reranker-0.6B reranks top candidates so direct evidence can beat keyword-only near misses. |
-| Evidence and blockers | The hybrid scorer records dense, BM25, exact skill, required-coverage, seniority, reranker, blocker, and provenance signals. |
+| Evidence and blockers | Saved resume matches score exact skill, required-coverage, and seniority signals, cap scores when required skill, experience, or education evidence is missing, and list the signals used. Qwen3 dense and reranker scores appear only in cited semantic review, not in saved match scores. |
 | Privacy fallback | If governed model files are unavailable, JobSentinel falls back to deterministic local matching and marks diagnostics accordingly. |
 
 ## Job Sources And Access
@@ -111,7 +111,6 @@ acknowledgement or sign-in-session boundaries.
 | Retired restricted scheduled adapters | Built In, Dice HTML, SimplyHired, Glassdoor | Disabled after provider policy review; stale config cannot restore transport |
 | Employer career pages | Fivetran, SpaceX, Google, Microsoft, Amazon, GitHub, OpenAI, Anthropic, and other company pages | Classify the platform first, then use native support, Browser Import, pasted link import, or manual entry |
 | Reviewed ATS families | Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Workday, iCIMS/Jibe, Breezy, JazzHR, Bullhorn, Eightfold, Jobvite, Teamtailor, Recruitee, Taleo, SAP SuccessFactors, Oracle Recruiting, Phenom, Radancy/TalentBrew | Taxonomy-backed discovery, with native scheduled support only after source-specific review and fixtures |
-| Native source-adapter contracts from API research | Workday Candidate Experience listing JSON, Phenom widget refineSearch JSON, Radancy/TalentBrew static HTML | Parser and canonical-record contracts exist; live scheduling still needs tenant-specific policy, robots, rate-limit, endpoint-stability, and parser checks |
 | Restricted authenticated sources | LinkedIn and similar sign-in-backed sources | User starts the session, sees the warning before sign-in, uses the site directly, and imports or logs only user-selected visible information |
 | Search-link destinations | LinkedIn, USAJobs, Google Jobs Search, regional boards, company search pages | Open in the user's browser, then use a policy-permitted import, pasted details, or manual entry; LinkedIn page capture is blocked |
 

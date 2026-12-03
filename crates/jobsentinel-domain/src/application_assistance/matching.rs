@@ -1,3 +1,5 @@
+//! Matches saved screening-answer wording and classifies questions that only the user may answer.
+
 use super::*;
 
 /// Match saved screening-answer wording as plain text, not executable regex.
@@ -176,6 +178,15 @@ mod tests {
             "What is your religious affiliation?",
             "Do you wish to disclose genetic information?",
             "Voluntary self-identification",
+            "Are you a veteran?",
+            "Veteran status",
+            "Are you a disabled veteran?",
+            "I identify as one or more of the classifications of protected veterans",
+            "Do you consider yourself disabled?",
+            "Disabilities",
+            "What is your ethnic origin?",
+            "Ethnic background",
+            "Racial identity",
         ] {
             assert!(requires_user_answer(question), "{question}");
         }
@@ -190,6 +201,8 @@ mod tests {
             "Do you have Care Coordinator experience?",
             "Do you have military experience?",
             "Do you have religious studies experience?",
+            "Years of experience with veterans affairs systems",
+            "Have you served in the military?",
         ] {
             assert!(!requires_user_answer(question), "{question}");
         }

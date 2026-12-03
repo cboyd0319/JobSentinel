@@ -1,3 +1,5 @@
+/** Defines restricted job-source domains and the URL policy checks that mirror the Rust source boundary. */
+
 export type RestrictedJobSourceDomainCategory =
   | "authenticated-marketplace"
   | "local-credential-source"
@@ -338,10 +340,14 @@ export const POLICY_BLOCKED_SCHEDULED_SOURCE_IDS = [
   "simplyhired",
   "glassdoor",
 ] as const;
-const POLICY_BLOCKED_AUTOMATION_DOMAINS =
-  RESTRICTED_JOB_SOURCE_DOMAIN_RECORDS.filter(
+// Mirrors crates/jobsentinel-domain/src/source_authorization.rs refusals.
+const VISIBLE_CAPTURE_BLOCKED_DOMAINS = ["linkedin.com", "ycombinator.com"];
+const AUTOMATION_BLOCKED_DOMAINS = [
+  ...RESTRICTED_JOB_SOURCE_DOMAIN_RECORDS.filter(
     (record) => record.category === "policy-blocked-automation",
-  ).map((record) => record.domain);
+  ).map((record) => record.domain),
+  ...VISIBLE_CAPTURE_BLOCKED_DOMAINS,
+];
 
 export const RESTRICTED_JOB_SOURCE_WARNING =
   "Some job sites have rules about automated tools. JobSentinel keeps you in control: it will not sign in for you, click for you, bypass checks, or save your login. Continue only for sites you choose to use, and review that site's rules if you are unsure.";
@@ -376,30 +382,27 @@ export function normalizeRestrictedSourceAcknowledgements(
   };
 }
 
-export function isRestrictedJobSourceHost(hostname: string): boolean {
-  const normalized = hostname.trim().toLowerCase();
-  return RESTRICTED_JOB_SOURCE_DOMAINS.some(
-    (domain) => normalized === domain || normalized.endsWith(`.${domain}`),
-  );
-}
-
-export function isRestrictedJobSourceUrl(value: string): boolean {
+function urlMatchesDomain(value: string, domains: readonly string[]): boolean {
   try {
-    return isRestrictedJobSourceHost(new URL(value).hostname);
-  } catch {
-    return false;
-  }
-}
-
-export function isPolicyBlockedAutomationUrl(value: string): boolean {
-  try {
-    const hostname = new URL(value).hostname.toLowerCase();
-    return POLICY_BLOCKED_AUTOMATION_DOMAINS.some(
+    const hostname = new URL(value).hostname.toLowerCase().replace(/\.$/, "");
+    return domains.some(
       (domain) => hostname === domain || hostname.endsWith(`.${domain}`),
     );
   } catch {
     return false;
   }
+}
+
+export function isRestrictedJobSourceUrl(value: string): boolean {
+  return urlMatchesDomain(value, RESTRICTED_JOB_SOURCE_DOMAINS);
+}
+
+export function isPolicyBlockedAutomationUrl(value: string): boolean {
+  return urlMatchesDomain(value, AUTOMATION_BLOCKED_DOMAINS);
+}
+
+export function isVisibleCaptureBlockedUrl(value: string): boolean {
+  return urlMatchesDomain(value, VISIBLE_CAPTURE_BLOCKED_DOMAINS);
 }
 
 export function isPolicyBlockedScheduledSourceId(value: string): boolean {

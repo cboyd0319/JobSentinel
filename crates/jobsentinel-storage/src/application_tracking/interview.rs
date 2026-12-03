@@ -40,9 +40,11 @@ fn interview_with_job_from_row(row: SqliteRow) -> Result<InterviewWithJob> {
         id: row.try_get("id")?,
         application_id: row.try_get("application_id")?,
         job_hash: row.try_get("job_hash")?,
-        interview_type: row
-            .try_get::<Option<String>, _>("interview_type")?
-            .unwrap_or_else(|| "other".to_string()),
+        interview_type: InterviewType::from_stored_value(
+            row.try_get::<Option<String>, _>("interview_type")?
+                .as_deref(),
+        )
+        .to_string(),
         scheduled_at: row.try_get("scheduled_at")?,
         duration_minutes: row
             .try_get::<Option<i32>, _>("duration_minutes")?
@@ -64,7 +66,7 @@ impl ApplicationTracker {
     pub async fn schedule_interview(
         &self,
         application_id: i64,
-        interview_type: &str,
+        interview_type: InterviewType,
         scheduled_at: &str,
         duration_minutes: i32,
         location: Option<&str>,
@@ -72,6 +74,7 @@ impl ApplicationTracker {
         interviewer_title: Option<&str>,
         notes: Option<&str>,
     ) -> Result<i64> {
+        let stored_interview_type = interview_type.stored_value();
         let result = sqlx::query!(
             r#"
             INSERT INTO interviews (
@@ -80,7 +83,7 @@ impl ApplicationTracker {
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             "#,
             application_id,
-            interview_type,
+            stored_interview_type,
             scheduled_at,
             duration_minutes,
             location,
@@ -129,19 +132,16 @@ impl ApplicationTracker {
             .collect()
     }
 
-    /// Update interview outcome with optional post-interview notes
-    ///
-    /// Note: post_notes is stored in the post_interview_notes column added via migration.
-    /// The column exists in the DB but SQLx compile-time checking requires schema regeneration.
+    /// Update interview outcome; `None` notes keep the existing post-interview notes.
     pub async fn complete_interview(
         &self,
         interview_id: i64,
-        outcome: &str,
+        outcome: InterviewOutcome,
         post_notes: Option<&str>,
     ) -> Result<()> {
         let now = Utc::now().to_rfc3339();
 
-        sqlx::query(
+        let result = sqlx::query(
             r#"
             UPDATE interviews
             SET completed = 1,
@@ -151,12 +151,15 @@ impl ApplicationTracker {
             WHERE id = ?
             "#,
         )
-        .bind(outcome)
+        .bind(outcome.as_str())
         .bind(post_notes)
         .bind(now)
         .bind(interview_id)
         .execute(&self.db)
         .await?;
+        if result.rows_affected() == 0 {
+            anyhow::bail!("Interview not found");
+        }
 
         Ok(())
     }
@@ -204,6 +207,75 @@ mod row_mapper_tests {
     }
 
     #[tokio::test]
+    async fn renderer_interview_types_are_stored_by_the_schema_and_read_back() {
+        let database = crate::Database::connect_memory().await.unwrap();
+        database.migrate().await.unwrap();
+        sqlx::query(
+            "INSERT INTO jobs (hash, title, company, url, source) VALUES ('type-job', 'Office Assistant', 'CareBridge', 'https://example.com/job', 'test')",
+        )
+        .execute(database.pool())
+        .await
+        .unwrap();
+        let tracker = ApplicationTracker::new(database.pool().clone());
+        let application_id = tracker.create_application("type-job").await.unwrap();
+        let types = [
+            InterviewType::Phone,
+            InterviewType::Screening,
+            InterviewType::Technical,
+            InterviewType::Behavioral,
+            InterviewType::Onsite,
+            InterviewType::Final,
+            InterviewType::Other,
+        ];
+        for (day, interview_type) in (1_i64..).zip(types) {
+            tracker
+                .schedule_interview(
+                    application_id,
+                    interview_type,
+                    &(Utc::now() + Duration::days(day)).to_rfc3339(),
+                    30,
+                    None,
+                    None,
+                    None,
+                    None,
+                )
+                .await
+                .unwrap_or_else(|error| panic!("{interview_type}: {error}"));
+        }
+        let stored: Vec<String> = tracker
+            .get_upcoming_interviews()
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|interview| interview.interview_type)
+            .collect();
+        assert_eq!(
+            stored,
+            [
+                "phone",
+                "screening",
+                "technical",
+                "behavioral",
+                "onsite",
+                "final",
+                "other"
+            ]
+        );
+    }
+
+    #[tokio::test]
+    async fn completing_a_missing_interview_reports_an_error() {
+        let database = crate::Database::connect_memory().await.unwrap();
+        database.migrate().await.unwrap();
+        let tracker = ApplicationTracker::new(database.pool().clone());
+
+        assert!(tracker
+            .complete_interview(404, InterviewOutcome::Passed, Some("Questions asked: none"))
+            .await
+            .is_err());
+    }
+
+    #[tokio::test]
     async fn interview_queries_keep_debriefs_reachable_and_ordered() {
         let database = crate::Database::connect_memory().await.unwrap();
         database.migrate().await.unwrap();
@@ -218,7 +290,7 @@ mod row_mapper_tests {
         let interview_id = tracker
             .schedule_interview(
                 application_id,
-                "screening_call",
+                InterviewType::Screening,
                 &(Utc::now() - Duration::days(120)).to_rfc3339(),
                 30,
                 None,
@@ -231,7 +303,7 @@ mod row_mapper_tests {
         let upcoming_id = tracker
             .schedule_interview(
                 application_id,
-                "screening_call",
+                InterviewType::Screening,
                 &(Utc::now() + Duration::days(3)).to_rfc3339(),
                 30,
                 None,
@@ -244,7 +316,7 @@ mod row_mapper_tests {
         tracker
             .schedule_interview(
                 application_id,
-                "screening_call",
+                InterviewType::Screening,
                 &(Utc::now() + Duration::days(31)).to_rfc3339(),
                 30,
                 None,
@@ -257,7 +329,7 @@ mod row_mapper_tests {
         let recent_id = tracker
             .schedule_interview(
                 application_id,
-                "screening_call",
+                InterviewType::Screening,
                 &(Utc::now() - Duration::days(2)).to_rfc3339(),
                 30,
                 None,
@@ -268,7 +340,7 @@ mod row_mapper_tests {
             .await
             .unwrap();
         tracker
-            .complete_interview(recent_id, "pending", None)
+            .complete_interview(recent_id, InterviewOutcome::Pending, None)
             .await
             .unwrap();
 
@@ -287,7 +359,7 @@ mod row_mapper_tests {
 
         let debrief = "Questions asked: How would you prioritize urgent requests?\nFollow-up deadline: 2026-08-01";
         tracker
-            .complete_interview(interview_id, "passed", Some(debrief))
+            .complete_interview(interview_id, InterviewOutcome::Passed, Some(debrief))
             .await
             .unwrap();
 

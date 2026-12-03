@@ -1,3 +1,5 @@
+<!-- Documents the encrypted SQLite connection, PRAGMA, and migration settings. -->
+
 # SQLite Configuration
 
 > **Source:** `crates/jobsentinel-storage/src/connection.rs`,
@@ -14,10 +16,9 @@ WAL and file-backed features do not apply.
 
 `Database::connect` creates the parent directory, loads or creates the
 OS-protected `jobsentinel_database_key`, opens the database with SQLCipher and
-`mode=rwc`, and calls `Database::configure_pragmas`. If a legacy plaintext
-database is detected, startup exports it into a new encrypted database, verifies
-the encrypted copy, replaces the original file, and deletes the temporary
-plaintext backup after success.
+`mode=rwc`, and applies the connection PRAGMAs in `connect_encrypted_pool`;
+`Database::migrate` then applies the startup settings in `configure_database`. If a plaintext database
+is detected, startup refuses it and requires recovery instead of converting it.
 
 | Setting | Value | Purpose |
 | --- | --- | --- |
@@ -38,18 +39,17 @@ plaintext backup after success.
 | `busy_timeout` | `5000` ms | Waits for short lock contention before failing. |
 | `page_size` | `4096` bytes | Applies to new databases before tables exist. |
 | `auto_vacuum` | `INCREMENTAL` | Enables controlled space reclamation. |
-| `incremental_vacuum(100)` | Startup attempt | Reclaims a small amount of free space when available. |
+| `incremental_vacuum(100)` | User-requested storage cleanup | Reclaims a small amount of free space when available. |
 | `application_id` | `0x4A534442` | Marks files as JobSentinel databases. |
 | `user_version` | `2` | Tracks the current major schema generation. |
 | `optimize` | Startup run | Updates query planner statistics. |
 
-Unsupported optional PRAGMAs are logged and skipped instead of failing startup.
-This applies to `checksum_verification` and `trusted_schema` on older SQLite
-builds.
+SQLite ignores unknown optional PRAGMAs instead of failing startup. This
+applies to `checksum_verification` and `trusted_schema` on builds without them.
 
 ## In-Memory Test Settings
 
-`Database::connect_memory` uses `Database::configure_memory_pragmas` because
+`Database::connect_memory` uses `configure_memory_pragmas` because
 some file-backed settings are invalid for `:memory:` databases.
 
 | Setting | Value |
@@ -72,15 +72,15 @@ configuration.
 
 `Database::migrate` owns the full data-safety sequence:
 
-1. For an existing migrated database, create an encrypted SQLite snapshot with
-   `VACUUM INTO` in the adjacent `backups` directory.
+1. When an existing database has pending migrations, create an encrypted
+   SQLite snapshot with `VACUUM INTO` in the adjacent `backups` directory.
 2. Apply private directory and file permissions.
 3. Run `PRAGMA quick_check` against the snapshot before accepting it.
-4. Keep the five newest pre-migration snapshots.
-5. Apply SQLx migrations only after the required snapshot succeeds.
-6. Run `PRAGMA quick_check` and `PRAGMA foreign_key_check` on the migrated
+4. Apply SQLx migrations only after the required snapshot succeeds.
+5. Run `PRAGMA quick_check` and `PRAGMA foreign_key_check` on the migrated
    database. Run `PRAGMA integrity_check` when the last full check is at least
    seven days old.
+6. After a successful migration, keep only that newest pre-migration snapshot.
 
 A required snapshot failure stops migration. A failed integrity or foreign-key
 check stops initialization. Runtime errors and logs use generic messages or

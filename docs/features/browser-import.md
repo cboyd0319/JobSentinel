@@ -75,8 +75,11 @@ only the visible title, visible company, and public page address. It never reads
 the description or structured page data.
 
 An applied draft enters the same local review list. Missing title or company
-fields are labeled before you save. **Save Applied Draft** creates or updates
-the local application record with Applied status. **Skip** discards the pending
+fields are labeled before you save. **Save Applied Draft** creates the local
+application record with Applied status. If the record is still To Apply or
+Withdrawn, it moves to Applied. If it is already past Applied, such as an
+interview, offer, or closed stage, it keeps its status and gets no new
+follow-up reminder. **Skip** discards the pending
 draft. LinkedIn and Y Combinator pages remain blocked from this browser action;
 use the LinkedIn Workbench or manual entry instead.
 

@@ -121,8 +121,7 @@ function isExternalAiSettings(value: unknown): value is ExternalAiSettings {
     hasBooleanField(value, "require_payload_preview") &&
     hasBooleanField(value, "allow_sensitive_payloads") &&
     !!redaction &&
-    hasBooleanField(redaction, "enabled") &&
-    hasBooleanField(value, "log_requests_locally")
+    hasBooleanField(redaction, "enabled")
   );
 }
 
@@ -195,7 +194,6 @@ export function isSettingsBackupConfig(value: unknown): value is Config {
     !!desktop &&
     hasBooleanField(desktop, "enabled") &&
     hasBooleanField(desktop, "show_when_focused") &&
-    hasBooleanField(desktop, "play_sound") &&
     !!linkedin &&
     hasBooleanField(linkedin, "enabled") &&
     hasStringField(linkedin, "query") &&

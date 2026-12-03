@@ -1,112 +1,14 @@
-//! Adapts posting-risk inspection and user-reviewed detection settings to Tauri.
+//! Adapts user posting-risk verdicts and reviewed detection settings to Tauri.
 
+use crate::application::config::Config;
 use crate::bootstrap::operation::State;
 use crate::bootstrap::AppState;
-use crate::desktop::path_label_for_logging;
-use crate::desktop::GhostConfig;
+use crate::desktop::{Database, GhostConfig};
+use crate::ipc::config::save_config_to_runtime_and_path;
 use crate::ipc::errors::user_friendly_error;
-use crate::ipc::limits::{validate_command_limit_i64, validate_optional_command_limit_i64};
 use serde_json::Value;
-
-fn validate_ghost_threshold(threshold: Option<f64>) -> Result<f64, String> {
-    let threshold = threshold.unwrap_or(0.5);
-
-    if threshold.is_finite() && (0.0..=1.0).contains(&threshold) {
-        Ok(threshold)
-    } else {
-        Err("threshold must be between 0.0 and 1.0".to_string())
-    }
-}
-
-/// Get jobs flagged as potential ghost jobs
-///
-/// Returns jobs with ghost_score >= threshold (default 0.5)
-#[tauri::command]
-pub(crate) async fn get_ghost_jobs(
-    threshold: Option<f64>,
-    limit: Option<i64>,
-    state: State<'_, AppState>,
-) -> Result<Vec<Value>, String> {
-    let threshold = validate_ghost_threshold(threshold)?;
-    let limit = validate_optional_command_limit_i64(limit, 100)?;
-    tracing::info!(
-        "Command: get_ghost_jobs (threshold: {}, limit: {})",
-        threshold,
-        limit
-    );
-
-    match state.database.get_ghost_jobs(threshold, limit).await {
-        Ok(jobs) => {
-            let jobs_json: Vec<Value> = jobs
-                .into_iter()
-                .filter_map(|job| serde_json::to_value(&job).ok())
-                .collect();
-            Ok(jobs_json)
-        }
-        Err(e) => {
-            let message = user_friendly_error("Failed to get posting warnings", &e);
-            tracing::error!(error = %message, "Failed to get ghost jobs");
-            Err(user_friendly_error("Database operation failed", e))
-        }
-    }
-}
-
-/// Get ghost detection statistics
-///
-/// Returns counts of jobs by ghost score ranges and top reasons
-#[tauri::command]
-pub(crate) async fn get_ghost_statistics(state: State<'_, AppState>) -> Result<Value, String> {
-    tracing::info!("Command: get_ghost_statistics");
-
-    match state.database.get_ghost_statistics().await {
-        Ok(statistics) => serde_json::to_value(&statistics)
-            .map_err(|e| user_friendly_error("Failed to serialize ghost statistics", e)),
-        Err(e) => {
-            let message = user_friendly_error("Failed to get posting-risk statistics", &e);
-            tracing::error!(error = %message, "Failed to get ghost statistics");
-            Err(user_friendly_error("Database operation failed", e))
-        }
-    }
-}
-
-/// Get recent jobs with optional ghost filtering
-///
-/// When `exclude_ghost` is true, jobs with ghost_score >= 0.5 are excluded.
-#[tauri::command]
-pub(crate) async fn get_recent_jobs_filtered(
-    limit: i64,
-    exclude_ghost: bool,
-    state: State<'_, AppState>,
-) -> Result<Vec<Value>, String> {
-    let limit = validate_command_limit_i64(limit)?;
-    tracing::info!(
-        "Command: get_recent_jobs_filtered (limit: {}, exclude_ghost: {})",
-        limit,
-        exclude_ghost
-    );
-
-    // Convert bool to max_ghost_score: exclude ghosts means max score of 0.5
-    let max_ghost_score = if exclude_ghost { Some(0.5) } else { None };
-
-    match state
-        .database
-        .get_recent_jobs_filtered(limit, max_ghost_score)
-        .await
-    {
-        Ok(jobs) => {
-            let jobs_json: Vec<Value> = jobs
-                .into_iter()
-                .filter_map(|job| serde_json::to_value(&job).ok())
-                .collect();
-            Ok(jobs_json)
-        }
-        Err(e) => {
-            let message = user_friendly_error("Failed to get filtered jobs", &e);
-            tracing::error!(error = %message, "Failed to get filtered jobs");
-            Err(user_friendly_error("Database operation failed", e))
-        }
-    }
-}
+use std::path::Path;
+use tokio::sync::RwLock;
 
 /// Get current ghost detection configuration
 #[tauri::command]
@@ -156,87 +58,43 @@ pub(crate) async fn set_ghost_config(
         return Err("warning_threshold must be less than hide_threshold".to_string());
     }
 
-    // Load current config
-    let config_path = crate::application::config::Config::default_path();
-    let mut current_config = if config_path.exists() {
-        crate::application::config::Config::load(&config_path).map_err(|e| {
-            let message = user_friendly_error("Failed to load configuration", &e);
-            tracing::error!(
-                config_path = %path_label_for_logging(&config_path),
-                error = %message,
-                "Failed to load ghost configuration"
-            );
-            message
-        })?
-    } else {
-        return Err("Configuration not initialized".to_string());
-    };
-
-    // Update ghost config
-    current_config.ghost_config = Some(ghost_config);
-
-    // Save to file
-    current_config.save(&config_path).map_err(|e| {
-        let message = user_friendly_error("Failed to save configuration", &e);
-        tracing::error!(
-            config_path = %path_label_for_logging(&config_path),
-            error = %message,
-            "Failed to save ghost configuration"
-        );
-        message
-    })?;
-
-    {
-        let mut runtime_config = state.config.write().await;
-        *runtime_config = current_config;
-    }
-
-    tracing::info!("Ghost detection config updated successfully");
-    Ok(())
+    save_ghost_config_to_runtime_and_path(
+        ghost_config,
+        state.config.as_ref(),
+        &Config::default_path(),
+        state.database.as_ref(),
+    )
+    .await
 }
 
 /// Reset ghost detection configuration to defaults
 #[tauri::command]
 pub(crate) async fn reset_ghost_config(state: State<'_, AppState>) -> Result<(), String> {
     tracing::info!("Command: reset_ghost_config");
+    save_ghost_config_to_runtime_and_path(
+        GhostConfig::default(),
+        state.config.as_ref(),
+        &Config::default_path(),
+        state.database.as_ref(),
+    )
+    .await
+}
 
-    // Load current config
-    let config_path = crate::application::config::Config::default_path();
-    let mut current_config = if config_path.exists() {
-        crate::application::config::Config::load(&config_path).map_err(|e| {
-            let message = user_friendly_error("Failed to load configuration", &e);
-            tracing::error!(
-                config_path = %path_label_for_logging(&config_path),
-                error = %message,
-                "Failed to load ghost configuration"
-            );
-            message
-        })?
-    } else {
+/// Saves ghost settings through the shared configuration save path.
+async fn save_ghost_config_to_runtime_and_path(
+    ghost_config: GhostConfig,
+    runtime_config: &RwLock<Config>,
+    config_path: &Path,
+    database: &Database,
+) -> Result<(), String> {
+    if !config_path.exists() {
         return Err("Configuration not initialized".to_string());
-    };
-
-    // Reset to default
-    current_config.ghost_config = Some(GhostConfig::default());
-
-    // Save to file
-    current_config.save(&config_path).map_err(|e| {
-        let message = user_friendly_error("Failed to save configuration", &e);
-        tracing::error!(
-            config_path = %path_label_for_logging(&config_path),
-            error = %message,
-            "Failed to save ghost configuration"
-        );
-        message
-    })?;
-
-    {
-        let mut runtime_config = state.config.write().await;
-        *runtime_config = current_config;
     }
-
-    tracing::info!("Ghost detection config reset to defaults");
-    Ok(())
+    let mut config = runtime_config.read().await.clone();
+    config.ghost_config = Some(ghost_config);
+    let config = serde_json::to_value(&config)
+        .map_err(|e| user_friendly_error("Failed to serialize config", e))?;
+    save_config_to_runtime_and_path(config, runtime_config, config_path, database).await
 }
 
 // ============================================================================
@@ -273,70 +131,60 @@ pub(crate) async fn mark_job_as_ghost(
     })
 }
 
-/// Get user's verdict for a job
-///
-/// Returns: "real", "ghost", or null if no feedback given
-#[tauri::command]
-pub(crate) async fn get_ghost_feedback(
-    job_id: i64,
-    state: State<'_, AppState>,
-) -> Result<Option<String>, String> {
-    tracing::info!("Command: get_ghost_feedback (job_id: {})", job_id);
-
-    state
-        .database
-        .get_ghost_feedback(job_id)
-        .await
-        .map_err(|e| {
-            let message = user_friendly_error("Failed to get posting feedback", &e);
-            tracing::error!(error = %message, "Failed to get ghost feedback");
-            user_friendly_error("Database operation failed", e)
-        })
-}
-
-/// Clear user feedback for a job
-#[tauri::command]
-pub(crate) async fn clear_ghost_feedback(
-    job_id: i64,
-    state: State<'_, AppState>,
-) -> Result<(), String> {
-    tracing::info!("Command: clear_ghost_feedback (job_id: {})", job_id);
-
-    state
-        .database
-        .clear_ghost_feedback(job_id)
-        .await
-        .map_err(|e| {
-            let message = user_friendly_error("Failed to clear posting feedback", &e);
-            tracing::error!(error = %message, "Failed to clear ghost feedback");
-            user_friendly_error("Database operation failed", e)
-        })
-}
-
 #[cfg(test)]
 mod tests {
-    use super::validate_ghost_threshold;
+    use super::*;
 
-    #[test]
-    fn validates_default_ghost_threshold() {
-        assert_eq!(validate_ghost_threshold(None).unwrap(), 0.5);
+    #[tokio::test]
+    async fn ghost_config_save_uses_the_shared_config_save_path() {
+        let mut previous = Config::first_run();
+        previous.restricted_source_acknowledgements.dice = true;
+        let runtime_config = RwLock::new(previous);
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
+        let temp_dir = tempfile::tempdir().unwrap();
+        let config_path = temp_dir.path().join("config.json");
+        Config::first_run().save(&config_path).unwrap();
+        let ghost_config = GhostConfig {
+            stale_threshold_days: 30,
+            ..GhostConfig::default()
+        };
+
+        save_ghost_config_to_runtime_and_path(
+            ghost_config,
+            &runtime_config,
+            &config_path,
+            &database,
+        )
+        .await
+        .unwrap();
+
+        let runtime = runtime_config.read().await;
+        assert_eq!(
+            runtime.ghost_config.as_ref().unwrap().stale_threshold_days,
+            30
+        );
+        assert!(!runtime.restricted_source_acknowledgements.dice);
+        drop(runtime);
+        let saved = Config::load(&config_path).unwrap();
+        assert_eq!(saved.ghost_config.unwrap().stale_threshold_days, 30);
     }
 
-    #[test]
-    fn validates_explicit_ghost_threshold_range() {
-        assert_eq!(validate_ghost_threshold(Some(0.0)).unwrap(), 0.0);
-        assert_eq!(validate_ghost_threshold(Some(1.0)).unwrap(), 1.0);
-    }
+    #[tokio::test]
+    async fn ghost_config_save_requires_completed_setup() {
+        let runtime_config = RwLock::new(Config::first_run());
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
+        let temp_dir = tempfile::tempdir().unwrap();
+        let config_path = temp_dir.path().join("config.json");
 
-    #[test]
-    fn rejects_out_of_range_ghost_thresholds() {
-        assert!(validate_ghost_threshold(Some(-0.1)).is_err());
-        assert!(validate_ghost_threshold(Some(1.1)).is_err());
-    }
+        let result = save_ghost_config_to_runtime_and_path(
+            GhostConfig::default(),
+            &runtime_config,
+            &config_path,
+            &database,
+        )
+        .await;
 
-    #[test]
-    fn rejects_non_finite_ghost_thresholds() {
-        assert!(validate_ghost_threshold(Some(f64::NAN)).is_err());
-        assert!(validate_ghost_threshold(Some(f64::INFINITY)).is_err());
+        assert!(result.is_err());
+        assert!(!config_path.exists());
     }
 }

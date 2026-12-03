@@ -1,4 +1,6 @@
 //! Supplies synthetic release fixtures and a fixed public test identity for boundary tests.
+// These fixture helpers serve tests only, so a malformed fixture should panic loudly.
+#![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use super::*;
 use jobsentinel_security::sign_ed25519_for_test;

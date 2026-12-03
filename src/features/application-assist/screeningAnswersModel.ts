@@ -1,3 +1,5 @@
+// Defines saved screening answer contracts, common question patterns and display helpers.
+
 import {
   COMMON_SCREENING_PATTERNS,
   LEGACY_SCREENING_PATTERNS,
@@ -41,18 +43,24 @@ function looksLikeMatcherPattern(pattern: string) {
 }
 
 // Format relative time (e.g., "2 days ago", "1 week ago")
-export function formatRelativeTime(isoDate: string): string {
-  const date = new Date(isoDate);
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+export function formatRelativeTime(isoDate: string, now = new Date()): string {
+  // Future dates from clock skew read as today rather than negative days.
+  const diffDays = Math.max(
+    0,
+    Math.floor((now.getTime() - new Date(isoDate).getTime()) / 86_400_000),
+  );
 
   if (diffDays === 0) return "today";
   if (diffDays === 1) return "yesterday";
-  if (diffDays < 7) return `${diffDays} days ago`;
-  if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
-  if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
-  return `${Math.floor(diffDays / 365)} years ago`;
+  const [count, unit] =
+    diffDays < 7
+      ? [diffDays, "day"]
+      : diffDays < 30
+        ? [Math.floor(diffDays / 7), "week"]
+        : diffDays < 365
+          ? [Math.floor(diffDays / 30), "month"]
+          : [Math.floor(diffDays / 365), "year"];
+  return `${count} ${unit}${count === 1 ? "" : "s"} ago`;
 }
 
 export function getQuestionMatchLabel(pattern: string) {

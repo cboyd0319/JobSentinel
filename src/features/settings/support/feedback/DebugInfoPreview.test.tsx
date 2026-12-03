@@ -1,3 +1,5 @@
+// Verifies the safe app details preview content and its unavailable state.
+
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -22,6 +24,21 @@ const configSummary = {
 };
 
 describe("DebugInfoPreview", () => {
+  it("says the safe app details are unavailable instead of loading forever", () => {
+    render(
+      <DebugInfoPreview
+        systemInfo={null}
+        configSummary={null}
+        debugEvents={[]}
+        included
+        onToggle={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/safe app details could not be loaded/i)).toBeInTheDocument();
+    expect(screen.queryByText(/loading/i)).not.toBeInTheDocument();
+  });
+
   it("shows readable safe app details without raw JSON", async () => {
     const user = userEvent.setup();
 

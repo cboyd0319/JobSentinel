@@ -1,3 +1,5 @@
+// Covers bookmarklet server start, stop, port fallback, and one-time pairing consumption.
+
 use super::*;
 
 #[tokio::test]
@@ -107,7 +109,6 @@ async fn test_bookmarklet_start_uses_available_loopback_port_when_requested_port
     let database = bookmarklet_test_database().await;
     let mut server = BookmarkletServer::new(BookmarkletConfig {
         port: occupied_port,
-        ..Default::default()
     });
     let config = server.config().clone();
 
@@ -125,10 +126,7 @@ async fn test_bookmarklet_start_uses_available_loopback_port_when_requested_port
 
 #[tokio::test]
 async fn test_bookmarklet_server_lifecycle() {
-    let config = BookmarkletConfig {
-        port: 0,
-        ..Default::default()
-    };
+    let config = BookmarkletConfig { port: 0 };
     let database = bookmarklet_test_database().await;
     let mut server = BookmarkletServer::new(config.clone());
 

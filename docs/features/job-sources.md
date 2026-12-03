@@ -69,7 +69,7 @@ minimized request fingerprint.
 | Scheduled job checks | Greenhouse, Lever, RemoteOK, WeWorkRemotely, and community hiring posts |
 | Source awaiting reviewed access | USAJobs stops before credential access until approved-use evidence is current |
 | Disabled legacy sources | JobsWithGPT, Built In, Dice HTML, SimplyHired, and Glassdoor settings remain loadable but cannot authorize transport |
-| Source-check helpers | Active scheduled sources plus locally skipped Indeed, Wellfound, and ZipRecruiter availability checks |
+| Source-check helpers | Active scheduled sources plus locally skipped Indeed, Wellfound, ZipRecruiter, Built In, Dice, SimplyHired, Glassdoor, and YC Startup checks |
 | Company careers discovery | Employer careers pages that JobSentinel can classify before choosing a safe source path |
 | User-opened search links | LinkedIn, Y Combinator Jobs, and other destination links opened by the user |
 | Preferred expansion path | Official company career pages and public hiring-platform sources such as Greenhouse, Lever, Ashby, Workable, SmartRecruiters, and USAJobs |
@@ -135,7 +135,12 @@ fields. Screenshot and OCR import remain outside the v3.0 Smart Paste boundary.
 ## User-Controlled LinkedIn Workbench
 
 The LinkedIn-compatible flow is user-controlled activity capture, not a
-scheduled scraper. It is reachable from Dashboard quick actions and Settings:
+scheduled scraper. It is reachable from Dashboard quick actions and Settings.
+The Workbench is available only while its reviewed LinkedIn policy evidence is
+current. When that review is missing or past its freshness window, the
+Workbench is blocked: it cannot record a new review, and every local Workbench
+action stops with a policy-refresh message until updated policy evidence ships.
+When the review is current, the flow is:
 
 1. The user starts the LinkedIn session from JobSentinel.
 2. JobSentinel shows a trusted native review with short, friendly copy about
@@ -246,12 +251,12 @@ Examples from the 2026-06-19 source pass:
 | SpaceX careers | Custom page, but public Greenhouse board `spacex` exists behind it |
 | OpenAI careers | Ashby hiring-source path behind the employer page |
 | Anthropic careers | Greenhouse hiring-source path behind the employer page |
-| Optiv careers | Workday hiring-source path |
+| Optiv careers | Workday platform detected; no native adapter, so use Browser Import or manual entry |
 | Amazon Jobs | Employer-owned public job-search path |
 | GitHub careers | iCIMS/Jibe public career-site signals |
 | Dell Technologies and Albertsons careers | Oracle Fusion Candidate Experience JSON validated where robots allow |
 | Valero Energy and Enterprise Products Partners careers | Public Taleo career-section listings validated where robots allow |
-| Sysco and Chevron careers | Radancy/TalentBrew public listing paths validated where robots allow |
+| Sysco and Chevron careers | Radancy/TalentBrew platform detected; no native adapter, so use Browser Import or manual entry |
 | Remote First Jobs | Remote jobs source with attribution requirements |
 | Large employer company pages | Open in the user browser while native source support is reviewed |
 | Naukri, Bayt, and BDJobs | Regional candidate sources that need source-specific review before native checks |
@@ -261,12 +266,11 @@ Examples from the 2026-06-19 source pass:
 
 Additional local API research from the Fortune 100 source registry added public
 API foundation and employer-career lanes to the shared taxonomy: Greenhouse,
-Lever, SmartRecruiters, Workday CXS listing JSON, Phenom widget refineSearch
-JSON, Radancy/TalentBrew public HTML fallback, Oracle Fusion Candidate
-Experience JSON, and public Taleo career-section listings. The native Rust
-source-adapter layer now carries canonical record and parser contracts for the
-validated Workday CXS, Phenom widget, and Radancy/TalentBrew static HTML lanes,
-but live scheduled fetching still requires each employer tenant to pass
+Lever, SmartRecruiters, Oracle Fusion Candidate Experience JSON, and public
+Taleo career-section listings. Workday, Phenom, and Radancy/TalentBrew are
+classified for discovery only; JobSentinel has no native adapter for them, so
+their employer pages use Browser Import, pasted job links where policy allows,
+or manual entry. Live scheduled fetching for any employer tenant still requires
 JobSentinel's source-specific policy, robots, rate-limit, endpoint-stability,
 and parser checks.
 
@@ -323,15 +327,41 @@ Representative source pacing:
 | ------ | ------------- | -------------- |
 | Greenhouse | Paced, at most 1,000/hour | Official public Job Board API |
 | Lever | Paced, at most 1,000/hour | Official public Postings API |
-| USAJobs | High | Official source with user-provided access code |
-| RemoteOK | Medium | Public job feed |
-| Who Is Hiring community thread | Medium | Public community posts through Algolia HN Search |
-| WeWorkRemotely | Moderate | Public feed/page |
+| USAJobs | Review required; paced at most 60/hour once approved | Official source with user-provided access code |
+| RemoteOK | Paced, at most 500/hour | Public job feed |
+| Who Is Hiring community thread | Paced, at most 500/hour | Public community posts through Algolia HN Search |
+| WeWorkRemotely | Paced, at most 1/hour | Public RSS feed |
 | JobsWithGPT | Disabled | Provider endpoint and usage-policy review required |
 | Built In, Dice HTML, SimplyHired, Glassdoor | Disabled | Provider policy does not authorize the retired adapters |
 
+Pacing is shared by scheduled checks, manual searches, and Settings source
+checks in the running app. Each waits for a source's next request window only
+when that window opens within one minute. Otherwise a search stops that source
+before network access with the `rate_limited` failure kind, and a Settings
+check is recorded as skipped, so neither is held open until an hourly window
+returns.
+
 Checks that cannot operate within source boundaries should fail closed and
 show a clear user-facing explanation.
+
+Scheduled and manual searches also enforce runtime stop conditions from recent
+check history, before any network access:
+
+- `access_blocked`: the latest check that reached the source was refused with
+  HTTP 401 or 403.
+- `repeated_failure`: the last three checks that reached the source failed or
+  timed out.
+
+Greenhouse and Lever checks fail only when every configured board fails, so
+those sources pause through `repeated_failure` rather than `access_blocked`.
+Local outcomes such as no connection, cancellation, interruption, request
+pacing, or invalid settings do not count toward either condition. A paused source shows a plain
+message in the search results and is skipped by every scheduled or manual
+search until the user runs **Check Now** in Settings and that check succeeds.
+The Settings check is not paused because it is the user's explicit retry.
+The `bot_challenge` condition is not detected at runtime: JobSentinel uses
+public APIs and feeds, and a challenge page surfaces as an access or parse
+failure instead.
 
 YC Startup Jobs is user-opened only. A 2026-07-19 review of Y Combinator's
 current Terms of Use found an explicit prohibition on scraping, robots, data
@@ -396,8 +426,9 @@ Its token requirement and terms do not authorize JobSentinel's job-search
 workflow. The exact persisted manifest and policy gate every RSS request, map
 legacy category settings to reviewed feed URLs, reject all other categories,
 pace one request per hour with burst one, and disable automatic retries. Policy
-drift, unexpected access controls, attribution loss, parser drift, and stale
-review stop the source before network access.
+drift and stale review stop the source before network access. Unexpected access
+controls or parser drift fail the current check, and items without a canonical
+WWR listing link are skipped instead of stored.
 
 Who Is Hiring community checks use the
 [Algolia HN Search API](https://hn.algolia.com/api) to locate only the monthly

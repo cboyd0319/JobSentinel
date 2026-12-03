@@ -1,3 +1,5 @@
+//! Covers scheduler construction, schedule mapping, shutdown, and result types.
+
 use super::*;
 
 #[test]
@@ -5,7 +7,7 @@ fn test_schedule_config_from_config() {
     let config = create_test_config();
     let schedule_config = ScheduleConfig::from(&config);
 
-    assert_eq!(schedule_config.interval_hours, 2);
+    assert_eq!(schedule_config.interval_minutes, 30);
     assert!(schedule_config.enabled);
 }
 
@@ -25,8 +27,8 @@ async fn test_scheduler_creation() {
     // Verify scheduler was created with correct config
     let scheduler_config = scheduler.config.read().await;
     assert_eq!(
-        scheduler_config.scraping_interval_hours,
-        config.scraping_interval_hours
+        scheduler_config.auto_refresh.interval_minutes,
+        config.auto_refresh.interval_minutes
     );
 }
 
@@ -41,12 +43,12 @@ async fn test_scheduler_shared_config_updates_without_restart() {
 
     {
         let mut config = config.write().await;
-        config.scraping_interval_hours = 6;
+        config.auto_refresh.interval_minutes = 6;
         config.use_resume_matching = true;
     }
 
     let scheduler_config = scheduler.config.read().await;
-    assert_eq!(scheduler_config.scraping_interval_hours, 6);
+    assert_eq!(scheduler_config.auto_refresh.interval_minutes, 6);
     assert!(scheduler_config.use_resume_matching);
 }
 
@@ -106,9 +108,7 @@ async fn test_scheduler_multiple_shutdown_subscribers() {
 
 #[tokio::test]
 async fn test_scheduler_graceful_stop_with_timeout() {
-    let mut config = create_test_config();
-    config.scraping_interval_hours = 24; // Long interval to ensure we can stop it
-    let config = Arc::new(config);
+    let config = Arc::new(create_test_config());
     let db = Database::connect_memory().await.unwrap();
     db.migrate().await.unwrap();
     let database = Arc::new(db);
@@ -117,7 +117,8 @@ async fn test_scheduler_graceful_stop_with_timeout() {
     let scheduler_clone = Arc::clone(&scheduler);
 
     // Start scheduler in background task
-    let handle = tokio::spawn(async move { scheduler_clone.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
     // Give scheduler time to start
     tokio::time::sleep(Duration::from_millis(100)).await;
@@ -138,18 +139,18 @@ async fn test_scheduler_graceful_stop_with_timeout() {
 #[test]
 fn test_schedule_config_creation() {
     let config = ScheduleConfig {
-        interval_hours: 4,
+        interval_minutes: 4,
         enabled: true,
     };
 
-    assert_eq!(config.interval_hours, 4);
+    assert_eq!(config.interval_minutes, 4);
     assert!(config.enabled);
 }
 
 #[test]
 fn test_schedule_config_disabled() {
     let config = ScheduleConfig {
-        interval_hours: 2,
+        interval_minutes: 2,
         enabled: false,
     };
 
@@ -211,10 +212,10 @@ async fn test_run_scraping_cycle_with_empty_config() {
 #[tokio::test]
 async fn test_scheduler_config_interval_mapping() {
     let mut config = create_test_config();
-    config.scraping_interval_hours = 6;
+    config.auto_refresh.interval_minutes = 6;
     let schedule_config = ScheduleConfig::from(&config);
 
-    assert_eq!(schedule_config.interval_hours, 6);
+    assert_eq!(schedule_config.interval_minutes, 6);
 }
 
 #[test]
@@ -239,13 +240,13 @@ fn test_scraping_result_clone() {
 #[test]
 fn test_schedule_config_clone() {
     let config = ScheduleConfig {
-        interval_hours: 3,
+        interval_minutes: 3,
         enabled: true,
     };
 
     let cloned = config.clone();
 
-    assert_eq!(cloned.interval_hours, config.interval_hours);
+    assert_eq!(cloned.interval_minutes, config.interval_minutes);
     assert_eq!(cloned.enabled, config.enabled);
 }
 
@@ -350,12 +351,13 @@ async fn test_scheduler_does_not_start_a_cycle_after_shutdown() {
 
     scheduler.shutdown().unwrap();
 
-    assert!(
-        tokio::time::timeout(Duration::from_millis(100), scheduler.start())
-            .await
-            .unwrap()
-            .is_ok()
-    );
+    assert!(tokio::time::timeout(
+        Duration::from_millis(100),
+        scheduler.start(&Default::default(), |_| {})
+    )
+    .await
+    .unwrap()
+    .is_ok());
 }
 
 #[tokio::test]
@@ -396,7 +398,8 @@ async fn test_scheduler_start_recovers_runs_for_disabled_sources() {
     let database = Arc::new(db);
     let scheduler = Arc::new(Scheduler::new(config, Arc::clone(&database)));
     let scheduler_clone = Arc::clone(&scheduler);
-    let handle = tokio::spawn(async move { scheduler_clone.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
     tokio::task::yield_now().await;
     scheduler.shutdown().unwrap();
@@ -415,12 +418,12 @@ async fn test_scheduler_start_recovers_runs_for_disabled_sources() {
 #[test]
 fn test_schedule_config_debug() {
     let config = ScheduleConfig {
-        interval_hours: 2,
+        interval_minutes: 2,
         enabled: true,
     };
 
     let debug_str = format!("{:?}", config);
-    assert!(debug_str.contains("interval_hours"));
+    assert!(debug_str.contains("interval_minutes"));
     assert!(debug_str.contains("enabled"));
 }
 

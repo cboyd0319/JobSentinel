@@ -87,10 +87,13 @@ fn saved_match_debugger_response_remains_renderer_serializable() {
 fn saved_match_packet_arguments_require_reviewed_text_and_current_evidence() {
     let evidence_id = "a".repeat(64);
     assert_eq!(
-        validate_saved_match_packet_args("Reviewed scheduling claim", &[evidence_id.clone()]),
+        validate_saved_match_packet_args(
+            "Reviewed scheduling claim",
+            std::slice::from_ref(&evidence_id)
+        ),
         Ok(())
     );
-    assert!(validate_saved_match_packet_args("", &[evidence_id.clone()]).is_err());
+    assert!(validate_saved_match_packet_args("", std::slice::from_ref(&evidence_id)).is_err());
     assert!(validate_saved_match_packet_args("Reviewed scheduling claim", &[]).is_err());
     assert!(validate_saved_match_packet_args(
         "Reviewed scheduling claim",

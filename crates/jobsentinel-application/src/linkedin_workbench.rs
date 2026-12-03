@@ -157,7 +157,7 @@ async fn record_event_on(
         LinkedInWorkbenchEventType::Applied => {
             let id = ensure_application(&tracker, &job_hash).await?;
             tracker
-                .update_status(id, ApplicationStatus::Applied)
+                .record_progress(id, ApplicationStatus::Applied)
                 .await?;
             application_id = Some(id);
             database.set_bookmark(job_id, true).await?;
@@ -182,7 +182,7 @@ async fn record_event_on(
         LinkedInWorkbenchEventType::Interview => {
             let id = ensure_application(&tracker, &job_hash).await?;
             tracker
-                .update_status(id, ApplicationStatus::PhoneInterview)
+                .record_progress(id, ApplicationStatus::PhoneInterview)
                 .await?;
             application_id = Some(id);
             database.set_bookmark(job_id, true).await?;
@@ -227,10 +227,6 @@ async fn record_event_on(
     })
 }
 
-pub async fn workbench_review_is_current(database: &Database) -> Result<bool> {
-    Ok(workbench_review_status(database).await? == LinkedInWorkbenchReviewStatus::Reviewed)
-}
-
 pub async fn workbench_review_status(database: &Database) -> Result<LinkedInWorkbenchReviewStatus> {
     workbench_review_status_on(database, Utc::now().date_naive()).await
 }
@@ -270,10 +266,6 @@ pub async fn revoke_workbench_review(database: &Database) -> Result<bool> {
             SourceConsentOperation::RestrictedWorkbench,
         )
         .await
-}
-
-pub async fn authorize_workbench(database: &Database) -> Result<()> {
-    authorize_workbench_on(database, Utc::now().date_naive()).await
 }
 
 async fn authorize_workbench_on(database: &Database, today: NaiveDate) -> Result<()> {

@@ -91,6 +91,9 @@ call.
    app session if you leave Resume Match to add a saved resume.
 6. Click **Review Match**.
 7. Review suggested skills and add anything important that was missed.
+   Skill strength is optional and is one of Learning, Some practice, Regular
+   use (the default for new skills), or Can train others. Older saved strength
+   text that matches none of these is cleared on update so you can choose again.
 8. Choose **Use these skills to sort jobs** if the reviewed local skills should
    influence job sorting.
 9. Open job details from the dashboard to see recent resume fit reviews.
@@ -255,6 +258,9 @@ The current local matcher:
   leadership, or enough-years evidence before raising the fit label;
 - warns that lower-title or fewer-years evidence may not satisfy a higher
   seniority requirement, without telling users to round up titles or years;
+- accepts staff or principal level only from level wording such as
+  **staff-level** or **principal engineer**, so supervising staff is not
+  staff-level evidence;
 - treats **shift lead**, **crew lead**, **lead worker**, and **lead
   experience** as lead-level evidence for required lead constraints;
 - treats **supervisor experience**, **supervisory experience**,
@@ -512,6 +518,10 @@ The current local matcher:
   panel using plain category labels instead of backend risk names or score caps;
 - keeps required and preferred job-post headings separate even when the posting
   uses ordinary single-line section breaks;
+- starts a requirement section at its heading line, or at the start of the
+  sentence when only inline wording such as "required" is present, so earlier
+  requirements in that sentence or under that heading stay reviewed, and ends
+  it at the next heading line, including a bare **Preferred** line;
 - treats job posts with too little recognized requirement detail as
   insufficient evidence instead of a perfect match;
 - stores results locally so recent job comparisons can be reviewed later.

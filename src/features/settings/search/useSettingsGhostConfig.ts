@@ -1,3 +1,4 @@
+/** Loads, saves, and resets posting-risk settings for the Settings page. */
 import { useCallback, useEffect, useState } from "react";
 import { invoke } from "../../../platform/tauri";
 import { logError } from "../../../shared/errorReporting/logger";
@@ -78,6 +79,7 @@ export function useSettingsGhostConfig({
       setGhostConfigLoading(true);
       await invoke("reset_ghost_config");
       await loadGhostConfig();
+      setGhostPreset("balanced");
       toastSuccess(
         "Posting risk defaults restored",
         "Balanced warnings are back on.",
@@ -86,6 +88,7 @@ export function useSettingsGhostConfig({
       logError("Failed to reset ghost config:", error);
       const friendly = getUserFriendlyError(error);
       toastError(friendly.title, friendly.message);
+      setGhostConfigLoading(false);
     }
   }, [loadGhostConfig, toastError, toastSuccess]);
 

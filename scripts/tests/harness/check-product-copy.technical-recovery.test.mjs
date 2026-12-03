@@ -1,3 +1,5 @@
+// Tests that the product-copy check flags technical-first recovery copy in user-facing files.
+
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,7 +10,6 @@ import {
   hasNonProtectiveScoreCopy,
   hasRawErrorBoundaryDetails,
   hasTechnicalRecoveryCopy,
-  hasTechnicalFirstUserCopy,
 } from "../../harness/checks/product-copy.mjs";
 function writeFixtureFile(root, path, content = "") {
   const fullPath = join(root, path);
@@ -62,11 +63,6 @@ test("product copy rejects technical recovery and raw error details", () => {
       "src/features/settings/sources/health/ScraperHealthDashboard.tsx",
       "window state",
     );
-    writeFixtureFile(
-      root,
-      "src/dev-runtime/vitals.ts",
-      "In production, you could send to analytics service\nsendToAnalytics(metric)\nwith analytics services or custom reporting\n",
-    );
 
     assert.equal(
       hasRawErrorBoundaryDetails(root, "src/app/errors/ErrorBoundary.tsx"),
@@ -91,7 +87,6 @@ test("product copy rejects technical recovery and raw error details", () => {
       hasTechnicalRecoveryCopy(root, "src/features/dashboard/errors/ModalErrorBoundary.tsx"),
       true,
     );
-    assert.equal(hasTechnicalFirstUserCopy(root, "src/dev-runtime/vitals.ts"), true);
     assert.equal(
       hasTechnicalRecoveryCopy(
         root,

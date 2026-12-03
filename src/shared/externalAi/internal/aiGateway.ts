@@ -1,10 +1,11 @@
+/** Validates outside AI requests against privacy settings before handing them to the transport. */
+
 import { validateExternalAiRequest } from "./requestValidation";
 import {
   DEFAULT_EXTERNAL_AI_SETTINGS,
   ExternalAiGatewayError,
   type ExternalAiGateway,
   type ExternalAiRequest,
-  type ExternalAiRequestLogger,
   type ExternalAiResponse,
   type ExternalAiSettings,
   type ExternalAiTransport,
@@ -14,7 +15,6 @@ import {
 export function createExternalAiGateway(
   settings: ExternalAiSettings = DEFAULT_EXTERNAL_AI_SETTINGS,
   transport?: ExternalAiTransport,
-  logRequest: ExternalAiRequestLogger = () => undefined,
 ): ExternalAiGateway {
   return {
     async send(request: ExternalAiRequest): Promise<ExternalAiResponse> {
@@ -51,19 +51,7 @@ export function createExternalAiGateway(
           request.explicitlyIncludedSensitiveData,
       };
 
-      const response = await transport.send(preparedRequest);
-
-      if (settings.logRequestsLocally) {
-        await logRequest({
-          feature: request.feature,
-          provider,
-          timestamp: new Date().toISOString(),
-          labels: request.labels,
-          dataCategories: request.dataCategories,
-        });
-      }
-
-      return response;
+      return transport.send(preparedRequest);
     },
   };
 }

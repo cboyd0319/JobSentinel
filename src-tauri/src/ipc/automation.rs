@@ -1,15 +1,14 @@
 //! Adapts reviewed application profiles, screening answers, and user-controlled assistance to Tauri.
 
 #[cfg(test)]
-use crate::application::automation::AutomationStatus;
+use crate::application::automation::AtsPlatform;
 use crate::application::automation::{
-    ApplicationProfileInput, AtsDetector, AtsPlatform, AutomationStats, ProfileManager,
+    ApplicationProfileInput, AtsDetector, AutomationStats, ProfileManager,
 };
 use crate::bootstrap::operation::State;
 use crate::bootstrap::AppState;
 use crate::desktop::sanitize_url_for_logging;
 use crate::ipc::errors::user_friendly_error;
-use crate::ipc::limits::validate_optional_command_limit_usize;
 use std::path::Path;
 
 mod responses;
@@ -17,8 +16,7 @@ mod responses;
 use responses::application_screening_answer_previews;
 pub(crate) use responses::{
     ApplicationProfilePreviewResponse, ApplicationProfileResponse,
-    ApplicationScreeningAnswerPreviewResponse, AtsDetectionResponse, AttemptResponse,
-    ScreeningAnswerResponse,
+    ApplicationScreeningAnswerPreviewResponse, AtsDetectionResponse, ScreeningAnswerResponse,
 };
 
 #[path = "automation_browser_commands.rs"]
@@ -26,7 +24,9 @@ pub(crate) mod automation_browser_commands;
 mod profile_resume;
 
 #[cfg(test)]
-use automation_browser_commands::{application_page_matches_platform, prepare_form_target};
+use automation_browser_commands::{
+    application_page_matches_platform, prepare_fill_attempt, prepare_form_target,
+};
 #[cfg(test)]
 use profile_resume::trusted_application_resume_path;
 use profile_resume::{
@@ -35,10 +35,6 @@ use profile_resume::{
     select_application_resume_file as select_application_resume_file_impl,
     ApplicationResumeFileSelection,
 };
-
-fn has_stored_path(path: Option<&str>) -> bool {
-    path.is_some_and(|path| !path.trim().is_empty())
-}
 
 // ============================================================================
 // Profile Management Commands
@@ -164,12 +160,102 @@ pub(crate) async fn upsert_screening_answer(
         has_notes = notes.is_some(),
         "Command: upsert_screening_answer"
     );
+    check_screening_answer_lengths(&question_pattern, &answer, &answer_type, notes.as_deref())?;
 
     let manager = state.database.profile_manager();
     manager
         .upsert_screening_answer(&question_pattern, &answer, &answer_type, notes.as_deref())
         .await
         .map_err(|e| user_friendly_error("Failed to save screening answer", e))
+}
+
+/// Edit a saved screening answer in place, including its question wording
+#[tauri::command]
+pub(crate) async fn update_screening_answer(
+    id: i64,
+    question_pattern: String,
+    answer: String,
+    answer_type: String,
+    notes: Option<String>,
+    state: State<'_, AppState>,
+) -> Result<(), String> {
+    tracing::info!(
+        question_pattern_chars = question_pattern.chars().count(),
+        answer_type,
+        has_notes = notes.is_some(),
+        "Command: update_screening_answer"
+    );
+    check_screening_answer_lengths(&question_pattern, &answer, &answer_type, notes.as_deref())?;
+
+    let manager = state.database.profile_manager();
+    let result = manager
+        .update_screening_answer(
+            id,
+            &question_pattern,
+            &answer,
+            &answer_type,
+            notes.as_deref(),
+        )
+        .await;
+    screening_answer_change_result("Failed to save screening answer", result)
+}
+
+/// Delete a saved screening answer
+#[tauri::command]
+pub(crate) async fn delete_screening_answer(
+    id: i64,
+    state: State<'_, AppState>,
+) -> Result<(), String> {
+    tracing::info!("Command: delete_screening_answer");
+
+    let result = state
+        .database
+        .profile_manager()
+        .delete_screening_answer(id)
+        .await;
+    screening_answer_change_result("Failed to delete screening answer", result)
+}
+
+// Mirrors the maxLength values in src/features/application-assist/ScreeningAnswersForm.tsx.
+fn check_screening_answer_lengths(
+    question_pattern: &str,
+    answer: &str,
+    answer_type: &str,
+    notes: Option<&str>,
+) -> Result<(), String> {
+    let answer_limit = if answer_type.trim().eq_ignore_ascii_case("textarea") {
+        2000
+    } else {
+        500
+    };
+    for (field, text, limit) in [
+        ("Question wording", question_pattern, 200),
+        ("Answer", answer, answer_limit),
+        ("Notes", notes.unwrap_or_default(), 500),
+    ] {
+        if text.chars().count() > limit {
+            return Err(format!(
+                "{field} can be up to {limit} characters. Shorten it and save again."
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn screening_answer_change_result(
+    context: &str,
+    result: anyhow::Result<bool>,
+) -> Result<(), String> {
+    match result {
+        Ok(true) => Ok(()),
+        Ok(false) => {
+            Err("That saved answer no longer exists. Reload the list and try again.".to_string())
+        }
+        Err(e) if e.to_string().contains("UNIQUE constraint failed") => {
+            Err("An answer for that wording already exists.".to_string())
+        }
+        Err(e) => Err(user_friendly_error(context, e)),
+    }
 }
 
 /// Get all screening answers
@@ -205,115 +291,9 @@ pub(crate) async fn get_application_screening_answer_previews(
         .map_err(|e| user_friendly_error("Failed to get application screening previews", e))
 }
 
-/// Find the best answer for a specific question
-#[tauri::command]
-pub(crate) async fn find_answer_for_question(
-    question: String,
-    state: State<'_, AppState>,
-) -> Result<Option<String>, String> {
-    tracing::info!(
-        question_chars = question.chars().count(),
-        "Command: find_answer_for_question"
-    );
-
-    let manager = state.database.profile_manager();
-    manager
-        .find_answer_for_question(&question)
-        .await
-        .map_err(|e| user_friendly_error("Failed to find answer", e))
-}
-
 // ============================================================================
 // Automation Attempt Commands
 // ============================================================================
-
-/// Create a new automation attempt for a job
-#[tauri::command]
-pub(crate) async fn create_automation_attempt(
-    job_hash: String,
-    ats_platform: String,
-    state: State<'_, AppState>,
-) -> Result<i64, String> {
-    let platform = AtsPlatform::from_str(&ats_platform);
-
-    tracing::info!(
-        job_hash_chars = job_hash.chars().count(),
-        ats_platform = platform.as_str(),
-        "Command: create_automation_attempt"
-    );
-
-    let manager = state.database.automation_manager();
-
-    manager
-        .create_attempt(&job_hash, platform)
-        .await
-        .map_err(|e| user_friendly_error("Failed to create automation attempt", e))
-}
-
-/// Get an automation attempt by ID
-#[tauri::command]
-pub(crate) async fn get_automation_attempt(
-    attempt_id: i64,
-    state: State<'_, AppState>,
-) -> Result<AttemptResponse, String> {
-    tracing::info!("Command: get_automation_attempt (id: {})", attempt_id);
-
-    let manager = state.database.automation_manager();
-    match manager.get_attempt(attempt_id).await {
-        Ok(attempt) => Ok(AttemptResponse::from(attempt)),
-        Err(e) => Err(user_friendly_error("Failed to get attempt", e)),
-    }
-}
-
-/// Approve an automation attempt (user reviewed and approved)
-#[tauri::command]
-pub(crate) async fn approve_automation_attempt(
-    attempt_id: i64,
-    state: State<'_, AppState>,
-) -> Result<(), String> {
-    tracing::info!("Command: approve_automation_attempt (id: {})", attempt_id);
-
-    let manager = state.database.automation_manager();
-    manager
-        .approve_attempt(attempt_id)
-        .await
-        .map_err(|e| user_friendly_error("Failed to approve attempt", e))
-}
-
-/// Cancel an automation attempt
-#[tauri::command]
-pub(crate) async fn cancel_automation_attempt(
-    attempt_id: i64,
-    state: State<'_, AppState>,
-) -> Result<(), String> {
-    tracing::info!("Command: cancel_automation_attempt (id: {})", attempt_id);
-
-    let manager = state.database.automation_manager();
-    manager
-        .update_status(
-            attempt_id,
-            crate::application::automation::AutomationStatus::Cancelled,
-            Some("Cancelled by user"),
-        )
-        .await
-        .map_err(|e| user_friendly_error("Failed to cancel attempt", e))
-}
-
-/// Get pending automation attempts (approved and ready to process)
-#[tauri::command]
-pub(crate) async fn get_pending_attempts(
-    limit: Option<usize>,
-    state: State<'_, AppState>,
-) -> Result<Vec<AttemptResponse>, String> {
-    tracing::info!("Command: get_pending_attempts");
-
-    let limit = validate_optional_command_limit_usize(limit, 10)?;
-    let manager = state.database.automation_manager();
-    match manager.get_pending_attempts(limit).await {
-        Ok(attempts) => Ok(attempts.into_iter().map(AttemptResponse::from).collect()),
-        Err(e) => Err(user_friendly_error("Failed to get pending attempts", e)),
-    }
-}
 
 /// Get automation statistics
 #[tauri::command]
@@ -355,71 +335,8 @@ pub(crate) async fn detect_ats_platform(url: String) -> Result<AtsDetectionRespo
     })
 }
 
-/// Detect ATS platform from HTML content
-#[tauri::command]
-pub(crate) async fn detect_ats_from_html(html: String) -> Result<String, String> {
-    tracing::info!("Command: detect_ats_from_html");
-
-    let platform = AtsDetector::detect_from_html(&html);
-    Ok(platform.as_str().to_string())
-}
-
 #[cfg(test)]
 mod tests;
-
-mod answer_learning;
-
-use answer_learning::{AnswerStatisticsResponse, AnswerSuggestionResponse};
-
-#[tauri::command]
-pub(crate) async fn get_suggested_answers(
-    question: String,
-    limit: Option<usize>,
-    state: State<'_, AppState>,
-) -> Result<Vec<AnswerSuggestionResponse>, String> {
-    let limit = validate_optional_command_limit_usize(limit, 5)?;
-    answer_learning::get_suggested_answers(question, Some(limit), state).await
-}
-
-#[tauri::command]
-pub(crate) async fn record_answer_usage(
-    screening_answer_id: Option<i64>,
-    question_text: String,
-    answer_filled: String,
-    was_modified: bool,
-    modified_to: Option<String>,
-    job_hash: Option<String>,
-    application_attempt_id: Option<i64>,
-    state: State<'_, AppState>,
-) -> Result<(), String> {
-    answer_learning::record_answer_usage(
-        screening_answer_id,
-        question_text,
-        answer_filled,
-        was_modified,
-        modified_to,
-        job_hash,
-        application_attempt_id,
-        state,
-    )
-    .await
-}
-
-#[tauri::command]
-pub(crate) async fn get_answer_statistics(
-    pattern: String,
-    state: State<'_, AppState>,
-) -> Result<Option<AnswerStatisticsResponse>, String> {
-    answer_learning::get_answer_statistics(pattern, state).await
-}
-
-#[tauri::command]
-pub(crate) async fn clear_answer_history(
-    pattern: Option<String>,
-    state: State<'_, AppState>,
-) -> Result<usize, String> {
-    answer_learning::clear_answer_history(pattern, state).await
-}
 
 #[cfg(test)]
 mod response_tests;

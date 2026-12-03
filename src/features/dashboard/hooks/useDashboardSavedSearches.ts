@@ -1,5 +1,4 @@
-// Dashboard Saved Searches Hook
-// Manages saved search CRUD operations
+// Loads, saves, applies and deletes dashboard saved searches, with undo for deletes.
 
 import { useState, useEffect, useCallback } from "react";
 import type {
@@ -177,6 +176,8 @@ export function useDashboardSavedSearches() {
         logContext: "Delete saved search"
       });
       setSavedSearches(prev => prev.filter((s) => s.id !== id));
+      // Undo recreates the search under a new id, so redo must delete that id.
+      let currentId = id;
 
       // Push undoable action
       pushAction({
@@ -192,11 +193,13 @@ export function useDashboardSavedSearches() {
             id: result.id,
             createdAt: result.createdAt,
           };
+          currentId = result.id;
           setSavedSearches(prev => [restoredSearch, ...prev]);
         },
         redo: async () => {
-          await invoke('delete_saved_search', { id });
-          setSavedSearches(prev => prev.filter((s) => s.id !== id));
+          const restoredId = currentId;
+          await invoke('delete_saved_search', { id: restoredId });
+          setSavedSearches(prev => prev.filter((s) => s.id !== restoredId));
         },
       });
     } catch {

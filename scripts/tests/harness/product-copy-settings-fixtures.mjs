@@ -1,3 +1,5 @@
+// Lists fixture paths and writers shared by the settings product-copy tests.
+
 export const technicalFirstSettingsPaths = [
       "README.md",
       "docs/features/browser-import.md",
@@ -9,7 +11,6 @@ export const technicalFirstSettingsPaths = [
       "docs/features/smart-scoring.md",
       "docs/user/DEEP_LINKS.md",
       "docs/user/QUICK_START.md",
-      "crates/jobsentinel-assistance/src/automation/error.rs",
       "crates/jobsentinel-documents/src/ats_analyzer.rs",
       "crates/jobsentinel-sources/src/scrapers/error.rs",
       "src/features/applications/AnalyticsPanel.tsx",

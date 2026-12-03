@@ -185,7 +185,7 @@ unprefixed snake-case key, such as `slack_webhook`.
 ```text
 React settings and setup UI
   invoke("store_credential", { key, value })
-  invoke("delete_credential", { key })
+  invoke("store_credential", { key, value: "" }) deletes a saved value
   no passive secret checks on Settings open
   invoke("has_credential", { key }) only for explicit diagnostics or user action
   invoke("get_credential_status") only for diagnostics
@@ -292,9 +292,6 @@ unlock failures. Passphrase status also reads SQLite metadata only.
 pub async fn store_credential(key: String, value: String) -> Result<(), String>;
 
 #[tauri::command]
-pub async fn delete_credential(key: String) -> Result<(), String>;
-
-#[tauri::command]
 pub async fn has_credential(key: String) -> Result<bool, String>;
 
 #[tauri::command]
@@ -398,7 +395,8 @@ attempted action fails because secure storage could not be unlocked.
 - Credential command logs use parsed allowlisted key names only. Invalid key
   errors stay generic and do not echo caller input.
 - Legacy LinkedIn session values are not accepted for new storage. Existing
-  legacy entries can be deleted and are redacted from logs and debug reports.
+  legacy vault entries are deleted by migration 36, and the keys stay redacted
+  from logs and debug reports.
 
 Non-sensitive config remains in `config.json`, including job titles, keywords,
 locations, alert thresholds, company URLs, and search query settings.

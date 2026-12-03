@@ -24,6 +24,20 @@ pub enum ApplicationStatus {
     Withdrawn,
 }
 
+impl ApplicationStatus {
+    /// Closed outcomes; the SQL and TypeScript status lists mirror this set.
+    pub fn is_terminal(self) -> bool {
+        matches!(
+            self,
+            Self::OfferAccepted
+                | Self::OfferRejected
+                | Self::Rejected
+                | Self::Ghosted
+                | Self::Withdrawn
+        )
+    }
+}
+
 impl fmt::Display for ApplicationStatus {
     #[inline]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -194,6 +208,53 @@ impl FromStr for InterviewType {
     }
 }
 
+impl InterviewType {
+    /// Value accepted by the interviews schema; `Other` is stored as NULL.
+    pub fn stored_value(self) -> Option<&'static str> {
+        match self {
+            InterviewType::Phone => Some("phone_interview"),
+            InterviewType::Screening => Some("screening_call"),
+            InterviewType::Technical => Some("technical_interview"),
+            InterviewType::Behavioral => Some("behavioral"),
+            InterviewType::Onsite => Some("onsite"),
+            InterviewType::Final => Some("final_round"),
+            InterviewType::Other => None,
+        }
+    }
+
+    /// Reads a schema value back into the renderer-facing type.
+    pub fn from_stored_value(value: Option<&str>) -> Self {
+        match value {
+            Some("phone_interview") => InterviewType::Phone,
+            Some("screening_call") => InterviewType::Screening,
+            Some("technical_interview" | "system_design") => InterviewType::Technical,
+            Some("behavioral") => InterviewType::Behavioral,
+            Some("onsite") => InterviewType::Onsite,
+            Some("final_round") => InterviewType::Final,
+            _ => InterviewType::Other,
+        }
+    }
+}
+
+/// Post-interview signal strength recorded with a debrief.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum InterviewOutcome {
+    Passed,
+    Pending,
+    Failed,
+}
+
+impl InterviewOutcome {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            InterviewOutcome::Passed => "passed",
+            InterviewOutcome::Pending => "pending",
+            InterviewOutcome::Failed => "failed",
+        }
+    }
+}
+
 /// Interview with job details (for display)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InterviewWithJob {
@@ -215,7 +276,7 @@ pub struct InterviewWithJob {
 }
 
 /// Pending reminder with job details
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, sqlx::FromRow)]
 pub struct PendingReminder {
     pub id: i64,
     pub application_id: i64,

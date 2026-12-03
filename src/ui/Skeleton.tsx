@@ -1,3 +1,5 @@
+// Loading skeleton primitive and the page-level dashboard and resume skeletons.
+
 import { memo } from "react";
 
 interface SkeletonProps {
@@ -56,25 +58,8 @@ export const Skeleton = memo(function Skeleton({
   );
 });
 
-// Skeleton variants for common use cases
-export const SkeletonCard = memo(function SkeletonCard() {
-  return (
-    <div className="p-6 bg-white dark:bg-surface-800 rounded-card border border-surface-100 dark:border-surface-700">
-      <div className="flex gap-4">
-        <Skeleton variant="circular" width={48} height={48} />
-        <div className="flex-1">
-          <Skeleton width="60%" height={20} className="mb-2" />
-          <Skeleton width="40%" height={16} />
-        </div>
-      </div>
-      <div className="mt-4">
-        <Skeleton lines={3} />
-      </div>
-    </div>
-  );
-});
-
-export const SkeletonJobCard = memo(function SkeletonJobCard() {
+// Building blocks for DashboardSkeleton
+const SkeletonJobCard = memo(function SkeletonJobCard() {
   return (
     <div className="p-5 bg-white dark:bg-surface-800 rounded-card border border-surface-100 dark:border-surface-700">
       <div className="flex gap-4">
@@ -94,7 +79,7 @@ export const SkeletonJobCard = memo(function SkeletonJobCard() {
   );
 });
 
-export const SkeletonStatCard = memo(function SkeletonStatCard() {
+const SkeletonStatCard = memo(function SkeletonStatCard() {
   return (
     <div className="p-6 bg-white dark:bg-surface-800 rounded-card border border-surface-100 dark:border-surface-700">
       <div className="flex items-center justify-between">
@@ -108,7 +93,7 @@ export const SkeletonStatCard = memo(function SkeletonStatCard() {
   );
 });
 
-export const SkeletonJobList = memo(function SkeletonJobList({ count = 5 }: { count?: number }) {
+const SkeletonJobList = memo(function SkeletonJobList({ count = 5 }: { count?: number }) {
   return (
     <div className="space-y-3">
       {Array.from({ length: count }).map((_, i) => (

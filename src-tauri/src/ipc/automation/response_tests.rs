@@ -1,8 +1,7 @@
+//! Tests that application profile and screening responses hide private paths and answers.
+
 use super::*;
-use crate::application::automation::{
-    AnswerSource, AnswerStatistics, AnswerSuggestion, ApplicationProfile, ModificationExample,
-    ScreeningAnswer,
-};
+use crate::application::automation::{ApplicationProfile, ScreeningAnswer};
 
 fn profile_with_resume_path(path: Option<String>) -> ApplicationProfile {
     ApplicationProfile {
@@ -196,81 +195,4 @@ fn application_profile_response_shows_resume_name_without_token_prefix() {
     );
     assert!(!json.contains("7d9d16a1"));
     assert!(!json.contains("managed/application-resumes"));
-}
-
-#[test]
-fn answer_statistics_response_omits_raw_answer_history() {
-    let modified_at = chrono::DateTime::parse_from_rfc3339("2026-06-01T12:00:00Z")
-        .unwrap()
-        .with_timezone(&chrono::Utc);
-    let stats = AnswerStatistics {
-        pattern: "(?i)salary|compensation".to_string(),
-        answer: "My salary floor is 120000".to_string(),
-        times_used: 3,
-        times_modified: 1,
-        modification_rate: 1.0 / 3.0,
-        confidence_score: 0.75,
-        last_used_at: Some(modified_at),
-        created_at: modified_at,
-        recent_modifications: vec![ModificationExample {
-            original_answer: "Expected salary 110000".to_string(),
-            modified_to: "Expected salary 120000".to_string(),
-            question_text: "What salary range do you need?".to_string(),
-            modified_at,
-        }],
-    };
-
-    let response = AnswerStatisticsResponse::from(stats);
-    let json = serde_json::to_string(&response).unwrap();
-
-    assert_eq!(response.times_used, 3);
-    assert_eq!(response.recent_modifications[0].before_chars, 22);
-    assert_eq!(response.recent_modifications[0].after_chars, 22);
-    assert_eq!(response.recent_modifications[0].question_chars, 30);
-    assert!(!json.contains("salary|compensation"));
-    assert!(!json.contains("salary floor"));
-    assert!(!json.contains("Expected salary"));
-    assert!(!json.contains("What salary range"));
-    assert!(!json.contains("originalAnswer"));
-    assert!(!json.contains("modifiedTo"));
-    assert!(!json.contains("questionText"));
-}
-
-#[test]
-fn answer_suggestion_source_omits_raw_patterns_and_history_questions() {
-    let manual = AnswerSuggestion {
-        answer: "Yes".to_string(),
-        confidence: 0.9,
-        source: AnswerSource::Manual {
-            pattern: "(?i)authorized.*work".to_string(),
-            answer_id: 7,
-        },
-        times_used: 2,
-        times_modified: 0,
-        last_used_days_ago: Some(1),
-        modification_rate: 0.0,
-    };
-    let historical = AnswerSuggestion {
-        answer: "Expected salary 120000".to_string(),
-        confidence: 0.6,
-        source: AnswerSource::Historical {
-            original_question: "What salary range do you need?".to_string(),
-        },
-        times_used: 1,
-        times_modified: 0,
-        last_used_days_ago: None,
-        modification_rate: 0.0,
-    };
-
-    let manual_json = serde_json::to_string(&AnswerSuggestionResponse::from(manual)).unwrap();
-    let historical_json =
-        serde_json::to_string(&AnswerSuggestionResponse::from(historical)).unwrap();
-
-    assert!(manual_json.contains("\"type\":\"manual\""));
-    assert!(manual_json.contains("\"answerId\":7"));
-    assert!(!manual_json.contains("authorized"));
-    assert!(!manual_json.contains("pattern"));
-    assert!(historical_json.contains("\"type\":\"historical\""));
-    assert!(!historical_json.contains("originalQuestion"));
-    assert!(!historical_json.contains("What salary range"));
 }

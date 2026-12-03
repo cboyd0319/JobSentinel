@@ -23,8 +23,6 @@ import type { CompanyResearchPanelProps } from "../shared/companyResearch";
 import { StartupRecovery } from "./StartupRecovery";
 import { NativeFileDropReview } from "./NativeFileDropReview";
 
-export { StartupRecovery } from "./StartupRecovery";
-
 // Lazy load pages for better initial load performance
 const SetupWizard = lazy(() => import("../features/onboarding"));
 const Dashboard = lazy(() => import("../features/dashboard"));
@@ -192,6 +190,7 @@ function App() {
     return (
       <ErrorBoundary>
         <SkipToContent />
+        <NativeFileDropReview />
         <div className="min-h-screen" id="main-content" tabIndex={-1}>
           <Suspense
             fallback={<PageLoader message="Getting JobSentinel ready..." />}
@@ -237,10 +236,17 @@ function App() {
                     renderApplicationAssistAction={(
                       job,
                       onOpenApplicationAssist,
+                      onOpenJob,
                     ) => (
                       <Suspense fallback={null}>
                         <div className="flex flex-wrap items-center gap-2">
-                          {job.hash && <OpportunityCaseAction jobHash={job.hash} />}
+                          {job.hash && (
+                            <OpportunityCaseAction
+                              jobHash={job.hash}
+                              jobUrl={job.url}
+                              onOpenJob={onOpenJob}
+                            />
+                          )}
                           <ApplyButton
                             job={{
                               id: job.id,

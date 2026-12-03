@@ -24,7 +24,7 @@ pub(super) async fn load_database_key(
 ) -> Result<Zeroizing<String>, sqlx::Error> {
     #[cfg(test)]
     {
-        return test_key::load(create_if_missing).ok_or_else(database_encryption_error);
+        test_key::load(create_if_missing).ok_or_else(database_encryption_error)
     }
 
     #[cfg(not(test))]

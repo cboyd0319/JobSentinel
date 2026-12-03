@@ -187,22 +187,6 @@ impl Database {
     /// Closes all shared SQLx handles before snapshotting. The owner lock stays held by `self`.
     /// Caller must exclude filesystem/component writers first and retain `self` through handoff.
     /// Any error after pool closure requires restart; this does not authorize an installer.
-    pub async fn prepare_update_snapshot(
-        &self,
-        source_version: &str,
-        target_version: &str,
-        package_sha256: &str,
-    ) -> Result<PreparedUpdate, sqlx::Error> {
-        self.prepare_update_snapshot_inner(
-            source_version,
-            target_version,
-            package_sha256,
-            None,
-            None,
-        )
-        .await
-    }
-
     /// Caller supplies release metadata already authenticated against compiled publisher trust.
     pub async fn prepare_signed_update_snapshot(
         &self,

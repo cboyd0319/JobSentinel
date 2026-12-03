@@ -1,3 +1,5 @@
+<!-- Defines the recurring cleanup routine that keeps docs, plans, and debt current. -->
+
 # Entropy Control
 
 Agents amplify existing repo patterns. Bad patterns spread unless the harness
@@ -29,7 +31,7 @@ Weekly or before release:
 
 1. Run full docs and harness checks.
 2. Search for stale version and test-count claims.
-3. Review open plans in `docs/plans/active/`.
+3. Review the active plan that `docs/plans/index.json` selects.
 4. Promote repeated manual review comments into a sensor.
 5. Retire completed plans.
 

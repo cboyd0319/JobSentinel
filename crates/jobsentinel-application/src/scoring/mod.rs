@@ -1,11 +1,4 @@
-//! Job Scoring Engine
-//!
-//! Multi-factor scoring algorithm with configurable weights:
-//! - Skills: 40% (default)
-//! - Salary: 25% (default)
-//! - Location: 20% (default)
-//! - Company: 10% (default)
-//! - Recency: 5% (default)
+//! Scores jobs against user configuration with weighted skills, salary, location, company, and recency factors.
 
 mod cache;
 mod company_normalization;
@@ -14,18 +7,17 @@ mod remote;
 mod synonyms;
 
 pub use cache::{
-    clear_score_cache, get_cached_score, invalidate_job, invalidate_resume, score_cache_stats,
-    set_cached_score, ScoreCacheKey, ScoreCacheStats,
+    clear_score_cache, get_cached_score, score_cache_stats, set_cached_score, ScoreCacheKey,
+    ScoreCacheStats,
 };
-pub use jobsentinel_domain::ScoringConfig;
 pub use jobsentinel_intelligence::{JobScore, ScoreBreakdown};
-pub use remote::{detect_remote_status, score_remote_match, RemoteStatus, UserRemotePreference};
+pub use remote::{detect_remote_status, RemoteStatus};
 pub use synonyms::SynonymMap;
 
 use crate::config::Config;
 use chrono::Utc;
 use company_normalization::company_suffix_patterns;
-use jobsentinel_domain::Job;
+use jobsentinel_domain::{Job, ScoringConfig};
 use jobsentinel_storage::Database;
 use std::sync::Arc;
 use tracing::debug;
@@ -67,6 +59,9 @@ pub(crate) fn normalize_company_name(name: &str) -> String {
 pub(crate) fn fuzzy_match_company(job_company: &str, config_company: &str) -> bool {
     let normalized_job = normalize_company_name(job_company);
     let normalized_config = normalize_company_name(config_company);
+    if normalized_job.is_empty() || normalized_config.is_empty() {
+        return false;
+    }
     if normalized_job == normalized_config {
         return true;
     }
@@ -105,12 +100,6 @@ impl ScoringEngine {
             synonym_map: SynonymMap::new(),
             database: Some(database),
         }
-    }
-
-    /// Get the current scoring configuration
-    #[must_use]
-    pub const fn scoring_config(&self) -> &ScoringConfig {
-        &self.scoring_config
     }
 
     /// Score a job
@@ -183,13 +172,9 @@ impl ScoringEngine {
         let raw_total =
             skills_score.0 + salary_score.0 + location_score.0 + company_score.0 + recency_score.0;
 
+        // Salary and preferred-company bonuses can legitimately push the sum above 1.0.
         let total = if raw_total > 1.0 {
-            tracing::warn!(
-                "Job score {} exceeded 1.0 ({:.4}), clamping. This may indicate a scoring bug.",
-                job_id,
-                raw_total
-            );
-            raw_total.clamp(0.0, 1.0)
+            1.0
         } else if raw_total < 0.0 {
             tracing::warn!(
                 "Job score {} was negative ({:.4}), clamping. This may indicate a scoring bug.",
@@ -289,8 +274,10 @@ impl ScoringEngine {
             }
         };
 
-        // Match resume to job
-        let match_result = matcher.match_resume_to_job(resume.id, &job.hash).await?;
+        // Match in memory: scheduled jobs are scored before they are saved.
+        let match_result = matcher
+            .preview_resume_match(resume.id, &job.hash, &description_text)
+            .await?;
 
         // Calculate score based on match result
         let resume_match_score = match_result.overall_match_score;

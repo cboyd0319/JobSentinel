@@ -1,3 +1,4 @@
+// Detects path-keyed source-quality regressions such as unsafe JSON parsing, suppressions, and glyph markers.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -17,12 +18,6 @@ const storageJsonParserPaths = new Set([
   "src/features/applications/analyticsPanelModel.ts",
   "src/features/resumes/builder/AtsLiveScorePanel.tsx",
   "src/features/resumes/shared/resumeJobContext.ts",
-]);
-
-const staticCompanyFallbackPaths = new Set([
-  "src/features/company-research/internal/directory/digitalEmployers.ts",
-  "src/features/company-research/internal/directory/serviceAndPublicEmployers.ts",
-  "src/features/company-research/internal/directory/specializedEmployers.ts",
 ]);
 
 const settingsCredentialPaths = new Set([
@@ -277,14 +272,6 @@ export function hasUnsafeStorageJsonParsing(root, path) {
     !/function\s+isCacheEntry/.test(text) ||
     !/function\s+isCompanyInfo/.test(text)
   );
-}
-
-export function hasStaticCompanyRatingFallback(root, path) {
-  if (!staticCompanyFallbackPaths.has(path)) {
-    return false;
-  }
-
-  return /\bglassdoorRating\s*:/.test(readFileSync(join(root, path), "utf8"));
 }
 
 export function hasFrontendFileUrlResumeImport(root, path) {

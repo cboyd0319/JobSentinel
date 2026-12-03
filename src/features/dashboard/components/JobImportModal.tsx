@@ -8,6 +8,7 @@ import { invalidateCacheByCommand, invoke } from "../../../platform/tauri";
 import {
   isPolicyBlockedAutomationUrl,
   isRestrictedJobSourceUrl,
+  isVisibleCaptureBlockedUrl,
   RESTRICTED_JOB_SOURCE_WARNING,
 } from "../../../shared/restrictedSourceTaxonomy";
 import { isValidJobUrl } from "../jobUrlValidation";
@@ -16,6 +17,7 @@ import {
   formatMissingDetails,
   fullJobLinkMessage,
   getSafeJobImportError,
+  policyBlockedCaptureMessage,
   policyBlockedPastedLinkMessage,
   publicJobLinkMessage,
   secureJobLinkMessage,
@@ -46,6 +48,9 @@ export function JobImportModal({
 
   const toast = useToast();
   const policyBlockedAutomation = isPolicyBlockedAutomationUrl(url.trim());
+  const policyBlockedMessage = isVisibleCaptureBlockedUrl(url.trim())
+    ? policyBlockedCaptureMessage
+    : policyBlockedPastedLinkMessage;
   const needsRestrictedSourceGate =
     !policyBlockedAutomation && isRestrictedJobSourceUrl(url.trim());
 
@@ -70,7 +75,7 @@ export function JobImportModal({
     }
 
     if (policyBlockedAutomation) {
-      setError(policyBlockedPastedLinkMessage);
+      setError(policyBlockedMessage);
       return;
     }
 
@@ -139,6 +144,7 @@ export function JobImportModal({
     url,
     toast,
     policyBlockedAutomation,
+    policyBlockedMessage,
     needsRestrictedSourceGate,
     restrictedSourceAcknowledged,
   ]);
@@ -244,7 +250,7 @@ export function JobImportModal({
             role="alert"
             className="rounded-lg border-2 border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-900 dark:border-amber-700 dark:bg-amber-900/25 dark:text-amber-100"
           >
-            {policyBlockedPastedLinkMessage}
+            {policyBlockedMessage}
           </div>
         ) : needsRestrictedSourceGate ? (
           <div className="rounded-lg border-2 border-amber-300 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-900/25">

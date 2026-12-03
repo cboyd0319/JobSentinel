@@ -1,3 +1,6 @@
+//! Covers required availability and shift constraints in ATS requirement review.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::sample_resume;
 use crate::{AtsAnalyzer, HardConstraintCategory, RequirementMatchState};
 

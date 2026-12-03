@@ -1,3 +1,5 @@
+//! Defines serialized alert channel settings and redacts channel secrets from debug output.
+
 use jobsentinel_security::redacted_secret_for_debug;
 use serde::{Deserialize, Serialize};
 use std::fmt;
@@ -178,10 +180,6 @@ pub struct DesktopConfig {
     /// Show desktop notifications even if app is focused
     #[serde(default)]
     pub show_when_focused: bool,
-
-    /// Play sound with notifications
-    #[serde(default = "default_play_sound")]
-    pub play_sound: bool,
 }
 
 const fn default_smtp_port() -> u16 {
@@ -194,8 +192,4 @@ const fn default_use_starttls() -> bool {
 
 const fn default_desktop_enabled() -> bool {
     true
-}
-
-const fn default_play_sound() -> bool {
-    false
 }

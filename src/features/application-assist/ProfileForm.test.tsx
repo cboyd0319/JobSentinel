@@ -1,3 +1,4 @@
+// Tests the Application Assist profile form loading, validation, saving and review pace.
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -296,9 +297,10 @@ describe("ProfileForm resume privacy", () => {
     expect(screen.getByText("Review Pace")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Use a pace you can review carefully. JobSentinel never submits applications for you.",
+        "After this many prepared forms in a day, Prepare Form waits until tomorrow. JobSentinel never submits applications for you.",
       ),
     ).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: /ask me before each form/i })).not.toBeInTheDocument();
     expect(within(reviewPace).getByRole("option", { name: "3" })).toBeInTheDocument();
     expect(within(reviewPace).getByRole("option", { name: "15" })).toBeInTheDocument();
     expect(within(reviewPace).queryByRole("option", { name: "50" })).not.toBeInTheDocument();

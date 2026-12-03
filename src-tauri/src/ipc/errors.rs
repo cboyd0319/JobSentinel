@@ -1,6 +1,4 @@
-//! User-friendly error messages for Tauri commands
-//!
-//! Converts internal errors to actionable user-facing messages.
+//! Converts internal Tauri command errors to actionable user-facing messages.
 
 use std::fmt::Display;
 
@@ -229,6 +227,14 @@ fn plain_context(context: &str) -> &str {
     }
 }
 
+/// Macro to simplify error mapping in commands
+#[macro_export]
+macro_rules! map_err_friendly {
+    ($context:expr) => {
+        |e| $crate::ipc::errors::user_friendly_error($context, e)
+    };
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -284,12 +290,4 @@ mod tests {
         assert!(!certificate.contains(&["SSL", "certificate", "error"].join(" ")));
         assert!(!timeout.contains(&["Connection", "Error"].join(" ")));
     }
-}
-
-/// Macro to simplify error mapping in commands
-#[macro_export]
-macro_rules! map_err_friendly {
-    ($context:expr) => {
-        |e| $crate::ipc::errors::user_friendly_error($context, e)
-    };
 }

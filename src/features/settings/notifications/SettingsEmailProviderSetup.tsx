@@ -1,3 +1,4 @@
+/** Renders email service presets and the matching app-password guidance. */
 import {
   EMAIL_PROVIDER_TEMPLATES,
   type EmailProvider,
@@ -53,8 +54,7 @@ export function SettingsEmailProviderSetup({
         {EMAIL_PROVIDER_TEMPLATES[emailProvider].hint}
         {emailProvider === "gmail" && (
           <>
-            {" "}
-            —{" "}
+            .{" "}
             <a
               href="https://myaccount.google.com/apppasswords"
               target="_blank"
@@ -67,8 +67,7 @@ export function SettingsEmailProviderSetup({
         )}
         {emailProvider === "yahoo" && (
           <>
-            {" "}
-            —{" "}
+            .{" "}
             <a
               href="https://login.yahoo.com/account/security"
               target="_blank"

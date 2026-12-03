@@ -1,4 +1,4 @@
-//! Configuration validation logic
+//! Validates configuration values and collects every field error for the caller.
 
 mod alerts;
 mod external_ai;
@@ -40,16 +40,6 @@ fn validate_core_settings(config: &Config, errors: &mut ValidationErrors) {
             config.immediate_alert_threshold,
             Some(0.0),
             Some(1.0),
-        ));
-    }
-
-    // Validate scraping interval (must be at least 1 hour, max 168 hours/1 week)
-    if config.scraping_interval_hours < 1 || config.scraping_interval_hours > 168 {
-        errors.add(ValidationError::out_of_range(
-            "scraping_interval_hours",
-            config.scraping_interval_hours,
-            Some(1_u64),
-            Some(168_u64),
         ));
     }
 
@@ -128,140 +118,62 @@ fn validate_salary(config: &Config, errors: &mut ValidationErrors) {
 
 /// Validate lists (title allowlist/blocklist, keywords, companies)
 fn validate_lists(config: &Config, errors: &mut ValidationErrors) {
-    const MAX_TITLE_LENGTH: usize = 200;
-    const MAX_KEYWORD_LENGTH: usize = 100;
-    const MAX_ARRAY_SIZE: usize = 500;
-    const MAX_COMPANY_NAME_LENGTH: usize = 200;
+    const TITLE_MAX: usize = 200;
+    const KEYWORD_MAX: usize = 100;
+    const COMPANY_MAX: usize = 200;
 
-    // Validate title allowlist
-    if config.title_allowlist.len() > MAX_ARRAY_SIZE {
-        errors.add(ValidationError::too_many_elements(
-            "title_allowlist",
-            config.title_allowlist.len(),
-            MAX_ARRAY_SIZE,
-        ));
-    }
-    for (i, title) in config.title_allowlist.iter().enumerate() {
-        if title.is_empty() {
-            errors.add(ValidationError::empty_string(format!(
-                "title_allowlist[{}]",
-                i
-            )));
-        } else if title.len() > MAX_TITLE_LENGTH {
-            errors.add(ValidationError::too_long(
-                format!("title_allowlist[{}]", i),
-                title.len(),
-                MAX_TITLE_LENGTH,
-            ));
-        }
-    }
-
-    // Validate title blocklist
-    if config.title_blocklist.len() > MAX_ARRAY_SIZE {
-        errors.add(ValidationError::too_many_elements(
-            "title_blocklist",
-            config.title_blocklist.len(),
-            MAX_ARRAY_SIZE,
-        ));
-    }
-    for (i, title) in config.title_blocklist.iter().enumerate() {
-        if title.len() > MAX_TITLE_LENGTH {
-            errors.add(ValidationError::too_long(
-                format!("title_blocklist[{}]", i),
-                title.len(),
-                MAX_TITLE_LENGTH,
-            ));
-        }
-    }
-
-    // Validate keywords boost
-    if config.keywords_boost.len() > MAX_ARRAY_SIZE {
-        errors.add(ValidationError::too_many_elements(
-            "keywords_boost",
-            config.keywords_boost.len(),
-            MAX_ARRAY_SIZE,
-        ));
-    }
-    for (i, keyword) in config.keywords_boost.iter().enumerate() {
-        if keyword.is_empty() {
-            errors.add(ValidationError::empty_string(format!(
-                "keywords_boost[{}]",
-                i
-            )));
-        } else if keyword.len() > MAX_KEYWORD_LENGTH {
-            errors.add(ValidationError::too_long(
-                format!("keywords_boost[{}]", i),
-                keyword.len(),
-                MAX_KEYWORD_LENGTH,
-            ));
-        }
-    }
-
-    // Validate keywords exclude
-    if config.keywords_exclude.len() > MAX_ARRAY_SIZE {
-        errors.add(ValidationError::too_many_elements(
+    for (field, values, max_length, allow_empty) in [
+        ("title_allowlist", &config.title_allowlist, TITLE_MAX, false),
+        ("title_blocklist", &config.title_blocklist, TITLE_MAX, true),
+        ("keywords_boost", &config.keywords_boost, KEYWORD_MAX, false),
+        (
             "keywords_exclude",
-            config.keywords_exclude.len(),
-            MAX_ARRAY_SIZE,
-        ));
-    }
-    for (i, keyword) in config.keywords_exclude.iter().enumerate() {
-        if keyword.is_empty() {
-            errors.add(ValidationError::empty_string(format!(
-                "keywords_exclude[{}]",
-                i
-            )));
-        } else if keyword.len() > MAX_KEYWORD_LENGTH {
-            errors.add(ValidationError::too_long(
-                format!("keywords_exclude[{}]", i),
-                keyword.len(),
-                MAX_KEYWORD_LENGTH,
-            ));
-        }
-    }
-
-    // Validate preferred companies.
-    if config.preferred_companies.len() > MAX_ARRAY_SIZE {
-        errors.add(ValidationError::too_many_elements(
+            &config.keywords_exclude,
+            KEYWORD_MAX,
+            false,
+        ),
+        (
             "preferred_companies",
-            config.preferred_companies.len(),
-            MAX_ARRAY_SIZE,
-        ));
-    }
-    for (i, company) in config.preferred_companies.iter().enumerate() {
-        if company.is_empty() {
-            errors.add(ValidationError::empty_string(format!(
-                "preferred_companies[{}]",
-                i
-            )));
-        } else if company.len() > MAX_COMPANY_NAME_LENGTH {
-            errors.add(ValidationError::too_long(
-                format!("preferred_companies[{}]", i),
-                company.len(),
-                MAX_COMPANY_NAME_LENGTH,
-            ));
-        }
-    }
-
-    // Validate blocked companies.
-    if config.blocked_companies.len() > MAX_ARRAY_SIZE {
-        errors.add(ValidationError::too_many_elements(
+            &config.preferred_companies,
+            COMPANY_MAX,
+            false,
+        ),
+        (
             "blocked_companies",
-            config.blocked_companies.len(),
+            &config.blocked_companies,
+            COMPANY_MAX,
+            false,
+        ),
+    ] {
+        validate_string_list(errors, field, values, max_length, allow_empty);
+    }
+}
+
+/// Validate list size and each entry's length, rejecting empty entries unless allowed.
+fn validate_string_list(
+    errors: &mut ValidationErrors,
+    field: &str,
+    values: &[String],
+    max_length: usize,
+    allow_empty: bool,
+) {
+    const MAX_ARRAY_SIZE: usize = 500;
+
+    if values.len() > MAX_ARRAY_SIZE {
+        errors.add(ValidationError::too_many_elements(
+            field,
+            values.len(),
             MAX_ARRAY_SIZE,
         ));
     }
-    for (i, company) in config.blocked_companies.iter().enumerate() {
-        if company.is_empty() {
-            errors.add(ValidationError::empty_string(format!(
-                "blocked_companies[{}]",
-                i
-            )));
-        } else if company.len() > MAX_COMPANY_NAME_LENGTH {
+    for (i, value) in values.iter().enumerate() {
+        if value.is_empty() && !allow_empty {
+            errors.add(ValidationError::empty_string(format!("{field}[{i}]")));
+        } else if value.len() > max_length {
             errors.add(ValidationError::too_long(
-                format!("blocked_companies[{}]", i),
-                company.len(),
-                MAX_COMPANY_NAME_LENGTH,
+                format!("{field}[{i}]"),
+                value.len(),
+                max_length,
             ));
         }
     }
@@ -269,45 +181,13 @@ fn validate_lists(config: &Config, errors: &mut ValidationErrors) {
 
 /// Validate location preferences
 fn validate_location(config: &Config, errors: &mut ValidationErrors) {
-    const MAX_CITY_LENGTH: usize = 100;
-    const MAX_STATE_LENGTH: usize = 50;
     const MAX_COUNTRY_LENGTH: usize = 50;
-    const MAX_ARRAY_SIZE: usize = 500;
 
-    // Validate cities
-    if config.location_preferences.cities.len() > MAX_ARRAY_SIZE {
-        errors.add(ValidationError::too_many_elements(
-            "location_preferences.cities",
-            config.location_preferences.cities.len(),
-            MAX_ARRAY_SIZE,
-        ));
-    }
-    for (i, city) in config.location_preferences.cities.iter().enumerate() {
-        if city.len() > MAX_CITY_LENGTH {
-            errors.add(ValidationError::too_long(
-                format!("location_preferences.cities[{}]", i),
-                city.len(),
-                MAX_CITY_LENGTH,
-            ));
-        }
-    }
-
-    // Validate states
-    if config.location_preferences.states.len() > MAX_ARRAY_SIZE {
-        errors.add(ValidationError::too_many_elements(
-            "location_preferences.states",
-            config.location_preferences.states.len(),
-            MAX_ARRAY_SIZE,
-        ));
-    }
-    for (i, state) in config.location_preferences.states.iter().enumerate() {
-        if state.len() > MAX_STATE_LENGTH {
-            errors.add(ValidationError::too_long(
-                format!("location_preferences.states[{}]", i),
-                state.len(),
-                MAX_STATE_LENGTH,
-            ));
-        }
+    let location = &config.location_preferences;
+    let cities = ("location_preferences.cities", &location.cities, 100);
+    let states = ("location_preferences.states", &location.states, 50);
+    for (field, values, max_length) in [cities, states] {
+        validate_string_list(errors, field, values, max_length, true);
     }
 
     // Validate country

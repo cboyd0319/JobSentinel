@@ -1,7 +1,6 @@
 //! Core application tracking functionality
 
 use super::types::*;
-use crate::sqlite_time::parse_sqlite_datetime;
 use anyhow::Result;
 use chrono::Utc;
 use serde_json::Value as JsonValue;
@@ -39,38 +38,31 @@ impl ApplicationTracker {
     }
 
     /// Get application by ID
+    #[cfg(any(test, feature = "test-support"))]
     pub async fn get_application(&self, application_id: i64) -> Result<Application> {
-        let row = sqlx::query!(
-            r#"
-            SELECT id, job_hash, status, applied_at, last_contact, next_followup,
-                   notes, recruiter_name, recruiter_email, recruiter_phone,
-                   salary_expectation, created_at, updated_at
-            FROM applications
-            WHERE id = ?
-            "#,
-            application_id
-        )
-        .fetch_one(&self.db)
-        .await?;
-
+        use crate::sqlite_time::parse_sqlite_datetime;
+        let row = sqlx::query("SELECT * FROM applications WHERE id = ?")
+            .bind(application_id)
+            .fetch_one(&self.db)
+            .await?;
+        let time = |column: &str| {
+            row.get::<Option<String>, _>(column)
+                .and_then(|value| parse_sqlite_datetime(&value).ok())
+        };
         Ok(Application {
-            id: row.id,
-            job_hash: row.job_hash,
-            status: row.status.parse()?,
-            applied_at: row.applied_at.and_then(|s| parse_sqlite_datetime(&s).ok()),
-            last_contact: row
-                .last_contact
-                .and_then(|s| parse_sqlite_datetime(&s).ok()),
-            next_followup: row
-                .next_followup
-                .and_then(|s| parse_sqlite_datetime(&s).ok()),
-            notes: row.notes,
-            recruiter_name: row.recruiter_name,
-            recruiter_email: row.recruiter_email,
-            recruiter_phone: row.recruiter_phone,
-            salary_expectation: row.salary_expectation,
-            created_at: parse_sqlite_datetime(&row.created_at)?,
-            updated_at: parse_sqlite_datetime(&row.updated_at)?,
+            id: row.get("id"),
+            job_hash: row.get("job_hash"),
+            status: row.get::<String, _>("status").parse()?,
+            applied_at: time("applied_at"),
+            last_contact: time("last_contact"),
+            next_followup: time("next_followup"),
+            notes: row.get("notes"),
+            recruiter_name: row.get("recruiter_name"),
+            recruiter_email: row.get("recruiter_email"),
+            recruiter_phone: row.get("recruiter_phone"),
+            salary_expectation: row.get("salary_expectation"),
+            created_at: parse_sqlite_datetime(row.get("created_at"))?,
+            updated_at: parse_sqlite_datetime(row.get("updated_at"))?,
         })
     }
 
@@ -83,8 +75,42 @@ impl ApplicationTracker {
             .bind(job_hash)
             .fetch_one(&mut *transaction)
             .await?;
-        Self::update_status_on(&mut transaction, id, ApplicationStatus::Applied).await?;
+        Self::record_progress_on(&mut transaction, id, ApplicationStatus::Applied).await?;
         transaction.commit().await?;
+        Ok(())
+    }
+
+    /// Applies an Applied or interview signal only when it moves the application forward.
+    pub async fn record_progress(
+        &self,
+        application_id: i64,
+        signal: ApplicationStatus,
+    ) -> Result<()> {
+        let mut transaction = self.db.begin_with("BEGIN IMMEDIATE").await?;
+        Self::record_progress_on(&mut transaction, application_id, signal).await?;
+        transaction.commit().await?;
+        Ok(())
+    }
+
+    async fn record_progress_on(
+        connection: &mut sqlx::SqliteConnection,
+        application_id: i64,
+        signal: ApplicationStatus,
+    ) -> Result<()> {
+        use ApplicationStatus::{Applied, PhoneInterview, ScreeningCall, ToApply, Withdrawn};
+        let status: String = sqlx::query_scalar("SELECT status FROM applications WHERE id = ?")
+            .bind(application_id)
+            .fetch_one(&mut *connection)
+            .await?;
+        let current: ApplicationStatus = status.parse()?;
+        let advances = match signal {
+            Applied => matches!(current, ToApply | Withdrawn),
+            PhoneInterview => matches!(current, ToApply | Applied | ScreeningCall),
+            _ => anyhow::bail!("Unsupported progress signal: {signal}"),
+        };
+        if advances {
+            Self::update_status_on(connection, application_id, signal).await?;
+        }
         Ok(())
     }
 
@@ -128,14 +154,13 @@ impl ApplicationTracker {
         .execute(&mut *connection)
         .await?;
 
-        // If transitioning to "applied", set applied_at timestamp
-        if new_status == ApplicationStatus::Applied && current_status != ApplicationStatus::Applied
-        {
-            sqlx::query!(
-                "UPDATE applications SET applied_at = ? WHERE id = ?",
-                now,
-                application_id
+        // The first transition to Applied owns applied_at; corrections and undo keep it.
+        if new_status == ApplicationStatus::Applied {
+            sqlx::query(
+                "UPDATE applications SET applied_at = ? WHERE id = ? AND applied_at IS NULL",
             )
+            .bind(&now)
+            .bind(application_id)
             .execute(&mut *connection)
             .await?;
         }
@@ -197,37 +222,36 @@ impl ApplicationTracker {
     ) -> Result<()> {
         use chrono::Duration;
 
-        match status {
+        let (delay, message) = match status {
             ApplicationStatus::Applied => {
-                // Set reminder to follow up in 1 week if no response
-                let followup_time = Utc::now() + Duration::days(7);
-                Self::set_reminder_on(
-                    connection,
-                    application_id,
-                    "follow_up",
-                    followup_time,
-                    "Follow up on application if no response",
-                )
-                .await?;
+                (Duration::days(7), "Follow up on application if no response")
             }
             ApplicationStatus::PhoneInterview
             | ApplicationStatus::TechnicalInterview
             | ApplicationStatus::OnsiteInterview => {
-                // Set reminder to send thank-you email after interview
-                let thank_you_time = Utc::now() + Duration::hours(24);
-                Self::set_reminder_on(
-                    connection,
-                    application_id,
-                    "follow_up",
-                    thank_you_time,
-                    "Send thank-you email after interview",
-                )
-                .await?;
+                (Duration::hours(24), "Send thank-you email after interview")
             }
-            ApplicationStatus::OfferReceived => {
-                // No auto-reminder, user decides when to respond
-            }
-            _ => {}
+            _ => return Ok(()),
+        };
+        // Undo, redo, and corrections re-enter a status; keep one open automatic reminder.
+        let open: bool = sqlx::query_scalar(
+            "SELECT EXISTS(SELECT 1 FROM application_reminders
+             WHERE application_id = ? AND reminder_type = 'follow_up'
+               AND message = ? AND completed = 0)",
+        )
+        .bind(application_id)
+        .bind(message)
+        .fetch_one(&mut *connection)
+        .await?;
+        if !open {
+            Self::set_reminder_on(
+                connection,
+                application_id,
+                "follow_up",
+                Utc::now() + delay,
+                message,
+            )
+            .await?;
         }
 
         Ok(())
@@ -277,31 +301,6 @@ impl ApplicationTracker {
         }
 
         Ok(result)
-    }
-
-    /// Mark application as ghosted if no contact in 2+ weeks
-    pub async fn auto_detect_ghosted(&self) -> Result<usize> {
-        use chrono::Duration;
-
-        let two_weeks_ago = (Utc::now() - Duration::days(14)).to_rfc3339();
-
-        let result = sqlx::query(
-            r#"
-            UPDATE applications
-            SET status = 'ghosted', updated_at = datetime('now')
-            WHERE status IN ('applied', 'phone_interview', 'technical_interview', 'onsite_interview')
-              AND (
-                  (last_contact IS NOT NULL AND last_contact < ?)
-                  OR (last_contact IS NULL AND applied_at IS NOT NULL AND applied_at < ?)
-              )
-            "#,
-        )
-        .bind(&two_weeks_ago)
-        .bind(&two_weeks_ago)
-        .execute(&self.db)
-        .await?;
-
-        Ok(result.rows_affected() as usize)
     }
 
     /// Update contact timestamp

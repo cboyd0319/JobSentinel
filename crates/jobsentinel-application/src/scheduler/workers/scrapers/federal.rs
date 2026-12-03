@@ -1,11 +1,8 @@
 //! Runs governed USAJOBS source checks with local credential and shutdown boundaries.
 
-use std::{
-    num::NonZeroU16,
-    sync::{
-        atomic::{AtomicBool, Ordering},
-        Arc,
-    },
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc,
 };
 
 use crate::{
@@ -13,13 +10,14 @@ use crate::{
     credentials::{CredentialKey, CredentialService},
 };
 use chrono::Utc;
-use jobsentinel_domain::{
-    source_authorization::SourceActionDecision, source_manifest::SourceOperation, Job,
-};
+use jobsentinel_domain::{source_manifest::SourceOperation, Job};
 use jobsentinel_sources::UsaJobsScraper;
 use jobsentinel_storage::Database;
 
-use super::{record_source_credential_failure, run_scraper};
+use super::{authorized_request_limit, record_source_credential_failure, run_scraper};
+
+const USAJOBS_API_KEY_MISSING_MESSAGE: &str =
+    "USAJobs source check skipped because its API key is not saved. Add it in Settings.";
 
 pub(super) async fn run_usajobs(
     config: &Arc<Config>,
@@ -30,84 +28,75 @@ pub(super) async fn run_usajobs(
     all_jobs: &mut Vec<Job>,
     errors: &mut Vec<String>,
 ) {
-    // 11. USAJobs federal government scraper - requires API key from keyring
-    if config.usajobs.enabled && !config.usajobs.email.is_empty() {
-        if shutdown_requested.load(Ordering::Acquire) {
-            return;
-        }
-        let request_limit_per_hour = match crate::source_governance::authorize_usajobs(
+    // USAJobs needs the registered email plus the API key from local credential storage.
+    if !config.usajobs.enabled
+        || config.usajobs.email.is_empty()
+        || shutdown_requested.load(Ordering::Acquire)
+    {
+        return;
+    }
+    let Some(request_limit_per_hour) = authorized_request_limit(
+        crate::source_governance::authorize_usajobs(
             db,
             SourceOperation::ScheduledCheck,
             Utc::now().date_naive(),
         )
-        .await
-        {
-            Ok(SourceActionDecision::Allowed {
-                request_limit_per_hour,
-                connectivity_required: true,
-            }) => NonZeroU16::new(request_limit_per_hour),
-            Ok(_) | Err(_) => {
-                tracing::warn!(
-                    source = "usajobs",
-                    "USAJobs source check skipped because current source governance did not authorize it"
-                );
-                errors.push(
-                    "USAJobs source check skipped because its reviewed source policy is unavailable or stale"
-                        .to_string(),
-                );
-                return;
-            }
-        };
-        let Some(request_limit_per_hour) = request_limit_per_hour else {
-            errors.push(
-                "USAJobs source check skipped because its reviewed source policy is invalid"
-                    .to_string(),
-            );
-            return;
-        };
-        match credentials.retrieve(CredentialKey::UsaJobsApiKey).await {
-            Ok(Some(api_key)) => {
-                tracing::info!("Running USAJobs scraper");
-                let mut scraper = UsaJobsScraper::new(api_key, config.usajobs.email.clone());
+        .await,
+        "USAJobs",
+        errors,
+    ) else {
+        return;
+    };
+    let retrieved = credentials.retrieve(CredentialKey::UsaJobsApiKey).await;
+    let Some(api_key) = saved_api_key(retrieved, errors) else {
+        return;
+    };
+    tracing::info!("Running USAJobs scraper");
+    let usajobs = &config.usajobs;
+    let mut scraper = UsaJobsScraper::new(api_key, usajobs.email.clone());
+    if let Some(ref kw) = usajobs.keywords {
+        scraper = scraper.with_keywords(kw.clone());
+    }
+    if let Some(ref loc) = usajobs.location {
+        scraper = scraper.with_location(loc.clone(), usajobs.radius);
+    }
+    if usajobs.remote_only {
+        scraper = scraper.remote_only();
+    }
+    if usajobs.pay_grade_min.is_some() || usajobs.pay_grade_max.is_some() {
+        scraper = scraper.with_pay_grade(usajobs.pay_grade_min, usajobs.pay_grade_max);
+    }
+    let scraper = scraper
+        .posted_within_days(usajobs.date_posted_days)
+        .with_limit(usajobs.limit)
+        .with_request_limit_per_hour(request_limit_per_hour);
+    run_scraper(
+        db,
+        &scraper,
+        "usajobs",
+        "USAJobs",
+        shutdown_requested,
+        shutdown_signal,
+        all_jobs,
+        errors,
+    )
+    .await;
+}
 
-                // Apply configuration
-                if let Some(ref kw) = config.usajobs.keywords {
-                    scraper = scraper.with_keywords(kw.clone());
-                }
-                if let Some(ref loc) = config.usajobs.location {
-                    scraper = scraper.with_location(loc.clone(), config.usajobs.radius);
-                }
-                if config.usajobs.remote_only {
-                    scraper = scraper.remote_only();
-                }
-                if config.usajobs.pay_grade_min.is_some() || config.usajobs.pay_grade_max.is_some()
-                {
-                    scraper = scraper
-                        .with_pay_grade(config.usajobs.pay_grade_min, config.usajobs.pay_grade_max);
-                }
-                scraper = scraper
-                    .posted_within_days(config.usajobs.date_posted_days)
-                    .with_limit(config.usajobs.limit)
-                    .with_request_limit_per_hour(request_limit_per_hour);
-
-                run_scraper(
-                    db,
-                    &scraper,
-                    "usajobs",
-                    "USAJobs",
-                    shutdown_requested,
-                    shutdown_signal,
-                    all_jobs,
-                    errors,
-                )
-                .await;
-            }
-            Ok(None) => {
-                tracing::warn!("USAJobs enabled but API key not configured in keyring");
-            }
-            Err(_e) => {
-                record_source_credential_failure(errors, "USAJobs");
-            }
+/// Return the saved USAJobs key, or record why the source check was skipped.
+fn saved_api_key(
+    retrieved: Result<Option<String>, String>,
+    errors: &mut Vec<String>,
+) -> Option<String> {
+    match retrieved {
+        Ok(Some(api_key)) => Some(api_key),
+        Ok(None) => {
+            errors.push(USAJOBS_API_KEY_MISSING_MESSAGE.to_string());
+            None
+        }
+        Err(_) => {
+            record_source_credential_failure(errors, "USAJobs");
+            None
         }
     }
 }
@@ -116,7 +105,26 @@ pub(super) async fn run_usajobs(
 mod tests {
     use super::*;
     use crate::test_support::minimal_test_config;
-    use jobsentinel_domain::source_authorization::SourceGrantState;
+    use jobsentinel_domain::source_authorization::{SourceActionDecision, SourceGrantState};
+
+    #[test]
+    fn missing_usajobs_key_is_reported_to_the_user() {
+        let mut errors = Vec::new();
+
+        assert_eq!(saved_api_key(Ok(None), &mut errors), None);
+        assert_eq!(saved_api_key(Err("locked".into()), &mut errors), None);
+        assert_eq!(
+            saved_api_key(Ok(Some("key".into())), &mut errors),
+            Some("key".into())
+        );
+        assert_eq!(
+            errors,
+            [
+                USAJOBS_API_KEY_MISSING_MESSAGE,
+                "USAJobs source check failed (credential_unavailable)"
+            ]
+        );
+    }
 
     #[tokio::test]
     async fn shutdown_skips_usajobs_before_credential_access() {
@@ -148,7 +156,7 @@ mod tests {
     #[tokio::test]
     async fn installed_usajobs_governance_requires_approved_use_review() {
         let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
-        let today = chrono::NaiveDate::from_ymd_opt(2026, 7, 19).unwrap();
+        let today = chrono::NaiveDate::from_ymd_opt(2026, 12, 3).unwrap();
 
         crate::source_governance::install_usajobs(&database)
             .await
@@ -203,7 +211,7 @@ mod tests {
                 .simulate(
                     &policy,
                     SourceOperation::ScheduledCheck,
-                    chrono::NaiveDate::from_ymd_opt(2026, 7, 19).unwrap(),
+                    chrono::NaiveDate::from_ymd_opt(2026, 12, 3).unwrap(),
                     SourceGrantState::NotRequired,
                     &fixtures,
                 )

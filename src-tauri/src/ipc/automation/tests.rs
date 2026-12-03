@@ -1,5 +1,6 @@
+//! Tests application form targeting, URL logging, reviewed fill preparation and saved answer changes.
+
 use super::*;
-use crate::application::automation::ApplicationAttempt;
 
 fn valid_application_profile_input() -> ApplicationProfileInput {
     ApplicationProfileInput {
@@ -117,31 +118,93 @@ fn application_page_match_rejects_unknown_or_lookalike_url() {
     ));
 }
 
-#[test]
-fn attempt_response_exposes_screenshot_presence_not_paths() {
-    let attempt = ApplicationAttempt {
-        id: 1,
-        job_hash: "job_hash".to_string(),
-        application_id: None,
-        status: AutomationStatus::Pending,
-        ats_platform: AtsPlatform::Greenhouse,
-        error_message: None,
-        screenshot_path: Some("private/apply.png".to_string()),
-        confirmation_screenshot_path: None,
-        automation_duration_ms: Some(1200),
-        user_approved: false,
-        submitted_at: None,
-        created_at: chrono::Utc::now(),
+async fn fill_test_database(
+    max_applications_per_day: i32,
+    resume_file_path: Option<&str>,
+) -> (crate::desktop::Database, String) {
+    let database = crate::desktop::Database::connect_memory()
+        .await
+        .expect("test database");
+    database.migrate().await.expect("migrations");
+    let job = crate::application::Job::newly_discovered(
+        "Role",
+        "Co",
+        "https://jobs.lever.co/co/1",
+        None,
+        "manual",
+        chrono::Utc::now(),
+    );
+    database.upsert_job(&job).await.unwrap();
+    database
+        .profile_manager()
+        .upsert_profile(&ApplicationProfileInput {
+            max_applications_per_day,
+            resume_file_path: resume_file_path.map(str::to_string),
+            ..valid_application_profile_input()
+        })
+        .await
+        .unwrap();
+    (database, job.hash)
+}
+
+async fn fill_attempt_count(database: &crate::desktop::Database, job_hash: &str) -> usize {
+    database
+        .automation_manager()
+        .get_attempts_for_job(job_hash, 100)
+        .await
+        .unwrap()
+        .len()
+}
+
+#[tokio::test]
+async fn prepare_fill_attempt_records_no_attempt_when_checks_fail() {
+    let managed_dir = tempfile::tempdir().unwrap();
+    let empty = crate::desktop::Database::connect_memory().await.unwrap();
+    empty.migrate().await.unwrap();
+    let no_profile =
+        prepare_fill_attempt(&empty, Some("job"), &AtsPlatform::Lever, managed_dir.path()).await;
+    assert!(no_profile.is_err());
+
+    let (database, hash) = fill_test_database(10, Some("/outside/managed/resume.pdf")).await;
+    let untrusted_resume = prepare_fill_attempt(
+        &database,
+        Some(&hash),
+        &AtsPlatform::Lever,
+        managed_dir.path(),
+    )
+    .await;
+
+    assert!(untrusted_resume.is_err());
+    assert_eq!(fill_attempt_count(&database, &hash).await, 0);
+}
+
+#[tokio::test]
+async fn prepare_fill_attempt_enforces_daily_review_pace() {
+    let managed_dir = tempfile::tempdir().unwrap();
+    let (database, hash) = fill_test_database(1, None).await;
+
+    let first = prepare_fill_attempt(
+        &database,
+        Some(&hash),
+        &AtsPlatform::Lever,
+        managed_dir.path(),
+    )
+    .await
+    .expect("first form is within the pace");
+    assert!(first.1.is_some());
+
+    let Err(error) = prepare_fill_attempt(
+        &database,
+        Some(&hash),
+        &AtsPlatform::Lever,
+        managed_dir.path(),
+    )
+    .await
+    else {
+        panic!("second form should exceed the daily pace");
     };
-
-    let response = AttemptResponse::from(attempt);
-    let json = serde_json::to_string(&response).unwrap();
-
-    assert!(response.has_screenshot);
-    assert!(!response.has_confirmation_screenshot);
-    assert!(json.contains("hasScreenshot"));
-    assert!(!json.contains("private/apply.png"));
-    assert!(!json.contains("screenshotPath"));
+    assert!(error.contains("daily review pace"));
+    assert_eq!(fill_attempt_count(&database, &hash).await, 1);
 }
 
 #[tokio::test]
@@ -212,4 +275,89 @@ async fn upsert_application_profile_cleans_replaced_and_cleared_managed_resume_f
             .resume_file_path,
         None
     );
+}
+
+#[tokio::test]
+async fn screening_answer_changes_explain_wording_collisions_and_missing_answers() {
+    let database = crate::desktop::Database::connect_memory()
+        .await
+        .expect("test database");
+    database.migrate().await.expect("migrations");
+    let manager = database.profile_manager();
+    for pattern in ["notice period", "start date"] {
+        manager
+            .upsert_screening_answer(pattern, "Soon", "text", None)
+            .await
+            .unwrap();
+    }
+    let id = manager
+        .get_screening_answers()
+        .await
+        .unwrap()
+        .into_iter()
+        .find(|answer| answer.question_pattern == "notice period")
+        .unwrap()
+        .id;
+
+    let collision = manager
+        .update_screening_answer(id, "start date", "Now", "text", None)
+        .await;
+    assert_eq!(
+        screening_answer_change_result("Failed to save screening answer", collision),
+        Err("An answer for that wording already exists.".to_string())
+    );
+    let missing = manager.delete_screening_answer(i64::MAX).await;
+    assert_eq!(
+        screening_answer_change_result("Failed to delete screening answer", missing),
+        Err("That saved answer no longer exists. Reload the list and try again.".to_string())
+    );
+}
+
+#[test]
+fn screening_answer_lengths_match_the_form_limits() {
+    let long = |count| "a".repeat(count);
+    assert_eq!(
+        check_screening_answer_lengths(&long(200), &long(500), "text", Some(&long(500))),
+        Ok(())
+    );
+    assert_eq!(
+        check_screening_answer_lengths("salary", &long(2000), "textarea", None),
+        Ok(())
+    );
+    for (pattern, answer, answer_type, notes, field) in [
+        (
+            long(201),
+            long(1),
+            "text",
+            long(0),
+            "Question wording can be up to 200",
+        ),
+        (
+            long(1),
+            long(501),
+            "yes_no",
+            long(0),
+            "Answer can be up to 500",
+        ),
+        (
+            long(1),
+            long(2001),
+            "textarea",
+            long(0),
+            "Answer can be up to 2000",
+        ),
+        (
+            long(1),
+            long(1),
+            "text",
+            long(501),
+            "Notes can be up to 500",
+        ),
+    ] {
+        assert!(
+            check_screening_answer_lengths(&pattern, &answer, answer_type, Some(&notes))
+                .unwrap_err()
+                .starts_with(field)
+        );
+    }
 }

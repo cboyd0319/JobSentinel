@@ -95,6 +95,7 @@ export interface DashboardProps {
   renderApplicationAssistAction?: (
     job: Job,
     onOpenApplicationAssist: () => void,
+    onOpenJob: () => void,
   ) => ReactNode;
   renderCompanyResearch?: RenderCompanyResearch;
   settingsPage?: ComponentType<{

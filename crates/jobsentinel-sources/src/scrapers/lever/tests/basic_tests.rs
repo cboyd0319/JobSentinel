@@ -1,3 +1,4 @@
+// Covers Lever fixture parsing, provider error drift, and job hash computation.
 use super::*;
 
 #[test]
@@ -216,7 +217,7 @@ fn test_new_scraper_with_companies() {
         },
     ];
 
-    let scraper = LeverScraper::new(companies.clone());
+    let scraper = LeverScraper::new(companies);
 
     assert_eq!(scraper.companies.len(), 2);
     assert_eq!(scraper.companies[0].name, "FreshMart");

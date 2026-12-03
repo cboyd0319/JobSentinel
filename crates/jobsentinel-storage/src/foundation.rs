@@ -31,6 +31,7 @@ struct CaseFileRow {
     created_at: String,
 }
 
+#[cfg(any(test, feature = "test-support"))]
 #[derive(FromRow)]
 struct EventRow {
     event_id: String,
@@ -129,6 +130,7 @@ impl Database {
         })
     }
 
+    #[cfg(any(test, feature = "test-support"))]
     pub async fn list_case_file_events(&self, case_file_id: &str) -> Result<Vec<CaseFileEvent>> {
         let rows = sqlx::query_as::<_, EventRow>(
             "SELECT event_id, case_file_id, event_kind, origin, user_action,
@@ -346,6 +348,7 @@ fn case_file_from_row(row: CaseFileRow) -> Result<CaseFile> {
     })
 }
 
+#[cfg(any(test, feature = "test-support"))]
 fn event_from_row(row: EventRow) -> Result<CaseFileEvent> {
     if !row.local_only || !row.sensitive {
         return Err(anyhow!("invalid stored event privacy"));

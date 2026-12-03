@@ -1,3 +1,5 @@
+<!-- Explains desktop, email, and chat alert setup, privacy wording, and channel behavior. -->
+
 # Notifications
 
 **Get notified when a role that fits your search needs review.**
@@ -74,12 +76,8 @@ That's it. No connection link needed.
 Desktop alerts use privacy-preserving wording by default. They tell you that a
 fit review or reminder is ready in JobSentinel without showing job titles, company
 names, salary notes, or reminder text on the operating system notification
-surface. First-run desktop alerts and older settings without a saved sound
-choice start without sound; turn sound on in Settings only if audible alerts
-fit your search.
-
-Source-specific alert rules also start with sound off. Turning a job source on
-does not turn alert sounds on by itself.
+surface. JobSentinel has no separate alert sound setting; your operating
+system notification settings decide whether desktop alerts make a sound.
 
 ---
 

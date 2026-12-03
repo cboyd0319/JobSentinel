@@ -3,7 +3,6 @@
 import { describe, it, expect } from "vitest";
 import {
   DEFAULT_PREFERENCES as REAL_DEFAULT_PREFERENCES,
-  normalizeNotificationPreferences,
   shouldNotifyForJob,
   type NotificationPreferences,
   type JobForNotification,
@@ -13,30 +12,6 @@ import { DEFAULT_PREFS } from "./notificationPreferences.testFixtures";
 describe("shouldNotifyForJob", () => {
   it("keeps backend-required Indeed source in default preferences", () => {
     expect("indeed" in REAL_DEFAULT_PREFERENCES).toBe(true);
-  });
-
-  it("starts source alert sounds off by default", () => {
-    expect(REAL_DEFAULT_PREFERENCES.indeed.soundEnabled).toBe(false);
-    expect(REAL_DEFAULT_PREFERENCES.greenhouse.soundEnabled).toBe(false);
-    expect(REAL_DEFAULT_PREFERENCES.lever.soundEnabled).toBe(false);
-    expect(REAL_DEFAULT_PREFERENCES.jobswithgpt.soundEnabled).toBe(false);
-  });
-
-  it("normalizes older source alert settings without sound to quiet", () => {
-    const legacyPrefs = {
-      ...DEFAULT_PREFS,
-      indeed: { enabled: true, minScoreThreshold: 70 },
-      greenhouse: { enabled: true, minScoreThreshold: 80 },
-      lever: { enabled: true, minScoreThreshold: 80 },
-      jobswithgpt: { enabled: true, minScoreThreshold: 75 },
-    } as NotificationPreferences;
-
-    const normalized = normalizeNotificationPreferences(legacyPrefs);
-
-    expect(normalized.indeed.soundEnabled).toBe(false);
-    expect(normalized.greenhouse.soundEnabled).toBe(false);
-    expect(normalized.lever.soundEnabled).toBe(false);
-    expect(normalized.jobswithgpt.soundEnabled).toBe(false);
   });
 
   describe("global settings", () => {
@@ -57,7 +32,7 @@ describe("shouldNotifyForJob", () => {
     it("returns false when source is disabled", () => {
       const prefs = {
         ...DEFAULT_PREFS,
-        indeed: { enabled: false, minScoreThreshold: 70, soundEnabled: true },
+        indeed: { enabled: false, minScoreThreshold: 70 },
       };
       expect(shouldNotifyForJob("indeed", 0.9, prefs)).toBe(false);
     });
@@ -69,7 +44,6 @@ describe("shouldNotifyForJob", () => {
         [legacySource]: {
           enabled: true,
           minScoreThreshold: 70,
-          soundEnabled: true,
         },
       };
 
@@ -93,6 +67,23 @@ describe("shouldNotifyForJob", () => {
     it("handles unknown sources", () => {
       expect(shouldNotifyForJob("unknown", 0.75, DEFAULT_PREFS)).toBe(true);
       expect(shouldNotifyForJob("unknown", 0.65, DEFAULT_PREFS)).toBe(false);
+    });
+
+    it("applies advanced filters to sources without per-source settings", () => {
+      const prefs: NotificationPreferences = {
+        ...DEFAULT_PREFS,
+        advancedFilters: {
+          ...DEFAULT_PREFS.advancedFilters,
+          excludeKeywords: ["Intern"],
+          excludedCompanies: ["Skipped Co"],
+          remoteOnly: true,
+        },
+      };
+      const job = { title: "Care Coordinator", company: "Open Co", remote: true };
+      expect(shouldNotifyForJob("remoteok", 0.9, prefs, job)).toBe(true);
+      expect(shouldNotifyForJob("remoteok", 0.9, prefs, { ...job, title: "Intern" })).toBe(false);
+      expect(shouldNotifyForJob("hn_hiring", 0.9, prefs, { ...job, company: "Skipped Co" })).toBe(false);
+      expect(shouldNotifyForJob("weworkremotely", 0.9, prefs, { ...job, remote: false })).toBe(false);
     });
 
     it("normalizes source names (lowercase, no spaces)", () => {

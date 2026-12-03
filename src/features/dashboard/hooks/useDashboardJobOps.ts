@@ -1,5 +1,4 @@
-// Dashboard Job Operations Hook
-// Manages hide, bookmark, notes, bulk operations, duplicates, and comparison
+// Manages dashboard hide, bookmark, notes, bulk operations, duplicates and comparison with undo.
 
 import { useState, useCallback } from "react";
 import type { Job } from "../types";
@@ -307,15 +306,18 @@ export function useDashboardJobOps(
           .filter((j) => selectedJobIds.has(j.id))
           .map((j) => [j.id, j.bookmarked]),
       );
+      // toggle_bookmark flips saved state, so undo and redo flip the same changed jobs again.
+      const changedIds = jobs
+        .filter((j) => selectedJobIds.has(j.id) && Boolean(j.bookmarked) !== bookmark)
+        .map((j) => j.id);
+      const toggleChanged = async () => {
+        for (const id of changedIds) {
+          await invoke<boolean>("toggle_bookmark", { id });
+        }
+      };
 
       try {
-        // Update all selected jobs - we need to toggle each one to match the desired state
-        for (const id of idsToUpdate) {
-          const job = jobs.find((j) => j.id === id);
-          if (job && job.bookmarked !== bookmark) {
-            await invoke<boolean>("toggle_bookmark", { id });
-          }
-        }
+        await toggleChanged();
 
         // Update local state
         if (bookmark) {
@@ -328,7 +330,6 @@ export function useDashboardJobOps(
             selectedJobIds.has(j.id) ? { ...j, bookmarked: bookmark } : j,
           ),
         );
-
         toast.success(
           bookmark
             ? `Bookmarked ${idsToUpdate.length} jobs`
@@ -343,13 +344,7 @@ export function useDashboardJobOps(
             ? `Bookmarked ${idsToUpdate.length} jobs`
             : `Unbookmarked ${idsToUpdate.length} jobs`,
           undo: async () => {
-            for (const id of idsToUpdate) {
-              const wasBookmarked = previousStates.get(id);
-              const currentJob = jobs.find((j) => j.id === id);
-              if (currentJob && currentJob.bookmarked !== wasBookmarked) {
-                await invoke<boolean>("toggle_bookmark", { id });
-              }
-            }
+            await toggleChanged();
             setJobs((prev) =>
               prev.map((j) =>
                 idsToUpdate.includes(j.id)
@@ -359,12 +354,7 @@ export function useDashboardJobOps(
             );
           },
           redo: async () => {
-            for (const id of idsToUpdate) {
-              const job = jobs.find((j) => j.id === id);
-              if (job && job.bookmarked !== bookmark) {
-                await invoke<boolean>("toggle_bookmark", { id });
-              }
-            }
+            await toggleChanged();
             setJobs((prev) =>
               prev.map((j) =>
                 idsToUpdate.includes(j.id) ? { ...j, bookmarked: bookmark } : j,

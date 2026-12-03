@@ -1,4 +1,4 @@
-// Finalizes durable recovery audit records for backup and reviewed export operations.
+// Finalizes durable recovery audit records for backup, reviewed export and cleanup operations.
 
 use sqlx::SqlitePool;
 

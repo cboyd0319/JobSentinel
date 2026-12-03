@@ -1,3 +1,5 @@
+// Salary page model: benchmark types, seniority mapping, offer review input, and note guards.
+
 import { getUserFriendlyError } from "../../shared/errorReporting/messages";
 import { formatCurrency } from "../../shared/currencyFormatting";
 
@@ -16,7 +18,7 @@ export interface SalaryBenchmark {
 }
 
 export type SalarySeniority = "entry" | "mid" | "senior" | "staff" | "principal";
-export type OfferEvidenceStatus = "written" | "verbal" | "unknown";
+type OfferEvidenceStatus = "written" | "verbal" | "unknown";
 
 export interface OfferReviewInput {
   company: string;

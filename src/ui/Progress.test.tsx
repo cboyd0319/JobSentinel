@@ -1,6 +1,8 @@
+// Verifies the progress bar value clamping, labels, sizes, and variants.
+
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { Progress, ProgressIndeterminate } from "./Progress";
+import { Progress } from "./Progress";
 
 describe("Progress", () => {
   describe("basic rendering", () => {
@@ -169,50 +171,5 @@ describe("Progress", () => {
       const wrapper = screen.getByRole("progressbar").parentElement;
       expect(wrapper?.className).toContain("custom-class");
     });
-  });
-});
-
-describe("ProgressIndeterminate", () => {
-  it("renders progressbar role", () => {
-    render(<ProgressIndeterminate />);
-
-    expect(screen.getByRole("progressbar")).toBeInTheDocument();
-  });
-
-  it("has aria-busy attribute", () => {
-    render(<ProgressIndeterminate />);
-
-    const progressbar = screen.getByRole("progressbar");
-    expect(progressbar).toHaveAttribute("aria-busy", "true");
-  });
-
-  it("applies size class", () => {
-    render(<ProgressIndeterminate size="lg" />);
-
-    const progressbar = screen.getByRole("progressbar");
-    expect(progressbar.className).toContain("h-3");
-  });
-
-  it("applies variant class", () => {
-    render(<ProgressIndeterminate variant="alert" />);
-
-    const progressbar = screen.getByRole("progressbar");
-    const innerBar = progressbar.firstChild as HTMLElement;
-    expect(innerBar.className).toContain("bg-alert-500");
-  });
-
-  it("applies custom className", () => {
-    render(<ProgressIndeterminate className="my-custom-class" />);
-
-    const progressbar = screen.getByRole("progressbar");
-    expect(progressbar.className).toContain("my-custom-class");
-  });
-
-  it("has animation class for indeterminate state", () => {
-    render(<ProgressIndeterminate />);
-
-    const progressbar = screen.getByRole("progressbar");
-    const innerBar = progressbar.firstChild as HTMLElement;
-    expect(innerBar.className).toContain("animate-progress-indeterminate");
   });
 });

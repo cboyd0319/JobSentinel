@@ -1,4 +1,4 @@
-/** Renders an accessible side-by-side comparison for selected dashboard jobs. */
+/** Renders an accessible side-by-side comparison, with safe listing links, for selected dashboard jobs. */
 
 import { memo } from "react";
 import { Button } from "../../../ui/Button";
@@ -8,18 +8,21 @@ import { formatJobSourceLabel } from "../../../shared/jobSourceGuidance";
 import { formatDashboardPostedDate } from "../dashboardDateDisplay";
 import { formatDashboardFitEstimate } from "../dashboardFitEstimate";
 import { formatDashboardListedPay } from "../dashboardSalaryDisplay";
+import { isValidJobUrl } from "../jobUrlValidation";
 import type { Job } from "../types";
 
 interface DashboardCompareModalProps {
   isOpen: boolean;
   comparedJobs: Job[];
   onClose: () => void;
+  onOpenJob: (job: Job) => void;
 }
 
 export const DashboardCompareModal = memo(function DashboardCompareModal({
   isOpen,
   comparedJobs,
   onClose,
+  onOpenJob,
 }: DashboardCompareModalProps) {
   const desktopGridClass =
     comparedJobs.length === 2
@@ -45,6 +48,17 @@ export const DashboardCompareModal = memo(function DashboardCompareModal({
                     {job.company}
                   </p>
                   <ScoreDisplay score={job.score} size="sm" showLabel={false} />
+                  {isValidJobUrl(job.url) && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="mt-3"
+                      onClick={() => onOpenJob(job)}
+                      aria-label={`View job: ${job.title} at ${job.company}`}
+                    >
+                      View job
+                    </Button>
+                  )}
                 </div>
               ))}
             </div>

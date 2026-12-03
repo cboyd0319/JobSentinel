@@ -1,3 +1,5 @@
+// Defines Application Assist profile contracts and the form snapshot used for dirty checks.
+
 // Type for tracking original form values
 export interface FormSnapshot {
   fullName: string;
@@ -10,7 +12,6 @@ export interface FormSnapshot {
   usWorkAuthorized: boolean;
   requiresSponsorship: boolean;
   maxApplicationsPerDay: number;
-  requireManualApproval: boolean;
 }
 
 // Types matching the Rust backend

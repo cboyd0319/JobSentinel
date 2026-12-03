@@ -89,17 +89,6 @@ async fn store_credential_with_optional_smtp_binding(
     credentials.store(cred_key, &value).await
 }
 
-async fn delete_credential_with_service(
-    key: String,
-    credentials: &CredentialService,
-) -> Result<(), String> {
-    let cred_key = parse_credential_key(&key)?;
-
-    tracing::info!("Command: delete_credential for {}", cred_key.as_str());
-
-    credentials.delete(cred_key).await
-}
-
 async fn has_credential_with_service(
     key: String,
     credentials: &CredentialService,
@@ -206,15 +195,6 @@ pub(crate) async fn store_credential(
         smtp_binding,
     )
     .await
-}
-
-/// Delete a credential from the encrypted local vault and legacy keyring entry.
-#[tauri::command]
-pub(crate) async fn delete_credential(
-    key: String,
-    state: State<'_, AppState>,
-) -> Result<(), String> {
-    delete_credential_with_service(key, state.credentials.as_ref()).await
 }
 
 /// Check whether a credential exists without unlocking the OS credential store.

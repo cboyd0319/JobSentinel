@@ -1,3 +1,5 @@
+// Determinate progress bar with size and color variants.
+
 import { memo } from "react";
 
 interface ProgressProps {
@@ -66,33 +68,6 @@ export const Progress = memo(function Progress({
           style={{ width: `${percentage}%` }}
         />
       </div>
-    </div>
-  );
-});
-
-// Indeterminate progress for loading states
-export const ProgressIndeterminate = memo(function ProgressIndeterminate({
-  size = "md",
-  variant = "sentinel",
-  className = "",
-}: Pick<ProgressProps, "size" | "variant" | "className">) {
-  return (
-    <div
-      className={`
-        w-full bg-surface-100 dark:bg-surface-700 rounded-full overflow-hidden
-        ${SIZE_STYLES[size]}
-        ${className}
-      `}
-      role="progressbar"
-      aria-busy="true"
-    >
-      <div
-        className={`
-          h-full w-1/3 rounded-full
-          ${VARIANT_STYLES[variant]}
-          animate-progress-indeterminate
-        `}
-      />
     </div>
   );
 });

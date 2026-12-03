@@ -1,3 +1,5 @@
+// Covers additional HN Hiring parsing paths for companies, titles, and HTML entities.
+
 use super::*;
 
 // Additional tests for uncovered paths
@@ -207,7 +209,7 @@ fn test_strip_html_with_all_entities() {
 fn test_parse_job_comment_with_short_company() {
     let scraper = HnHiringScraper::new(10, false);
     let text =
-        "X | Senior Engineer | Remote\n\nGreat company, great culture, great benefits.".repeat(1);
+        "X | Senior Engineer | Remote\n\nGreat company, great culture, great benefits.".to_string();
 
     let result = scraper.parse_job_text(&text, 123);
     // Company name "X" is too short (< 2 chars)

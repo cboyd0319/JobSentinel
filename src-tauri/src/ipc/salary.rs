@@ -1,31 +1,11 @@
-//! Adapts salary estimates, benchmark context, negotiation guidance, and offer comparisons to Tauri.
+//! Adapts salary benchmark context and negotiation guidance to Tauri.
 
-use crate::application::salary::{OfferComparison, SalaryPrediction, SeniorityLevel};
+use crate::application::salary::SeniorityLevel;
 use crate::bootstrap::operation::State;
 use crate::bootstrap::AppState;
 use crate::ipc::errors::user_friendly_error;
 use serde_json::Value;
 use std::collections::HashMap;
-
-/// Predict salary for a job
-#[tauri::command]
-pub(crate) async fn predict_salary(
-    job_hash: String,
-    years_experience: Option<i32>,
-    state: State<'_, AppState>,
-) -> Result<SalaryPrediction, String> {
-    tracing::info!(
-        job_hash_len = job_hash.len(),
-        years_provided = years_experience.is_some(),
-        "Command: predict_salary"
-    );
-
-    let analyzer = state.database.salary_analyzer();
-    analyzer
-        .predict_salary_for_job(&job_hash, years_experience)
-        .await
-        .map_err(|e| user_friendly_error("Failed to predict salary", e))
-}
 
 /// Get salary benchmark for a role
 #[tauri::command]
@@ -78,19 +58,4 @@ pub(crate) async fn generate_negotiation_script(
         .generate_negotiation_script(&scenario, params)
         .await
         .map_err(|e| user_friendly_error("Failed to generate script", e))
-}
-
-/// Compare multiple job offers
-#[tauri::command]
-pub(crate) async fn compare_offers(
-    offer_ids: Vec<i64>,
-    state: State<'_, AppState>,
-) -> Result<Vec<OfferComparison>, String> {
-    tracing::info!("Command: compare_offers (count: {})", offer_ids.len());
-
-    let analyzer = state.database.salary_analyzer();
-    analyzer
-        .compare_offers(offer_ids)
-        .await
-        .map_err(|e| user_friendly_error("Failed to compare offers", e))
 }

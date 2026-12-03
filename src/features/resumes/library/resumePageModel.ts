@@ -1,8 +1,9 @@
+/** Defines resume library data shapes and display helpers for saved resumes, skills, and matches. */
 import {
   DEFAULT_SKILL_STRENGTH,
   RESUME_SKILL_CATEGORIES,
+  SKILL_PROFICIENCY_LABELS,
   SKILL_STRENGTH_COLORS as SHARED_SKILL_STRENGTH_COLORS,
-  SKILL_STRENGTH_LABELS as SHARED_SKILL_STRENGTH_LABELS,
   SKILL_STRENGTH_OPTIONS,
 } from "../shared/resumeSkillUiTaxonomy";
 
@@ -14,8 +15,7 @@ export { DEFAULT_SKILL_STRENGTH, SKILL_STRENGTH_OPTIONS };
 
 export const SKILL_STRENGTH_COLORS: Record<string, BadgeVariant> =
   SHARED_SKILL_STRENGTH_COLORS;
-export const SKILL_STRENGTH_LABELS: Record<string, string> =
-  SHARED_SKILL_STRENGTH_LABELS;
+const SKILL_STRENGTH_LABELS: Record<string, string> = SKILL_PROFICIENCY_LABELS;
 export const SKILL_CATEGORIES = [...RESUME_SKILL_CATEGORIES];
 
 export interface ResumeData {

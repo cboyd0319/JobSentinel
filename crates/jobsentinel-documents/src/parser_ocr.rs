@@ -1,3 +1,6 @@
+//! Reads scanned PDF resumes with local pdftoppm and Tesseract, capped in pages, pixels, time, and output.
+
+use super::pdf_text::{run_child, CHILD_TIMEOUT};
 use super::ResumeParser;
 use anyhow::{Context, Result};
 use std::path::{Path, PathBuf};
@@ -37,16 +40,15 @@ pub(super) fn ocr_pdf(parser: &ResumeParser, file_path: &Path) -> Result<String>
         .tempdir()
         .context("Failed to create temp directory for OCR")?;
     let output_prefix = temp_dir.path().join("page");
-    let pdftoppm_result = Command::new(&pdftoppm_path)
-        .arg("-png")
-        .arg("-r")
-        .arg("300")
+    let mut pdftoppm = Command::new(&pdftoppm_path);
+    // A resume needs few pages; the long side is capped at a letter page at 300 DPI.
+    pdftoppm
+        .args(["-png", "-l", "10", "-scale-to", "3300"])
         .arg(file_path)
-        .arg(&output_prefix)
-        .output();
+        .arg(&output_prefix);
 
-    let mut image_paths: Vec<PathBuf> = match pdftoppm_result {
-        Ok(output) if output.status.success() => std::fs::read_dir(temp_dir.path())?
+    let mut image_paths: Vec<PathBuf> = match run_child(pdftoppm, Vec::new(), CHILD_TIMEOUT) {
+        Ok(_) => std::fs::read_dir(temp_dir.path())?
             .filter_map(|entry| entry.ok())
             .map(|entry| entry.path())
             .filter(|path| validated_ocr_image_path(path, temp_dir.path()))
@@ -66,16 +68,9 @@ pub(super) fn ocr_pdf(parser: &ResumeParser, file_path: &Path) -> Result<String>
 
     let mut full_text = String::new();
     for image_path in &image_paths {
-        let output = Command::new(&tesseract_path)
-            .arg(image_path)
-            .arg("stdout")
-            .arg("-l")
-            .arg("eng")
-            .output()
-            .context("Failed to run Tesseract OCR")?;
-
-        if output.status.success() {
-            let page_text = String::from_utf8_lossy(&output.stdout);
+        let mut tesseract = Command::new(&tesseract_path);
+        tesseract.arg(image_path).args(["stdout", "-l", "eng"]);
+        if let Ok(page_text) = run_child(tesseract, Vec::new(), CHILD_TIMEOUT) {
             if !full_text.is_empty() {
                 full_text.push_str("\n\n--- Page Break ---\n\n");
             }

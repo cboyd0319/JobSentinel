@@ -76,7 +76,7 @@ quick-xml = "=0.41.0"
 regex = "=1.13.2"
 reqwest = { version = "=0.13.5", default-features = false, features = ["json", "query", "rustls", "system-proxy"] }
 ring = "=0.17.14"
-rustix = { version = "=1.1.6", features = ["fs"] }
+rustix = { version = "=1.1.6", features = ["fs", "process"] }
 scraper = "=0.29.0"
 security-framework = "=3.7.0"
 serde = { version = "=1.0.229", features = ["derive"] }
@@ -99,7 +99,7 @@ url = "=2.5.9"
 urlencoding = "=2.1.3"
 uuid = { version = "=1.29.3", features = ["v4"] }
 windows-native-keyring-store = { version = "=1.1.0", default-features = false }
-windows-sys = { version = "=0.61.2", features = ["Wdk_Foundation", "Wdk_Storage_FileSystem", "Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Threading"] }
+windows-sys = { version = "=0.61.2", features = ["Wdk_Foundation", "Wdk_Storage_FileSystem", "Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_JobObjects", "Win32_System_Threading"] }
 wiremock = "=0.6.5"
 zeroize = "=1.9.2"
 zip = { version = "=9.3.0", default-features = false, features = ["deflate"] }
@@ -210,7 +210,8 @@ opt-level = 3
 lto = "thin"
 strip = "symbols"
 codegen-units = 1
-panic = "abort"
+# Unwind so a panicking parser on untrusted input fails its own task, not the whole app.
+panic = "unwind"
 overflow-checks = true
 
 # Keep host-side proc macros loadable on current Apple linker toolchains while

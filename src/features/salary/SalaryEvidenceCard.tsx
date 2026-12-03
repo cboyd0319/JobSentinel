@@ -1,8 +1,10 @@
+/** Shows salary benchmark evidence, sample quality, and offer review for one search. */
 import { Badge } from "../../ui/Badge";
 import { Card } from "../../ui/Card";
 import { HelpIcon } from "../../ui/HelpIcon";
 import type { PayFloorBenchmarkGuidance } from "../../shared/payFloorBenchmarkGuidance";
 import { formatCurrency } from "../../shared/currencyFormatting";
+import { formatEventDate } from "../../shared/dateFormatting";
 import { OfferReviewPanel } from "./OfferReviewPanel";
 import { ChartIcon } from "./SalaryPrimitives";
 import {
@@ -81,6 +83,9 @@ export function SalaryEvidenceCard({
               </p>
               <p className="text-sm text-surface-500 dark:text-surface-400">
                 {benchmark.location} • {getSalaryStageLabel(benchmark.seniority_level)}
+              </p>
+              <p className="text-xs text-surface-500 dark:text-surface-400">
+                Data updated {formatEventDate(benchmark.last_updated)}
               </p>
             </div>
             {sampleQuality && (

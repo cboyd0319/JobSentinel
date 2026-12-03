@@ -36,7 +36,6 @@ const baseCase = {
   source: {
     name: "Saved job source",
     last_seen_at: "2026-07-21T12:00:00Z",
-    connectivity_required: true,
     stale: false,
   },
   posting_risk: { score: 0, reasons: [] },
@@ -96,11 +95,8 @@ const cases = [
   },
   {
     name: "offline",
-    caseFile: {
-      ...baseCase,
-      source: { ...baseCase.source, connectivity_required: false },
-    },
-    expected: "Review remains available offline.",
+    caseFile: baseCase,
+    expected: "This local case is available offline. Source refresh needs a connection.",
   },
   {
     name: "failed source",
@@ -186,9 +182,7 @@ test.describe("Opportunity case workflow states", () => {
         await expect(dialog).toBeVisible();
         await expect(dialog.getByRole("heading", { name: "Employer dossier" })).toBeVisible();
         await expect(dialog.getByText("Local records and dated source evidence, not an employer rating.")).toBeVisible();
-        if (state.name !== "offline") {
-          await expect(dialog.getByText(state.expected, { exact: state.name !== "missing employer source" })).toBeVisible();
-        }
+        await expect(dialog.getByText(state.expected, { exact: state.name !== "missing employer source" && state.name !== "offline" })).toBeVisible();
         await expectNoHorizontalOverflow(page);
 
         if (state.name === "partial") {
@@ -197,7 +191,7 @@ test.describe("Opportunity case workflow states", () => {
         }
         if (state.name === "offline") {
           await dialog.getByRole("button", { name: "Prepare this job" }).click();
-          await expect(dialog.getByText("Review remains available offline.")).toBeVisible();
+          await expect(dialog.getByText(/Review remains available offline\. A refresh is separate and needs a connection\./)).toBeVisible();
         }
         if (state.name === "failed source") {
           await expect(dialog.getByText(/Source may be stale.*Source refresh needs a connection/)).toBeVisible();

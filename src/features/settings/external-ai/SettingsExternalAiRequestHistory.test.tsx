@@ -1,3 +1,5 @@
+// Verifies the outside AI activity list shows safe fields and renders repeated entries.
+
 import { invoke } from "@tauri-apps/api/core";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -39,5 +41,23 @@ describe("SettingsExternalAiRequestHistory", () => {
     expect(
       screen.queryByRole("button", { name: /clear history/i }),
     ).not.toBeInTheDocument();
+  });
+
+  it("renders repeated activity entries with distinct list keys", async () => {
+    const entry = {
+      providerId: "open_ai",
+      destination: "https://provider.example/outside-ai",
+      status: "failed",
+      createdAt: "2026-07-19T01:00:00Z",
+      completedAt: null,
+    };
+    mockInvoke.mockResolvedValue([entry, entry]);
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    render(<SettingsExternalAiRequestHistory />);
+
+    expect(await screen.findAllByText("Failed with a known outcome.")).toHaveLength(2);
+    expect(consoleError.mock.calls.flat().join(" ")).not.toContain("same key");
+    consoleError.mockRestore();
   });
 });

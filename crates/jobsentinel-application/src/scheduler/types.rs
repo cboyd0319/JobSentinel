@@ -11,8 +11,8 @@ use tokio::sync::{broadcast, Mutex, RwLock};
 /// Schedule configuration
 #[derive(Debug, Clone)]
 pub struct ScheduleConfig {
-    /// Interval between scraping runs (in hours)
-    pub interval_hours: u64,
+    /// Interval between scraping runs, from the visible Auto-Search setting
+    pub interval_minutes: u64,
 
     /// Whether auto-scheduling is enabled
     pub enabled: bool,
@@ -21,7 +21,7 @@ pub struct ScheduleConfig {
 impl From<&Config> for ScheduleConfig {
     fn from(config: &Config) -> Self {
         ScheduleConfig {
-            interval_hours: config.scraping_interval_hours,
+            interval_minutes: config.auto_refresh.interval_minutes.into(),
             enabled: config.auto_refresh.enabled,
         }
     }

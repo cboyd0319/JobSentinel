@@ -1,3 +1,4 @@
+// Tests AnalyticsPanel weekly plan tracking and empty or partial summary states.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
@@ -79,6 +80,18 @@ describe("AnalyticsPanel goals and empty states", () => {
           screen.getByText("Set a weekly plan to pace your applications"),
         ).toBeInTheDocument();
       });
+    });
+
+    it("counts only this week's applications toward the weekly plan", async () => {
+      window.localStorage.setItem(
+        "jobsentinel_weekly_goals",
+        JSON.stringify({ target: 5, weekStart: new Date().toISOString() }),
+      );
+
+      render(<AnalyticsPanel onClose={mockOnClose} />);
+
+      expect(await screen.findByText("0 / 5")).toBeInTheDocument();
+      expect(screen.queryByText("Planned applications reached this week.")).not.toBeInTheDocument();
     });
 
     it("ignores malformed stored weekly goals", async () => {
@@ -164,59 +177,6 @@ describe("AnalyticsPanel goals and empty states", () => {
         expect(
           screen.queryByText("Weekly Applications (Last 12 Weeks)"),
         ).not.toBeInTheDocument();
-      });
-    });
-
-    it("hides source section when no sources", async () => {
-      mockCachedInvoke.mockResolvedValue({
-        ...mockStats,
-        by_source: undefined,
-      });
-
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        expect(screen.queryByText("Replies by Job Source")).not.toBeInTheDocument();
-      });
-    });
-
-    it("hides response time when zero", async () => {
-      mockCachedInvoke.mockResolvedValue({
-        ...mockStats,
-        avg_response_days: 0,
-      });
-
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        expect(screen.queryByText("Average Reply Time")).not.toBeInTheDocument();
-      });
-    });
-  });
-
-  describe("company response times", () => {
-    it("shows fastest responders section", async () => {
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        expect(screen.getByText("Fastest Replies")).toBeInTheDocument();
-      });
-    });
-
-    it("shows slowest responders section", async () => {
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        expect(screen.getByText("Slowest Replies")).toBeInTheDocument();
-      });
-    });
-
-    it("shows awaiting reply section", async () => {
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        expect(screen.getByText(/awaiting reply/i)).toBeInTheDocument();
-        expect(screen.getByText("NoResponse Inc")).toBeInTheDocument();
       });
     });
   });

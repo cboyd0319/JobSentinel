@@ -220,7 +220,6 @@ export const mockConfig = {
     desktop: {
       enabled: true,
       show_when_focused: false,
-      play_sound: false,
     },
   },
   linkedin: {

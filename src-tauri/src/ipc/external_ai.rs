@@ -1,7 +1,9 @@
 //! Thin Tauri adapter for reviewed external-AI requests.
 
+use crate::application::config::ExternalAiConfig;
 use crate::bootstrap::operation::State;
 use crate::{application, bootstrap::AppState};
+use std::collections::HashMap;
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tokio::sync::{oneshot, watch};
 
@@ -43,10 +45,6 @@ pub(crate) async fn send_external_ai_request(
     validate_approval_id(&approval_id)?;
     let _work = state.begin_storage_work().await?;
 
-    let config = {
-        let config = state.config.read().await;
-        config.external_ai.clone()
-    };
     let (cancel, cancellation) = watch::channel(false);
     {
         let mut active = state.outside_ai_cancellations.lock().await;
@@ -55,6 +53,11 @@ pub(crate) async fn send_external_ai_request(
         }
         active.insert(approval_id.clone(), cancel);
     }
+    // Read settings only after registering, so a later settings change can still stop this send.
+    let config = {
+        let config = state.config.read().await;
+        config.external_ai.clone()
+    };
     let result = application::send_external_ai_request(
         &approval_id,
         &request,
@@ -88,12 +91,35 @@ pub(crate) async fn cancel_external_ai_request(
         .cloned();
     if response.outcome != ExternalAiCancelOutcome::AlreadyCompleted {
         if let Some(cancel) = active {
-            cancel
-                .send(true)
-                .map_err(|_| "Outside AI cancellation could not be delivered.".to_string())?;
+            cancel.send_replace(true);
         }
     }
     Ok(response)
+}
+
+/// Stop active Outside AI sends after a settings save changes the reviewed Outside AI settings.
+pub(crate) async fn stop_outside_ai_after_settings_change(
+    state: &AppState,
+    previous: &ExternalAiConfig,
+) {
+    let current = state.config.read().await.external_ai.clone();
+    stop_outside_ai_if_settings_changed(
+        previous,
+        &current,
+        &*state.outside_ai_cancellations.lock().await,
+    );
+}
+
+fn stop_outside_ai_if_settings_changed(
+    previous: &ExternalAiConfig,
+    current: &ExternalAiConfig,
+    active: &HashMap<String, watch::Sender<bool>>,
+) {
+    if previous != current {
+        for cancel in active.values() {
+            cancel.send_replace(true);
+        }
+    }
 }
 
 #[tauri::command]
@@ -150,7 +176,25 @@ async fn confirm_native_outside_ai_send(
 
 #[cfg(test)]
 mod tests {
-    use super::validate_approval_id;
+    use super::{stop_outside_ai_if_settings_changed, validate_approval_id, ExternalAiConfig};
+    use std::collections::HashMap;
+    use tokio::sync::watch;
+
+    #[test]
+    fn changed_outside_ai_settings_stop_active_sends() {
+        let enabled = ExternalAiConfig {
+            enabled: true,
+            ..Default::default()
+        };
+        let (cancel, cancellation) = watch::channel(false);
+        let active = HashMap::from([("approval".to_string(), cancel)]);
+
+        stop_outside_ai_if_settings_changed(&enabled, &enabled.clone(), &active);
+        assert!(!*cancellation.borrow());
+
+        stop_outside_ai_if_settings_changed(&enabled, &ExternalAiConfig::default(), &active);
+        assert!(*cancellation.borrow());
+    }
 
     #[test]
     fn approval_ids_are_bounded_before_entering_the_active_map() {

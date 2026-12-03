@@ -1,24 +1,14 @@
-interface MockSalaryBenchmark {
-  job_title: string;
-  location: string;
-  seniority_level: string;
-  min_salary: number;
-  p25_salary: number;
-  median_salary: number;
-  p75_salary: number;
-  max_salary: number;
-  average_salary: number;
-  sample_size: number;
-  last_updated: string;
-}
+// Dev-runtime salary command mocks: sample pay ranges and negotiation note drafts.
 
-export function getMockSalaryBenchmark(args?: Record<string, unknown>): MockSalaryBenchmark {
+import { getSalarySeniorityForYears, type SalaryBenchmark } from "./model";
+
+export function getMockSalaryBenchmark(args?: Record<string, unknown>): SalaryBenchmark {
   const jobTitle = getStringArg(args, "jobTitle") ?? getStringArg(args, "job_title") ?? "Marketing Manager";
   const location = getStringArg(args, "location") ?? "Remote";
   const yearsExperience = getNumberArg(args, "yearsExperience") ?? getNumberArg(args, "years_experience");
   const seniority = yearsExperience === undefined
     ? getStringArg(args, "seniority") ?? "mid"
-    : seniorityForYears(yearsExperience);
+    : getSalarySeniorityForYears(yearsExperience);
   const seniorityLabel = toMockSeniorityLabel(seniority);
   const seniorityMultiplier = seniorityLabel === "Entry"
     ? 0.72
@@ -42,14 +32,6 @@ export function getMockSalaryBenchmark(args?: Record<string, unknown>): MockSala
     sample_size: 128,
     last_updated: new Date().toISOString(),
   };
-}
-
-function seniorityForYears(years: number): string {
-  if (years <= 2) return "entry";
-  if (years <= 5) return "mid";
-  if (years <= 10) return "senior";
-  if (years <= 15) return "staff";
-  return "principal";
 }
 
 function toMockSeniorityLabel(value: string): string {

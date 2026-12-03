@@ -1,3 +1,5 @@
+// Settings tab list with roving focus; only the active tab references its rendered panel.
+
 import {
   useCallback,
   useRef,
@@ -118,7 +120,7 @@ function SettingsTabButton({
       role="tab"
       ref={refCallback}
       aria-selected={active}
-      aria-controls={controls}
+      aria-controls={active ? controls : undefined}
       id={id}
       tabIndex={active ? 0 : -1}
       onClick={onClick}

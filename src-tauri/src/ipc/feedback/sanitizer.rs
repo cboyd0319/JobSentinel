@@ -70,11 +70,12 @@ static LINKEDIN_COOKIE_REGEX: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"li_at=[^\s;]+").expect("LinkedIn cookie regex pattern is valid and should compile")
 });
 
-// API tokens: Bearer eyJ..., token=..., access_token=..., or JSON/header token fields → [TOKEN]
+// API tokens: Bearer or Basic credentials, token=..., quoted or unquoted token fields,
+// and common provider key shapes (OpenAI, Anthropic, GitHub, Google, Slack, JWT) → [TOKEN]
 #[allow(clippy::expect_used)]
 static TOKEN_REGEX: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r#"(?i)(Bearer\s+[^\s"'<>]+|(?:access_token|refresh_token|api[_-]?key|token|secret|password|x-jobsentinel-token)=[^\s&"'<>\\)]+|["']?(?:access_token|refresh_token|api[_-]?key|token|secret|password|x-jobsentinel-token)["']?\s*:\s*["'][^"']+["']|(?:token|secret|password)\s+[^\s"'<>]+)"#,
+        r#"(?i)(Bearer\s+[^\s"'<>]+|Authorization["']?\s*:\s*["']?Basic\s+[^\s"'<>]+|(?:access_token|refresh_token|api[_-]?key|token|secret|password|x-jobsentinel-token)=[^\s&"'<>\\)]+|["']?(?:access_token|refresh_token|api[_-]?key|token|secret|password|x-jobsentinel-token)["']?\s*:\s*["'][^"']+["']|(?:access_token|refresh_token|api[_-]?key|token|secret|password|x-jobsentinel-token)\s*:\s*[^\s"'<>]+|(?:token|secret|password)\s+[^\s"'<>]+|\b(?:sk-[a-z0-9_-]{16,}|gh[pousr]_[a-z0-9]{20,}|github_pat_[a-z0-9_]{20,}|AIza[a-z0-9_-]{20,}|xox[abposr]-[a-z0-9-]{10,}|eyJ[a-z0-9_-]{8,}\.[a-z0-9_-]{8,}\.[a-z0-9_-]*))"#,
     )
         .expect("API token regex pattern is valid and should compile")
 });
@@ -175,9 +176,6 @@ impl Sanitizer {
         // Emails: john@example.com → [EMAIL]
         result = EMAIL_REGEX.replace_all(&result, "[EMAIL]").to_string();
 
-        // Phone numbers: +1 (303) 555-1212 → [PHONE]
-        result = PHONE_REGEX.replace_all(&result, "[PHONE]").to_string();
-
         // Webhooks: full URL → [WEBHOOK_CONFIGURED]
         result = WEBHOOK_REGEX
             .replace_all(&result, "[WEBHOOK_CONFIGURED]")
@@ -188,8 +186,11 @@ impl Sanitizer {
             .replace_all(&result, "li_at=[REDACTED]")
             .to_string();
 
-        // API tokens
+        // API tokens, before phone numbers can split a token's digits
         result = TOKEN_REGEX.replace_all(&result, "[TOKEN]").to_string();
+
+        // Phone numbers: +1 (303) 555-1212 → [PHONE]
+        result = PHONE_REGEX.replace_all(&result, "[PHONE]").to_string();
 
         // Generic URLs
         result = URL_REGEX.replace_all(&result, "[URL]").to_string();

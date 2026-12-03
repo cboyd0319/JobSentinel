@@ -1,3 +1,5 @@
+<!-- Tracks the public product roadmap across the six JobSentinel design pillars. -->
+
 # JobSentinel Roadmap
 
 JobSentinel is an open-source, local-first job-search assistant for finding real,
@@ -14,23 +16,24 @@ technical and non-technical roles while preserving privacy and user control.
 
 Planned:
 
-- Resume parse preview that shows readable text, extracted sections, unknown
-  fields, and extraction confidence before results influence fit estimates.
-- Plain-text and DOCX export checks so users can verify applications can read
-  the resume.
-- Required, preferred, and nice-to-have qualification grouping for each job
-  posting.
-- Evidence-backed edit suggestions that tie every suggested word or bullet to
-  user-confirmed experience.
-- Screening-system transparency and application readability checks for tables,
-  columns, graphics, image-only pages, hidden text, unusual headings, and
-  awkward machine-optimized bullets.
+- DOCX export checks so users can verify applications can read the resume.
 
 In progress:
 
+- Resume parse preview: readable text ships; extracted sections, unknown
+  fields, and extraction confidence are not built yet.
+- Evidence-backed edit suggestions: requirement reviews cite resume evidence;
+  before/after edits tied to user-confirmed experience are not built yet.
+- Product copy moved away from keyword-gaming and toward truthful fit evidence.
+
+Built for 3.0:
+
 - Local Resume Builder, JSON Resume import, Resume Match, resume/job fit
   review, bullet improvement, and DOCX export.
-- Product copy moved away from keyword-gaming and toward truthful fit evidence.
+- Required and preferred job-word grouping in Resume Match.
+- Application readability checks for table-like layouts, icon glyphs, hidden
+  or instruction-like text, missing standard headings, keyword stuffing, and
+  missing readable text.
 - Privacy labels classify resume workflows as local-only and sensitive by
   default.
 
@@ -49,13 +52,20 @@ Evaluation ideas:
 
 Planned:
 
-- Company-site and hiring-platform verification before deep tailoring.
-- Repost and duplicate tracking across sources.
 - Closure checks for saved jobs and imported job links.
-- Source-quality labels for employer pages, hiring-platform pages, recruiters, staffing
-  firms, aggregators, and uncertain sources.
 
 In progress:
+
+- Verification before deep tailoring: job cards and employer dossiers prompt
+  a check on the employer page; JobSentinel does not check company sites itself
+  yet.
+- Repost and duplicate tracking: duplicate merge and per-source repost counts
+  ship; cross-source repost lineage is not built yet.
+- Source-quality labels: employer hiring pages, official sources, job boards,
+  community posts, saved links, and unknown sources ship; recruiter and
+  staffing-firm labels are not built yet.
+
+Built for 3.0:
 
 - Stale and low-trust posting guidance in dashboard copy.
 - Ghost-risk scoring, visible reasons, and user feedback states.
@@ -69,21 +79,22 @@ Evaluation ideas:
 
 ## 2. Pay equity and salary-floor protection
 
-Planned:
-
-- Salary-floor filters with below-floor warnings.
-- Pay transparency scoring for listed ranges, range width, missing criteria, and
-  salary-history questions.
-- Lower-title or lower-pay checks based on scope, decision rights, team size,
-  budget, and promotion path.
-- Negotiation notes grounded in role scope, written ranges, market evidence, and
-  user-confirmed facts.
-
 In progress:
 
+- Pay transparency: warnings for missing, open-ended, top-only, and very wide
+  listed pay ship, with salary-history question review; a pay transparency
+  score is not built yet.
+- Lower-title or lower-pay checks: a level and scope checklist ships; checks
+  based on decision rights, team size, and budget are not built yet.
 - Salary and pay-equity requirements in active plans.
-- Salary benchmark UI work toward pay-floor and below-floor guidance.
 - Documentation language moving away from "ask harder" advice.
+
+Built for 3.0:
+
+- Salary-floor filters with below-floor warnings.
+- Salary benchmark guidance for your pay floor.
+- Negotiation notes drafted from the written offer, your target range, and the
+  role you reviewed.
 
 Evaluation ideas:
 
@@ -98,13 +109,17 @@ Planned:
 
 - Weekly progress summaries that show action, response, and quiet-period context.
 - Fresh-role queues for newly seen jobs.
-- Pacing controls to reduce fatigue.
 - Resume-gap framing support without shame.
 - Reactivation suggestions for stalled searches.
 
 In progress:
 
 - Active product rules for protective tone and broad job-seeker support.
+
+Built for 3.0:
+
+- A daily review pace for Application Assist, set by the user and checked
+  before each form fill.
 - Setup intake that asks what work to avoid and lets users review answers before
   scanning.
 - Local progress and application tracking surfaces.
@@ -124,14 +139,19 @@ Planned:
   hiring manager, staffing agency, career fair, internal transfer, or other.
 - Warm-path prompts when a saved contact, recruiter, or direct company route is
   available.
-- Company and source response-history summaries kept local to the user.
 - Local hiring-manager and recruiter context summaries without contact upload.
 
 In progress:
 
+- Response-history summaries: employer dossiers show local saved, applied,
+  interview, offer, and outcome counts per company; source summaries are not
+  built yet.
 - Bias-aware route selection in active product plans.
-- Existing application tracking, notes, reminders, and source details.
 - Research guidance that treats black-hole applications as a product risk.
+
+Built for 3.0:
+
+- Application tracking, notes, reminders, and source details.
 
 Evaluation ideas:
 
@@ -144,17 +164,20 @@ Evaluation ideas:
 
 Planned:
 
-- Plain risk statements such as "verify before tailoring", "below your floor",
-  "low response history", and "conflicts with your constraints".
 - Recovery paths for every warning: edit, verify, save anyway, hide, or undo.
 - Copy review checklist for scores, warnings, salary guidance, and AI-assisted
   notes.
 
 In progress:
 
+- Plain risk statements: "verify before tailoring", "below your floor", and
+  preference conflicts ship; "low response history" is not built yet.
 - Broad copy cleanup away from hollow motivation and engineer-only defaults.
-- One-click safe support report flow for issue reports.
 - Setup and dashboard language tuned for users with zero technical knowledge.
+
+Built for 3.0:
+
+- One-click safe support report flow for issue reports.
 
 Evaluation ideas:
 
@@ -167,16 +190,23 @@ Evaluation ideas:
 
 Planned:
 
-- Clear per-feature data-flow labels.
-- Local export, delete, and recovery workflows for sensitive job-search data.
-- Reviewable permissions for every external channel.
 - Continued source-specific security review before new integrations.
 
 In progress:
 
+- Per-feature data-flow labels: outside AI requests and resume evidence show
+  them; other features do not yet.
+- Reviewable permissions: outside AI activity, source switches, the LinkedIn
+  Workbench review, and Privacy Doctor ship; browser companion grants and
+  revocation are not shown yet.
+
+Built for 3.0:
+
 - Local SQLite storage for search data, saved jobs, applications, notes, and
   settings.
 - OS credential-store usage for secrets.
+- Encrypted backup, staged restore, readable export, and an offline recovery
+  screen.
 - No telemetry by default.
 - Safe support reports and privacy-preserving feedback paths.
 

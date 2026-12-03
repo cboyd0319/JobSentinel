@@ -58,8 +58,6 @@ pub struct ExternalAiConfig {
     pub allow_sensitive_payloads: bool,
     #[serde(default)]
     pub redaction: ExternalAiRedactionConfig,
-    #[serde(default = "default_true")]
-    pub log_requests_locally: bool,
 }
 
 impl Default for ExternalAiConfig {
@@ -75,7 +73,6 @@ impl Default for ExternalAiConfig {
             require_payload_preview: true,
             allow_sensitive_payloads: false,
             redaction: ExternalAiRedactionConfig::default(),
-            log_requests_locally: true,
         }
     }
 }

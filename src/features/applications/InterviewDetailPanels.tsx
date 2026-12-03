@@ -125,7 +125,7 @@ export function InterviewDetailPanels({
                   {PREP_CHECKLIST.map((item) => (
                     <label
                       key={item.id}
-                      className="flex items-center gap-2 cursor-pointer group"
+                      className="flex items-center gap-2 cursor-pointer"
                     >
                       <input
                         type="checkbox"
@@ -136,17 +136,6 @@ export function InterviewDetailPanels({
                       <span className={`text-sm ${prepProgress[item.id] ? 'text-surface-400 line-through' : 'text-surface-600 dark:text-surface-400'}`}>
                         {item.label}
                       </span>
-                      {item.id === "research" && renderCompanyResearch && (
-                        <button
-                          onClick={(e) => {
-                            e.preventDefault();
-                            handleOpenCompanyResearch();
-                          }}
-                          className="text-xs text-sentinel-600 dark:text-sentinel-400 hover:underline ml-auto opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          Research →
-                        </button>
-                      )}
                     </label>
                   ))}
                 </div>

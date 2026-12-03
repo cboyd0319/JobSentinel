@@ -302,7 +302,32 @@ function getJobImportUrl(args: Record<string, unknown> | undefined): string {
     throw new Error("Paste the full job link from your browser address bar.");
   }
 
-  return canonicalizeMockJobImportUrl(url);
+  const canonicalUrl = canonicalizeMockJobImportUrl(url);
+  const host = new URL(canonicalUrl).hostname.replace(/\.$/, "");
+  if (matchesMockSourceDomain(host, AUTOMATION_BLOCKED_SOURCE_DOMAINS)) {
+    throw new Error(
+      matchesMockSourceDomain(host, VISIBLE_CAPTURE_BLOCKED_SOURCE_DOMAINS)
+        ? "JobSentinel cannot fetch or capture this source. Open it in your browser or use manual entry."
+        : "JobSentinel cannot fetch this pasted link. Open it in your browser and use visible Browser Import or manual entry.",
+    );
+  }
+  return canonicalUrl;
+}
+
+// Mirrors jobsentinel-domain source_authorization, which blocks these before transport.
+const AUTOMATION_BLOCKED_SOURCE_DOMAINS = [
+  "builtin.com",
+  "builtincolorado.com",
+  "dice.com",
+  "glassdoor.com",
+  "linkedin.com",
+  "simplyhired.com",
+  "ycombinator.com",
+];
+const VISIBLE_CAPTURE_BLOCKED_SOURCE_DOMAINS = ["linkedin.com", "ycombinator.com"];
+
+function matchesMockSourceDomain(host: string, domains: readonly string[]): boolean {
+  return domains.some((domain) => host === domain || host.endsWith(`.${domain}`));
 }
 
 function getMockImportTitle(url: string): string {

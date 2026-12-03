@@ -1,3 +1,4 @@
+// Verifies job-source discovery taxonomy coverage, access models, and validation notes.
 import { describe, expect, it } from "vitest";
 import { CAREER_PROFILES } from "./careerProfileTaxonomy";
 import {
@@ -180,15 +181,11 @@ describe("jobSourceDiscoveryTaxonomy", () => {
     const sourceById = (id: string) =>
       JOB_SOURCE_DISCOVERY_TAXONOMY.find((entry) => entry.id === id);
 
-    expect(sourceById("workday")?.notes).toMatch(
-      /19 public employer tenants with 57 canonical sample rows/i,
-    );
-    expect(sourceById("phenom")?.notes).toMatch(
-      /13 public employer pages with 39 canonical sample rows/i,
-    );
-    expect(sourceById("radancy-talentbrew")?.notes).toMatch(
-      /Sysco public HTML fallback lane with 45 canonical sample rows/i,
-    );
+    for (const sourceId of ["workday", "phenom", "radancy-talentbrew"]) {
+      expect(sourceById(sourceId)?.notes, `${sourceId} notes`).toMatch(
+        /no native .* adapter/i,
+      );
+    }
     expect(sourceById("oracle-recruiting")).toMatchObject({
       technicalAccess: "public-unauthenticated",
     });

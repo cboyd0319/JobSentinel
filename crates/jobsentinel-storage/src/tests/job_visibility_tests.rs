@@ -1,3 +1,5 @@
+//! Verifies hidden jobs stay out of visible job queries.
+
 use super::*;
 
 mod hide_unhide_tests {
@@ -87,27 +89,6 @@ mod hide_unhide_tests {
         // Should only return visible job
         assert_eq!(recent.len(), 1);
         assert_eq!(recent[0].title, "Visible Job");
-    }
-
-    #[tokio::test]
-    async fn test_hidden_jobs_excluded_from_score_query() {
-        let db = crate::test_support::migrated_database().await;
-
-        // Insert visible high-score job
-        let job1 = create_test_job("visible_high", "Visible High", 0.95);
-        db.upsert_job(&job1).await.unwrap();
-
-        // Insert hidden high-score job
-        let job2 = create_test_job("hidden_high", "Hidden High", 0.98);
-        let id2 = db.upsert_job(&job2).await.unwrap();
-        db.hide_job(id2).await.unwrap();
-
-        // Get jobs by score
-        let high_score = db.get_jobs_by_score(0.9, 10).await.unwrap();
-
-        // Should only return visible job
-        assert_eq!(high_score.len(), 1);
-        assert_eq!(high_score[0].title, "Visible High");
     }
 
     #[tokio::test]

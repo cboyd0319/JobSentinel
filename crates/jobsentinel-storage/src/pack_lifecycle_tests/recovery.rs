@@ -306,7 +306,7 @@ async fn startup_reconciliation_quarantines_interrupted_candidates_once() {
             .reconcile_interrupted_pack_lifecycle()
             .await
             .unwrap(),
-        3
+        2
     );
 
     let releases: Vec<(String, i64, String, Option<String>)> = sqlx::query_as(
@@ -329,8 +329,8 @@ async fn startup_reconciliation_quarantines_interrupted_candidates_once() {
             (
                 "jobsentinel.test.interrupted-b".to_string(),
                 1,
-                "quarantined".to_string(),
-                Some("interrupted".to_string()),
+                "self_tested".to_string(),
+                None,
             ),
             (
                 "jobsentinel.test.interrupted-c".to_string(),
@@ -367,7 +367,7 @@ async fn startup_reconciliation_quarantines_interrupted_candidates_once() {
                 "jobsentinel.test.interrupted-b".to_string(),
                 "quarantined".to_string(),
                 None,
-                i64::try_from(tested.generation + 1).unwrap(),
+                i64::try_from(tested.generation).unwrap(),
             ),
             (
                 "jobsentinel.test.interrupted-c".to_string(),
@@ -398,6 +398,46 @@ async fn startup_reconciliation_quarantines_interrupted_candidates_once() {
             .map(|(_, _, _, generation)| *generation)
             .collect::<Vec<_>>()
     );
+}
+
+#[tokio::test]
+async fn self_tested_release_survives_restart_and_can_still_be_activated() {
+    let database = migrated_database().await;
+    let publisher = publisher(7);
+    let release = release(1, valid_source_payload(), &publisher);
+    let PackStageOutcome::Staged(staged) = database
+        .stage_verified_pack(&release, &publisher)
+        .await
+        .unwrap()
+    else {
+        panic!("release must stage");
+    };
+    let proof =
+        parse_and_self_test_pack_payload(&release, NaiveDate::from_ymd_opt(2026, 7, 20).unwrap())
+            .unwrap();
+    let tested = database
+        .record_pack_self_test(&proof, staged.generation)
+        .await
+        .unwrap();
+
+    database.migrate().await.unwrap();
+
+    let state: (String, Option<String>) = sqlx::query_as(
+        "SELECT lifecycle_state, quarantine_reason FROM pack_releases
+         WHERE publisher_key_id = ? AND pack_id = ? AND release_sequence = 1",
+    )
+    .bind(PUBLISHER_ID)
+    .bind(PACK_ID)
+    .fetch_one(database.pool())
+    .await
+    .unwrap();
+    assert_eq!(state, ("self_tested".to_string(), None));
+    let active = database
+        .activate_self_tested_pack(&proof, &publisher, tested.generation)
+        .await
+        .unwrap();
+    assert_eq!(active.availability, PackAvailability::Ready);
+    assert_eq!(active.active_release_sequence, Some(1));
 }
 
 #[tokio::test]

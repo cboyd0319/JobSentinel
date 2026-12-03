@@ -1,3 +1,5 @@
+<!-- Walks new users through installing JobSentinel and finishing first setup. -->
+
 # Getting Started with JobSentinel
 
 **A private job-search assistant that keeps your data on your computer.**
@@ -211,8 +213,8 @@ Pick how broad the first results and alerts should feel:
 Desktop alerts start off. Turn them on if you want the easiest notification
 path. They do not need another account.
 
-Turn on **Quiet job-search mode** if you want desktop alerts without sound for
-a more private or quieter search.
+Your operating system notification settings decide whether desktop alerts
+make a sound.
 
 Email and chat alerts can be added later in Settings. Some apps ask you to
 create a connection link so JobSentinel can send messages there. Skip this for
@@ -222,10 +224,12 @@ now and add it later if you want.
 
 Before job checks start, JobSentinel shows the answers it will use to rank jobs:
 
-- Jobs to look for
-- Work to show more often
-- Work to rank lower
+- Look for
+- Show more
+- Saved resume skills, when you added any
+- Rank lower
 - Location
+- Search country
 - Freshness
 - Review list
 - Job sources
@@ -246,7 +250,10 @@ JobSentinel is now checking the sources you allowed.
 
 What JobSentinel does next:
 
-- Every 2 hours, JobSentinel checks for new jobs.
+- If you turn on Auto-Search in Settings, JobSentinel checks for new jobs on
+  the schedule you choose there. The dashboard header counts down to the next
+  check and updates after each check finishes. With Auto-Search off, it shows
+  Ready.
 - Each job is compared with your saved search.
 - Roles that fit your search can trigger notifications if you set them up.
 - Stale, reposted, or postings that need review are flagged with warnings.
@@ -268,8 +275,9 @@ The dashboard shows:
 
 ### Manual Search
 
-Don't want to wait 2 hours? Right-click the tray/menu bar icon and select
-**"Search Now"** to check allowed job sources now.
+Don't want to wait for the next Auto-Search check? Click **Search Now** on the
+dashboard, or right-click the tray/menu bar icon and select **"Search Now"**,
+to check allowed job sources now.
 
 ### Bookmark Jobs
 
@@ -296,7 +304,7 @@ Use `Cmd` on macOS and `Ctrl` on Windows or Linux.
 | Key | What It Does                  |
 | --- | ----------------------------- |
 | `Cmd/Ctrl + K` | Open quick actions |
-| `Cmd/Ctrl + 1-8` | Switch pages |
+| `Cmd/Ctrl + 1-9` | Switch pages |
 | `Cmd/Ctrl + ,` | Open settings |
 | `Cmd/Ctrl + Z` | Undo the last action |
 | `Cmd/Ctrl + Shift + Z` | Redo the last action |

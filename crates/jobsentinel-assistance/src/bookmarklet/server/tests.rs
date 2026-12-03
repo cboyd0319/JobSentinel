@@ -80,7 +80,7 @@ fn test_bookmarklet_host_validation_requires_loopback_host_with_port() {
 fn test_bookmarklet_origin_validation_rejects_non_web_contexts() {
     let no_origin = "POST /api/bookmarklet/import HTTP/1.1\r\nHost: localhost:4321\r\n\r\n{}";
     let https_origin = "POST /api/bookmarklet/import HTTP/1.1\r\nHost: localhost:4321\r\nOrigin: https://jobs.example\r\nReferer: https://jobs.example/posting\r\n\r\n{}";
-    let http_origin = "POST /api/bookmarklet/import HTTP/1.1\r\nHost: localhost:4321\r\nOrigin: http://jobs.example\r\n\r\n{}";
+    let insecure_origin = "POST /api/bookmarklet/import HTTP/1.1\r\nHost: localhost:4321\r\nOrigin: http://jobs.example\r\n\r\n{}";
     let local_origin = "POST /api/bookmarklet/import HTTP/1.1\r\nHost: localhost:4321\r\nOrigin: https://localhost\r\n\r\n{}";
     let null_origin =
         "POST /api/bookmarklet/import HTTP/1.1\r\nHost: localhost:4321\r\nOrigin: null\r\n\r\n{}";
@@ -89,7 +89,7 @@ fn test_bookmarklet_origin_validation_rejects_non_web_contexts() {
 
     assert!(!has_allowed_bookmarklet_origin(no_origin));
     assert!(has_allowed_bookmarklet_origin(https_origin));
-    assert!(!has_allowed_bookmarklet_origin(http_origin));
+    assert!(!has_allowed_bookmarklet_origin(insecure_origin));
     assert!(!has_allowed_bookmarklet_origin(local_origin));
     assert!(!has_allowed_bookmarklet_origin(null_origin));
     assert!(!has_allowed_bookmarklet_origin(file_referer));

@@ -1,3 +1,4 @@
+// Verifies repo-bloat privacy, IPC, egress, and docs-drift policy checks.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
@@ -204,11 +205,6 @@ test("checkRepoBloat rejects automated LinkedIn collection drift", () => {
     );
     writeFixtureFile(
       root,
-      "src/features/settings/notifications/notificationPreferencesStore.ts",
-      "export const DEFAULT_PREFERENCES = { linkedin: { enabled: true } };\n",
-    );
-    writeFixtureFile(
-      root,
       "src/features/settings/notifications/NotificationPreferences.tsx",
       "const SOURCE_INFO = { linkedin: { name: 'LinkedIn' } };\n",
     );
@@ -240,7 +236,6 @@ test("checkRepoBloat rejects automated LinkedIn collection drift", () => {
         "package.json",
         "crates/jobsentinel-sources/src/scrapers/linkedin.rs",
         "src/features/settings/SettingsPage.tsx",
-        "src/features/settings/notifications/notificationPreferencesStore.ts",
         "src/features/settings/notifications/NotificationPreferences.tsx",
         "src/dev-runtime/mocks/handlers.ts",
         "docs/features/user-data-management.md",
@@ -261,12 +256,6 @@ test("checkRepoBloat rejects automated LinkedIn collection drift", () => {
     assert.ok(
       violations.includes(
         "remove automated LinkedIn collection boundary drift: src/features/settings/SettingsPage.tsx",
-      ),
-      violations.join("\n"),
-    );
-    assert.ok(
-      violations.includes(
-        "remove LinkedIn notification source drift: src/features/settings/notifications/notificationPreferencesStore.ts",
       ),
       violations.join("\n"),
     );

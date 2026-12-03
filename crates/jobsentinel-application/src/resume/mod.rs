@@ -20,6 +20,7 @@ mod review_result;
 use review_result::analyze_captured_resume;
 pub use review_result::{ResumeJobReview, ResumeReviewSnapshot, SemanticUnavailableReason};
 
+pub use jobsentinel_documents::{serve_pdf_text_child, PDF_TEXT_CHILD_ARG};
 #[cfg(feature = "embedded-ml")]
 pub use jobsentinel_local_ai::InferenceCancellation;
 pub use jobsentinel_storage::resume::*;

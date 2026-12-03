@@ -80,7 +80,7 @@ Feature docs own behavior; plans may expand the active feature without replacing
 - Runtime journey: `npm run test:e2e:smoke`
 - Script contracts: `npm run test:scripts`
 - Architecture: `npm run lint:architecture`
-- Rust: `cargo fmt --all -- --check`, `cargo clippy --workspace -- -D warnings`,
+- Rust: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
   and `cargo test --workspace`
 - Full local gate: `npm run verify:full`
 

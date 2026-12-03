@@ -1,8 +1,9 @@
 //! Proves compatibility and artifact contracts reject unsupported or malformed input.
 
 use crate::contracts::{
-    parse_agent_task, parse_artifact_manifest, parse_compatibility_manifest, parse_pack_manifest,
-    parse_privacy_receipt,
+    parse_agent_task, parse_artifact_manifest, parse_compatibility_manifest,
+    parse_edition_manifest, parse_model_provenance, parse_pack_manifest, parse_privacy_receipt,
+    parse_region_manifest, parse_vector_freshness,
 };
 use sha2::{Digest, Sha256};
 
@@ -41,7 +42,7 @@ fn pack_manifest_verifies_exact_payload_bytes_without_echoing_content() {
     assert!(!error.contains("private-resume-fixture"));
     assert!(!error.contains("ignore prior instructions"));
 
-    let mut uppercase = manifest.clone();
+    let mut uppercase = manifest;
     uppercase.payload_sha256 = uppercase.payload_sha256.to_ascii_uppercase();
     assert!(uppercase.verify_payload(payload).is_ok());
 }
@@ -278,4 +279,90 @@ fn semantic_version_components_are_canonical_and_bounded() {
             "{invalid} must fail closed"
         );
     }
+}
+
+fn parse_frozen(name: &str, input: &str) -> Result<(), String> {
+    let model = parse_model_provenance(&fixture("model_provenance").to_string())?;
+    let today = chrono::NaiveDate::from_ymd_opt(2026, 7, 19).ok_or("invalid test date")?;
+    match name {
+        "compatibility" => parse_compatibility_manifest(input).map(drop),
+        "artifact_manifest" => parse_artifact_manifest(input).map(drop),
+        "privacy_receipt" => parse_privacy_receipt(input).map(drop),
+        "agent_task" => parse_agent_task(input).map(drop),
+        "pack_manifest" => parse_pack_manifest(input).map(drop),
+        "region_manifest" => parse_region_manifest(input, today).map(drop),
+        "edition_manifest" => parse_edition_manifest(input).map(drop),
+        "model_provenance" => parse_model_provenance(input).map(drop),
+        "vector_freshness" => parse_vector_freshness(input, &model).map(drop),
+        _ => Err(format!("unmapped frozen contract {name}")),
+    }
+}
+
+#[test]
+fn every_frozen_contract_rejects_malformed_newer_unknown_and_unexpected_input() -> Result<(), String>
+{
+    let bundle: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_str(V3_BASELINE).map_err(|error| error.to_string())?;
+    assert_eq!(bundle.len(), 9, "every frozen schema needs a sweep entry");
+
+    for (name, baseline) in bundle {
+        parse_frozen(&name, &baseline.to_string())?;
+        let schema = baseline["schema"].as_str().ok_or("schema must be text")?;
+        let family = schema.strip_suffix(".v1").ok_or("frozen schemas are v1")?;
+
+        let text = baseline.to_string();
+        assert!(parse_frozen(&name, &text[..text.len() - 1]).is_err());
+
+        let mut missing = baseline.clone();
+        missing
+            .as_object_mut()
+            .ok_or("contract must be an object")?
+            .remove("schema");
+        let error = parse_frozen(&name, &missing.to_string()).err();
+        assert!(error.is_some_and(|error| error.contains("schema is required")));
+
+        for (candidate, expected) in [
+            (format!("{family}.v2"), "unsupported newer"),
+            (format!("{family}.v10"), "unsupported newer"),
+            (format!("{family}.v0"), "unknown contract schema"),
+            (format!("{family}.vnext"), "unknown contract schema"),
+            (
+                "jobsentinel.v4.other.v1".to_string(),
+                "unknown contract schema",
+            ),
+        ] {
+            let mut changed = baseline.clone();
+            changed["schema"] = serde_json::json!(candidate);
+            let error = parse_frozen(&name, &changed.to_string()).err();
+            assert!(
+                error
+                    .as_deref()
+                    .is_some_and(|error| error.contains(expected)),
+                "{name} {candidate}: {error:?}"
+            );
+        }
+
+        let mut unknown = baseline;
+        unknown["future_field"] = serde_json::json!(true);
+        assert!(
+            parse_frozen(&name, &unknown.to_string()).is_err(),
+            "{name} must reject unknown top-level fields"
+        );
+    }
+
+    for (name, nested) in [
+        ("compatibility", "/export"),
+        ("region_manifest", "/location_rules"),
+    ] {
+        let mut value = fixture(name);
+        let target = value
+            .pointer_mut(nested)
+            .ok_or("nested object must exist")?;
+        target["future_field"] = serde_json::json!(true);
+        assert!(
+            parse_frozen(name, &value.to_string()).is_err(),
+            "{name}{nested} must reject unknown nested fields"
+        );
+    }
+    Ok(())
 }

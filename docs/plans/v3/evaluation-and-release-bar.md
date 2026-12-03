@@ -283,6 +283,7 @@ captured outside private user data.
 For every native source adapter:
 
 - source manifest exists
+- its policy review is current on the tag date; an expired review stops scheduled checks
 - source class is declared
 - rate limit is declared
 - restricted status and rationale are declared when needed

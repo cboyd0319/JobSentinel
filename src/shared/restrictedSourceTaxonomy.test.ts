@@ -1,3 +1,4 @@
+/** Verifies restricted job-source domain records and URL policy matching. */
 import { describe, expect, it } from "vitest";
 import { JOB_SOURCE_DISCOVERY_TAXONOMY } from "./jobSourceDiscoveryTaxonomy";
 import {
@@ -6,9 +7,9 @@ import {
   RESTRICTED_INTERACTIVE_SESSION_REMINDER_MINUTES,
   RESTRICTED_JOB_SOURCE_DOMAIN_RECORDS,
   RESTRICTED_JOB_SOURCE_DOMAINS,
-  isRestrictedJobSourceHost,
   isRestrictedJobSourceUrl,
   isPolicyBlockedAutomationUrl,
+  isVisibleCaptureBlockedUrl,
   normalizeRestrictedSourceAcknowledgements,
 } from "./restrictedSourceTaxonomy";
 
@@ -45,17 +46,11 @@ describe("restrictedSourceTaxonomy", () => {
     );
   });
 
-  it("matches restricted source hostnames and subdomains", () => {
-    expect(isRestrictedJobSourceHost("linkedin.com")).toBe(true);
-    expect(isRestrictedJobSourceHost("www.glassdoor.com")).toBe(true);
-    expect(isRestrictedJobSourceHost("builtin.com")).toBe(true);
-    expect(isRestrictedJobSourceHost("www.builtincolorado.com")).toBe(true);
-    expect(isRestrictedJobSourceHost("jobs.naukri.com")).toBe(true);
-    expect(isRestrictedJobSourceHost("boards.greenhouse.io")).toBe(false);
-    expect(isRestrictedJobSourceHost("jobs.lever.co")).toBe(false);
-  });
-
   it("matches restricted source URLs without throwing on invalid input", () => {
+    expect(isRestrictedJobSourceUrl("https://linkedin.com/jobs")).toBe(true);
+    expect(isRestrictedJobSourceUrl("https://www.glassdoor.com/Job")).toBe(true);
+    expect(isRestrictedJobSourceUrl("https://jobs.naukri.com/1")).toBe(true);
+    expect(isRestrictedJobSourceUrl("https://boards.greenhouse.io/x")).toBe(false);
     expect(isRestrictedJobSourceUrl("https://www.indeed.com/jobs?q=manager")).toBe(true);
     expect(isRestrictedJobSourceUrl("https://builtin.com/jobs")).toBe(true);
     expect(isRestrictedJobSourceUrl("https://remoteok.com/remote-jobs")).toBe(false);
@@ -80,6 +75,19 @@ describe("restrictedSourceTaxonomy", () => {
     expect(isPolicyBlockedAutomationUrl("https://jobs.dice.com/role/1")).toBe(true);
     expect(isPolicyBlockedAutomationUrl("https://dice.com.example/role/1")).toBe(false);
     expect(isPolicyBlockedAutomationUrl("not a url")).toBe(false);
+  });
+
+  it("mirrors the Rust pasted-URL and visible-capture refusals", () => {
+    for (const url of [
+      "https://www.linkedin.com/jobs/view/1",
+      "https://ycombinator.com/jobs",
+      "https://www.ycombinator.com./jobs",
+    ]) {
+      expect(isPolicyBlockedAutomationUrl(url)).toBe(true);
+      expect(isVisibleCaptureBlockedUrl(url)).toBe(true);
+    }
+    expect(isVisibleCaptureBlockedUrl("https://www.dice.com/jobs/1")).toBe(false);
+    expect(isVisibleCaptureBlockedUrl("https://notycombinator.com/jobs")).toBe(false);
   });
 
   it("normalizes legacy source acknowledgement defaults", () => {

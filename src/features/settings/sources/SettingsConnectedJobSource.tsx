@@ -18,7 +18,6 @@ interface SettingsConnectedJobSourceProps {
   jobsWithGptLastRequest: SourceRequestSummary | null;
   jobsWithGptPayload: JobsWithGptPayload | null;
   jobsWithGptPayloadApproved: boolean;
-  onApprove: () => void;
   onClearApproval: () => void;
   onConfigChange: (config: Config) => void;
   setShowJobsWithGptEndpoint: Dispatch<SetStateAction<boolean>>;
@@ -57,7 +56,6 @@ export function SettingsConnectedJobSource({
   jobsWithGptLastRequest,
   jobsWithGptPayload,
   jobsWithGptPayloadApproved,
-  onApprove,
   onClearApproval,
   onConfigChange,
   setShowJobsWithGptEndpoint,
@@ -117,8 +115,8 @@ export function SettingsConnectedJobSource({
             className="mt-0.5 h-3.5 w-3.5 flex-shrink-0"
           />
           <span>
-            Add at least one job title in Search Preferences before this source
-            can be approved.
+            Add at least one job title in Search Preferences to see the details
+            this source would receive.
           </span>
         </div>
       )}
@@ -126,7 +124,8 @@ export function SettingsConnectedJobSource({
       {jobsWithGptPayload && (
         <div className="mt-3 rounded-lg border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-800/50 p-3">
           <p className="text-xs font-semibold text-surface-700 dark:text-surface-200 mb-2">
-            Approve these exact details before JobSentinel contacts this source
+            Approve these exact details before JobSentinel contacts this
+            source. Approval opens after provider review.
           </p>
           <dl className="grid grid-cols-1 gap-2 text-xs text-surface-600 dark:text-surface-300 sm:grid-cols-[8rem_1fr]">
             <dt className="font-medium">Job-source site</dt>
@@ -197,14 +196,6 @@ export function SettingsConnectedJobSource({
             </div>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={onApprove}
-              disabled
-            >
-              Provider review pending
-            </Button>
             <Button
               size="sm"
               variant="ghost"

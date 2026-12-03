@@ -1,3 +1,4 @@
+// Projects tracked applications into board columns, stats and next review actions.
 export interface Application {
   id: number;
   job_hash: string;
@@ -253,12 +254,7 @@ export function getApplicationReviewSummary(
       ...applications.technical_interview,
       ...applications.onsite_interview,
     ];
-    const noResponses = [
-      ...applications.applied,
-      ...applications.phone_interview,
-      ...applications.technical_interview,
-      ...applications.onsite_interview,
-    ]
+    const noResponses = [...applications.applied, ...activeInterviews]
       .filter((application) => isNoResponseCandidate(application, now))
       .sort(compareApplicationActivity);
     for (const application of noResponses) {

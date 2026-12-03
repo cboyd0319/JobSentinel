@@ -59,10 +59,6 @@ pub struct Config {
     #[serde(default = "super::defaults::default_immediate_threshold")]
     pub immediate_alert_threshold: f64,
 
-    /// Scraping interval in hours
-    #[serde(default = "super::defaults::default_scraping_interval")]
-    pub scraping_interval_hours: u64,
-
     /// Alert configuration
     pub alerts: AlertConfig,
 
@@ -219,7 +215,6 @@ impl Config {
             auto_refresh: AutoRefreshConfig::default(),
             bookmarklet_port: 4321,
             immediate_alert_threshold: 0.9,
-            scraping_interval_hours: 2,
             alerts: AlertConfig::default(),
             greenhouse_urls: vec![],
             lever_urls: vec![],
@@ -306,7 +301,7 @@ pub struct LocationPreferences {
 }
 
 /// Auto-refresh configuration for the frontend
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AutoRefreshConfig {
     /// Enable automatic job refresh
     #[serde(default)]
@@ -315,6 +310,15 @@ pub struct AutoRefreshConfig {
     /// Refresh interval in minutes (default: 30)
     #[serde(default = "super::defaults::default_auto_refresh_interval")]
     pub interval_minutes: u32,
+}
+
+impl Default for AutoRefreshConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            interval_minutes: super::defaults::default_auto_refresh_interval(),
+        }
+    }
 }
 
 #[cfg(test)]

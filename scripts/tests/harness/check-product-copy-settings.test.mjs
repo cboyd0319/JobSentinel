@@ -1,3 +1,5 @@
+// Tests that product-copy checks reject technical-first settings and error copy.
+
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -198,18 +200,6 @@ test("product copy rejects technical-first settings copy", () => {
         "pub fn user_message(&self) -> String {",
         '  "CAPTCHA detected. Please complete the challenge in your browser.".to_string()',
         '  "Request timed out after 30 seconds. Please check your connection.".to_string()',
-        "}",
-        "/// Sanitize URL for display",
-        "",
-      ].join("\n"),
-    );
-    writeFixtureFile(
-      root,
-      "crates/jobsentinel-assistance/src/automation/error.rs",
-      [
-        "pub fn user_message(&self) -> String {",
-        '  "Failed to launch browser. Please ensure Chrome is installed.".to_string()',
-        '  "An automation error occurred. Please try again.".to_string()',
         "}",
         "/// Sanitize URL for display",
         "",

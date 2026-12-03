@@ -1,3 +1,5 @@
+/** Renders Browser Import setup controls, button copy actions, and usage guidance. */
+
 import { Button } from "../../../../ui/Button";
 
 export const MIN_BROWSER_IMPORT_PORT = 1024;
@@ -44,16 +46,16 @@ export function BrowserImportControls({
         <button
           type="button"
           onClick={onToggleAdvanced}
-          className="text-sm text-gray-400 hover:text-white underline"
+          className="text-sm text-surface-600 dark:text-surface-400 hover:text-surface-900 dark:hover:text-white underline"
           aria-expanded={showAdvanced}
         >
           Optional browser button setting
         </button>
         {showAdvanced && (
-          <div className="mt-3 rounded-lg border border-gray-700 p-4">
+          <div className="mt-3 rounded-lg border border-surface-200 dark:border-gray-700 p-4">
             <label
               htmlFor="bookmarklet-port"
-              className="block text-sm font-medium text-gray-300 mb-2"
+              className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2"
             >
               Button setup number
             </label>
@@ -70,7 +72,7 @@ export function BrowserImportControls({
                     ? "bookmarklet-port-error"
                     : "bookmarklet-port-help"
                 }
-                className="w-32 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                className="w-32 px-3 py-2 bg-white dark:bg-gray-800 border border-surface-200 dark:border-gray-700 rounded-lg text-surface-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
                 min={MIN_BROWSER_IMPORT_PORT}
                 max={MAX_BROWSER_IMPORT_PORT}
               />
@@ -88,14 +90,14 @@ export function BrowserImportControls({
             {portInputError && (
               <p
                 id="bookmarklet-port-error"
-                className="text-xs text-red-400 mt-1"
+                className="text-xs text-red-700 dark:text-red-400 mt-1"
               >
                 {portInputError}
               </p>
             )}
             <p
               id="bookmarklet-port-help"
-              className="text-xs text-gray-500 mt-1"
+              className="text-xs text-surface-600 dark:text-surface-400 mt-1"
             >
               Leave this number unchanged unless JobSentinel help instructions
               tell you otherwise.
@@ -104,15 +106,15 @@ export function BrowserImportControls({
         )}
       </div>
 
-      <div className="border-t border-gray-700 pt-4">
-        <h4 className="text-sm font-medium text-gray-300 mb-3">
+      <div className="border-t border-surface-200 dark:border-gray-700 pt-4">
+        <h4 className="text-sm font-medium text-surface-700 dark:text-surface-300 mb-3">
           Set Up Browser Button
         </h4>
         <div className="space-y-3">
-          <div className="bg-gray-800/50 rounded-lg p-4">
+          <div className="bg-surface-50 dark:bg-gray-800/50 rounded-lg p-4">
             <label
               htmlFor="browser-import-target"
-              className="mb-2 block text-sm font-medium text-gray-300"
+              className="mb-2 block text-sm font-medium text-surface-700 dark:text-surface-300"
             >
               Job page address
             </label>
@@ -130,26 +132,26 @@ export function BrowserImportControls({
                   ? "browser-import-target-error"
                   : "browser-import-target-help"
               }
-              className="w-full rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+              className="w-full rounded-lg border border-surface-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-surface-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
             />
             {targetUrlError ? (
               <p
                 id="browser-import-target-error"
-                className="mt-1 text-xs text-red-400"
+                className="mt-1 text-xs text-red-700 dark:text-red-400"
               >
                 {targetUrlError}
               </p>
             ) : (
               <p
                 id="browser-import-target-help"
-                className="mt-1 text-xs text-gray-500"
+                className="mt-1 text-xs text-surface-600 dark:text-surface-400"
               >
                 Enter the public https page you plan to import. JobSentinel
                 confirms the site in a native dialog before copying.
               </p>
             )}
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs text-gray-400">Browser action</span>
+              <span className="text-xs text-surface-600 dark:text-surface-400">Browser action</span>
               <div className="flex flex-wrap gap-2">
                 <Button
                   onClick={onCopyApplied}
@@ -183,7 +185,7 @@ export function BrowserImportControls({
                 </Button>
               </div>
             </div>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-surface-600 dark:text-surface-400">
               Each button works once for the confirmed site and expires after
               about ten minutes. The applied button creates a local review draft
               and marks details it could not read.
@@ -191,16 +193,16 @@ export function BrowserImportControls({
           </div>
 
           <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
-            <h5 className="text-sm font-medium text-blue-400 mb-2">
+            <h5 className="text-sm font-medium text-blue-700 dark:text-blue-400 mb-2">
               Choose How to Save Jobs:
             </h5>
-            <p className="text-sm text-gray-300 mb-3">
+            <p className="text-sm text-surface-700 dark:text-surface-300 mb-3">
               Recommended: use the browser button on an individual job page. It
               adds the visible posting details you choose to a review list in
               JobSentinel. Paste a link only when the browser button cannot read
               the page.
             </p>
-            <ol className="text-sm text-gray-300 space-y-2 list-decimal list-inside">
+            <ol className="text-sm text-surface-700 dark:text-surface-300 space-y-2 list-decimal list-inside">
               <li>Turn on Browser Import above</li>
               <li>Enter the individual job page address above</li>
               <li>Copy the browser button and confirm the site</li>
@@ -213,10 +215,10 @@ export function BrowserImportControls({
           </div>
 
           <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-4">
-            <h5 className="text-sm font-medium text-green-400 mb-2">
+            <h5 className="text-sm font-medium text-green-700 dark:text-green-400 mb-2">
               How to Use:
             </h5>
-            <ol className="text-sm text-gray-300 space-y-2 list-decimal list-inside">
+            <ol className="text-sm text-surface-700 dark:text-surface-300 space-y-2 list-decimal list-inside">
               <li>Open an individual job page.</li>
               <li>
                 Use the saved "Import to JobSentinel" item in your bookmarks
@@ -231,10 +233,10 @@ export function BrowserImportControls({
           </div>
 
           <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4">
-            <h5 className="text-sm font-medium text-yellow-400 mb-2">
+            <h5 className="text-sm font-medium text-yellow-800 dark:text-yellow-400 mb-2">
               Where It Works Best:
             </h5>
-            <div className="grid grid-cols-2 gap-2 text-sm text-gray-300">
+            <div className="grid grid-cols-2 gap-2 text-sm text-surface-700 dark:text-surface-300">
               <div>
                 <p className="font-medium">Official sources:</p>
                 <ul className="list-disc list-inside text-xs space-y-1 mt-1">
@@ -251,7 +253,7 @@ export function BrowserImportControls({
                 </ul>
               </div>
             </div>
-            <p className="text-xs text-gray-400 mt-2">
+            <p className="text-xs text-surface-600 dark:text-surface-400 mt-2">
               Some large job boards do not let JobSentinel read saved pages.
               JobSentinel respects those controls. If a job appears with missing
               details, edit it after saving or use JobSentinel's search link for

@@ -59,8 +59,8 @@ impl HnHiringScraper {
         tracing::info!("Fetching jobs from HN Who's Hiring");
 
         self.rate_limiter
-            .wait_paced("hn_hiring", self.request_limit_per_hour)
-            .await;
+            .acquire_paced("hn_hiring", self.request_limit_per_hour)
+            .await?;
 
         let search_url = HN_HIRING_SEARCH_ENDPOINT;
 
@@ -90,8 +90,8 @@ impl HnHiringScraper {
         })?;
 
         self.rate_limiter
-            .wait_paced("hn_hiring", self.request_limit_per_hour)
-            .await;
+            .acquire_paced("hn_hiring", self.request_limit_per_hour)
+            .await?;
         let thread_url = format!("{HN_HIRING_ITEM_ENDPOINT_PREFIX}{thread_id}");
 
         let comments_response = send_external_http_text_with_retry(Self::request(&thread_url))

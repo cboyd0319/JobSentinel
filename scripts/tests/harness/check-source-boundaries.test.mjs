@@ -1,3 +1,4 @@
+// Verifies path-keyed source boundary sensors reject drift in their named files.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -213,7 +214,7 @@ test("source boundaries reject LinkedIn credential and automation drift", () => 
     );
     writeFixtureFile(
       root,
-      "src/features/settings/notifications/notificationPreferencesStore.ts",
+      "src/features/settings/notifications/NotificationPreferences.tsx",
       "linkedin: { enabled: true, name: 'LinkedIn' }\n",
     );
 
@@ -246,7 +247,7 @@ test("source boundaries reject LinkedIn credential and automation drift", () => 
     assert.equal(
       hasLinkedInNotificationBoundaryDrift(
         root,
-        "src/features/settings/notifications/notificationPreferencesStore.ts",
+        "src/features/settings/notifications/NotificationPreferences.tsx",
       ),
       true,
     );

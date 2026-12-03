@@ -1,3 +1,5 @@
+/** Verifies browser-development notification-preference mock commands. */
+
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockInvoke, resetMockData } from "../../mocks/handlers";
 import {
@@ -6,11 +8,11 @@ import {
 import type { NotificationPreferences } from "../../../shared/notificationPreferences";
 
 const notificationPreferencesInput: NotificationPreferences = {
-  linkedin: { enabled: false, minScoreThreshold: 70, soundEnabled: false },
-  indeed: { enabled: false, minScoreThreshold: 85, soundEnabled: false },
-  greenhouse: { enabled: true, minScoreThreshold: 80, soundEnabled: true },
-  lever: { enabled: true, minScoreThreshold: 80, soundEnabled: true },
-  jobswithgpt: { enabled: true, minScoreThreshold: 75, soundEnabled: true },
+  linkedin: { enabled: false, minScoreThreshold: 70 },
+  indeed: { enabled: false, minScoreThreshold: 85 },
+  greenhouse: { enabled: true, minScoreThreshold: 80 },
+  lever: { enabled: true, minScoreThreshold: 80 },
+  jobswithgpt: { enabled: true, minScoreThreshold: 75 },
   global: {
     enabled: true,
     quietHoursStart: "21:00",
@@ -40,12 +42,10 @@ describe("Settings notification-preference mock commands", () => {
     expect(defaults.indeed).toEqual({
       enabled: true,
       minScoreThreshold: 70,
-      soundEnabled: true,
     });
     expect(defaults.linkedin).toEqual({
       enabled: false,
       minScoreThreshold: 70,
-      soundEnabled: false,
     });
 
     await mockInvoke<void>("save_notification_preferences", {

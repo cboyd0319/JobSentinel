@@ -76,6 +76,22 @@ test("artifact checks reject unexpected root entries and local artifacts", () =>
   });
 });
 
+test("artifact checks skip gitignored generated output but not unignored bloat", () => {
+  withGitFixture((root) => {
+    writeFixtureFile(root, ".git/info/exclude", "/dist\n/storybook-static\n/test-results/\n");
+    writeFixtureFile(root, "package.json", "{}\n");
+    writeFixtureFile(root, "dist/bundle.js", "generated\n");
+    writeFixtureFile(root, "storybook-static/index.html", "generated\n");
+    writeFixtureFile(root, "test-results/run.log", "generated\n");
+    writeFixtureFile(root, "src/test-results/stray.js", "generated\n");
+
+    assert.deepEqual(collectUnexpectedRootEntries(root), []);
+    assert.deepEqual(collectFilesystemBloat(root), [
+      "src/test-results/ is a disposable local artifact",
+    ]);
+  });
+});
+
 test("artifact checks preserve local agent metadata directories", () => {
   withGitFixture((root) => {
     writeFixtureFile(root, "package.json", "{}\n");
@@ -95,7 +111,7 @@ test("tracked artifact checks preserve allowed generated schemas", () => {
   assert.equal(isTrackedBloat("IMPLEMENTATION_REPORT.md"), true);
 });
 
-test("listTrackedFiles returns normalized existing tracked files only", () => {
+test("listTrackedFiles returns existing tracked and untracked nonignored files", () => {
   withGitFixture((root) => {
     writeFixtureFile(root, "package.json", "{}\n");
     writeFixtureFile(root, "src/app.js", "export {};\n");
@@ -104,7 +120,17 @@ test("listTrackedFiles returns normalized existing tracked files only", () => {
       cwd: root,
     });
     rmSync(join(root, "src/deleted.js"));
+    // An unstaged new file must be scanned before it is committed.
+    writeFixtureFile(root, "src/new.js", "export {};\n");
+    writeFixtureFile(root, ".gitignore", "ignored.js\n");
+    writeFixtureFile(root, "ignored.js", "export {};\n");
 
-    assert.deepEqual(listTrackedFiles(root), ["package.json", "src/app.js"]);
+    assert.deepEqual(listTrackedFiles(root).sort(), [
+      ".gitignore",
+      "package.json",
+      "scripts/harness/contracts/repository-structure.json",
+      "src/app.js",
+      "src/new.js",
+    ]);
   });
 });

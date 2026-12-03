@@ -1,3 +1,4 @@
+// Verifies repo-bloat privacy sensors for core scraper, query, and path logging.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -151,8 +152,8 @@ test("checkRepoBloat rejects raw scraper URL and query logging", () => {
     );
     writeFixtureFile(
       root,
-      "crates/jobsentinel-sources/src/scrapers/dice.rs",
-      'tracing::info!("Fetching jobs from Dice for query: {}", self.query);\n',
+      "crates/jobsentinel-sources/src/scrapers/lever/mod.rs",
+      'tracing::info!("Fetching jobs from Lever for query: {}", self.query);\n',
     );
     writeFixtureFile(
       root,
@@ -181,7 +182,7 @@ test("checkRepoBloat rejects raw scraper URL and query logging", () => {
         "package.json",
         "crates/jobsentinel-sources/src/scrapers/greenhouse.rs",
         "crates/jobsentinel-network/src/external_request.rs",
-        "crates/jobsentinel-sources/src/scrapers/dice.rs",
+        "crates/jobsentinel-sources/src/scrapers/lever/mod.rs",
         "crates/jobsentinel-sources/src/scrapers/linkedin.rs",
         "crates/jobsentinel-sources/src/scrapers/jobswithgpt.rs",
         "crates/jobsentinel-sources/src/scrapers/usajobs.rs",
@@ -202,7 +203,7 @@ test("checkRepoBloat rejects raw scraper URL and query logging", () => {
       violations.join("\n"),
     );
     assert.ok(
-      violations.includes("replace raw scraper URL/query logging: crates/jobsentinel-sources/src/scrapers/dice.rs"),
+      violations.includes("replace raw scraper URL/query logging: crates/jobsentinel-sources/src/scrapers/lever/mod.rs"),
       violations.join("\n"),
     );
     assert.ok(

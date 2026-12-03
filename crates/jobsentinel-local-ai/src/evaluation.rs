@@ -1,4 +1,4 @@
-//! Evaluation, feedback, and future training data contracts.
+//! Evaluation fixture contracts, ranking features, and match blockers for local AI.
 
 const SEED_EVAL_FIXTURE_JSON: &str = include_str!("eval_fixtures/seed_v1.json");
 
@@ -79,48 +79,6 @@ pub struct RankingFeatures {
     pub location_fit: Option<bool>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum FeedbackAction {
-    SavedJob,
-    HidJob,
-    Applied,
-    Bookmarked,
-    MarkedIrrelevant,
-    MarkedGhostJob,
-    EditedMatchReason,
-    AcceptedSuggestedResumeEdit,
-    RejectedSuggestedResumeEdit,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct FeedbackEvidenceSummary {
-    pub requirement_id: String,
-    pub candidate_chunk_id: String,
-    pub evidence_class: EvidenceLabel,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct JobFeedbackEvent {
-    pub user_action: FeedbackAction,
-    pub query_profile_hash: String,
-    pub job_id: String,
-    pub rank: Option<usize>,
-    pub features: RankingFeatures,
-    pub top_evidence: Vec<FeedbackEvidenceSummary>,
-    pub timestamp: String,
-}
-
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct EvidenceLabelEvent {
-    pub dataset_kind: EvalDatasetKind,
-    pub requirement_id: String,
-    pub candidate_chunk_id: String,
-    pub label: EvidenceLabel,
-    pub reason: Option<String>,
-    pub timestamp: String,
-}
-
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct EvalFixtureSet {
     pub schema_version: u32,
@@ -134,17 +92,6 @@ impl EvalFixtureSet {
         serde_json::from_str(SEED_EVAL_FIXTURE_JSON)
             .map_err(|source| anyhow::anyhow!("seed ML eval fixture is invalid: {source}"))
     }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ModelImprovementPhase {
-    DomainEvalSet,
-    HardNegativeMining,
-    RerankerFineTune,
-    EmbeddingFineTuneIfRecallFails,
-    LearningToRank,
-    ContextualBanditPersonalization,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -367,38 +314,5 @@ mod tests {
                     .iter()
                     .any(|tag| tag == "generated_advice_not_real_job")
         }));
-    }
-
-    #[test]
-    fn feedback_event_uses_ids_and_scores_not_raw_resume_text() {
-        let event = JobFeedbackEvent {
-            user_action: FeedbackAction::MarkedIrrelevant,
-            query_profile_hash: "profile_hash_fixture".to_string(),
-            job_id: "job_123".to_string(),
-            rank: Some(4),
-            features: RankingFeatures {
-                dense_score: Some(0.73),
-                reranker_score: Some(0.81),
-                bm25_score: Some(4.2),
-                skill_coverage: Some(0.5),
-                required_coverage: Some(0.45),
-                seniority_match: Some(0.2),
-                salary_fit: Some(false),
-                location_fit: Some(true),
-            },
-            top_evidence: vec![FeedbackEvidenceSummary {
-                requirement_id: "req_123".to_string(),
-                candidate_chunk_id: "chunk_456".to_string(),
-                evidence_class: EvidenceLabel::RelatedIncomplete,
-            }],
-            timestamp: "2026-06-19T00:00:00Z".to_string(),
-        };
-
-        let serialized = serde_json::to_value(event).expect("event should serialize");
-
-        assert!(serialized.get("top_evidence").is_some());
-        assert!(serialized.get("resume_text").is_none());
-        assert!(serialized.get("candidate_text").is_none());
-        assert!(serialized.get("notes").is_none());
     }
 }

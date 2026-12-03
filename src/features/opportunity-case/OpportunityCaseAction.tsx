@@ -21,12 +21,10 @@ type CaseFile = {
     company: string;
     location: string | null;
     remote: boolean | null;
-    times_seen: number;
   };
   source: {
     name: string;
     last_seen_at: string;
-    connectivity_required: boolean;
     stale: boolean;
   };
   posting_risk: { score: number | null; reasons: string[] };
@@ -64,6 +62,8 @@ type CaseFile = {
 
 interface OpportunityCaseActionProps {
   jobHash: string;
+  /** Opens this job's own saved listing; omitted when the saved URL is not safe to open. */
+  onOpenJob?: () => void;
   MilitaryReview: ComponentType<{
     isOpen: boolean;
     match: MilitaryReviewMatch | null;
@@ -132,7 +132,7 @@ const evidenceKindLabels: Record<CaseFile["evidence"]["requirements"][number]["e
 
 function getPreparationRows(caseFile: CaseFile) {
   const sourceReview = caseFile.source.stale ? "The saved source may be stale." : "The saved source is current for this local review.";
-  const sourceRefresh = caseFile.source.connectivity_required ? "A refresh is separate and needs a connection." : "Review remains available offline.";
+  const sourceRefresh = "Review remains available offline. A refresh is separate and needs a connection.";
 
   let evidenceReview: string;
   if (caseFile.evidence.review_status === "no_saved_match") {
@@ -183,7 +183,7 @@ function getPreparationRows(caseFile: CaseFile) {
   ];
 }
 
-export function OpportunityCaseAction({ jobHash, MilitaryReview }: OpportunityCaseActionProps) {
+export function OpportunityCaseAction({ jobHash, onOpenJob, MilitaryReview }: OpportunityCaseActionProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [caseFile, setCaseFile] = useState<CaseFile | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -299,7 +299,11 @@ export function OpportunityCaseAction({ jobHash, MilitaryReview }: OpportunityCa
                 {caseFile.job.company}
                 {caseFile.job.location ? `, ${caseFile.job.location}` : ""}
               </p>
-              <p>{caseFile.job.times_seen > 1 ? `Seen ${caseFile.job.times_seen} times. Review duplicate postings before preparing.` : "Seen once."}</p>
+              {onOpenJob && (
+                <Button variant="secondary" size="sm" className="mt-2" onClick={onOpenJob} aria-label={`View job: ${caseFile.job.title} at ${caseFile.job.company}`}>
+                  View job
+                </Button>
+              )}
             </header>
 
             <Button variant="secondary" size="sm" aria-controls="case-preparation" aria-expanded={showPreparation} onClick={() => setShowPreparation((visible) => !visible)}>
@@ -457,8 +461,7 @@ export function OpportunityCaseAction({ jobHash, MilitaryReview }: OpportunityCa
 
                 <p className="rounded-lg bg-surface-50 p-3 text-surface-600 dark:bg-surface-800 dark:text-surface-300">
                   Source: {caseFile.source.name}. Last checked <time dateTime={caseFile.source.last_seen_at}>{formatEventDate(caseFile.source.last_seen_at)}</time>.{" "}
-                  {caseFile.source.stale ? "Source may be stale. " : ""}This local case is available offline.
-                  {caseFile.source.connectivity_required ? " Source refresh needs a connection." : ""}
+                  {caseFile.source.stale ? "Source may be stale. " : ""}This local case is available offline. Source refresh needs a connection.
                 </p>
               </>
             )}

@@ -209,6 +209,8 @@ describe("InterviewScheduler", () => {
         expect(screen.getByText("Customer Support Coordinator")).toBeInTheDocument();
       });
       fireEvent.click(screen.getByText("Customer Support Coordinator"));
+      // One visible research control; none hidden inside the checklist label.
+      expect(screen.getAllByRole("button", { name: /research/i })).toHaveLength(1);
       fireEvent.click(screen.getByRole("button", { name: "Research" }));
 
       expect(screen.getByText("Research for CareBridge Services")).toBeInTheDocument();

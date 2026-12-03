@@ -189,9 +189,9 @@ export const JobCard = memo(function JobCard({
   const sourceReviewGuidance = sourceGuidance.review;
   const hasSafeJobUrl = isValidJobUrl(job.url);
   const cardAriaLabel = `${job.title} at ${job.company}${
-    safeScore >= STRONG_JOB_MATCH_THRESHOLD
+    isHighMatch
       ? ", high match"
-      : safeScore >= GOOD_JOB_MATCH_THRESHOLD
+      : isGoodMatch
         ? ", good match"
         : ""
   }${payIsMissing && !payFloorGuidance ? ", pay not listed" : ""}${

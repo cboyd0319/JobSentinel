@@ -1,7 +1,7 @@
+// Tests that dashboard desktop notifications stay count-only and respect saved alert rules.
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { invoke } from "@tauri-apps/api/core";
 import {
-  notifyNewJob,
-  notifyReminder,
   notifyScrapingComplete,
   selectNotificationCandidates,
 } from "./notifications";
@@ -32,6 +32,8 @@ const isPermissionGranted = vi.mocked(notificationPlugin.isPermissionGranted);
 const requestPermission = vi.mocked(notificationPlugin.requestPermission);
 const sendNotification = vi.mocked(notificationPlugin.sendNotification);
 const loadPreferences = vi.mocked(loadNotificationPreferencesAsync);
+const mockInvoke = vi.mocked(invoke);
+const desktopConfig = (desktop: object) => ({ alerts: { desktop } });
 const job: Job = {
   id: 1,
   title: "Private Role",
@@ -50,38 +52,8 @@ describe("desktop notification privacy", () => {
     isPermissionGranted.mockResolvedValue(true);
     requestPermission.mockResolvedValue("granted");
     loadPreferences.mockResolvedValue(DEFAULT_PREFERENCES);
-  });
-
-  it("does not expose job title, company, or score in new-job notifications", async () => {
-    await notifyNewJob("Private Role", "Sensitive Employer", 0.97);
-
-    expect(sendNotification).toHaveBeenCalledWith({
-      title: "JobSentinel update",
-      body: "A strong job match is ready to review in JobSentinel.",
-    });
-
-    const payload = JSON.stringify(sendNotification.mock.calls[0]?.[0]);
-    expect(payload).not.toContain("Private Role");
-    expect(payload).not.toContain("Sensitive Employer");
-    expect(payload).not.toContain("97");
-  });
-
-  it("does not expose job title, company, or reminder text in reminder notifications", async () => {
-    await notifyReminder(
-      "Confidential Analyst",
-      "Quiet Search Inc.",
-      "Ask Jordan about salary floor after interview",
-    );
-
-    expect(sendNotification).toHaveBeenCalledWith({
-      title: "JobSentinel reminder",
-      body: "Open JobSentinel to review your saved reminder.",
-    });
-
-    const payload = JSON.stringify(sendNotification.mock.calls[0]?.[0]);
-    expect(payload).not.toContain("Confidential Analyst");
-    expect(payload).not.toContain("Quiet Search Inc.");
-    expect(payload).not.toContain("salary floor");
+    mockInvoke.mockResolvedValue(desktopConfig({ enabled: true }));
+    vi.spyOn(document, "hasFocus").mockReturnValue(false);
   });
 
   it("keeps search-complete notifications count-only", async () => {
@@ -111,6 +83,26 @@ describe("desktop notification privacy", () => {
 
     expect(isPermissionGranted).not.toHaveBeenCalled();
     expect(sendNotification).not.toHaveBeenCalled();
+  });
+
+  it("does not notify when desktop alerts are turned off", async () => {
+    mockInvoke.mockResolvedValue(desktopConfig({ enabled: false }));
+
+    await notifyScrapingComplete([job]);
+
+    expect(sendNotification).not.toHaveBeenCalled();
+  });
+
+  it("notifies while focused only when show_when_focused is on", async () => {
+    vi.mocked(document.hasFocus).mockReturnValue(true);
+    await notifyScrapingComplete([job]);
+    expect(sendNotification).not.toHaveBeenCalled();
+
+    mockInvoke.mockResolvedValue(
+      desktopConfig({ enabled: true, show_when_focused: true }),
+    );
+    await notifyScrapingComplete([job]);
+    expect(sendNotification).toHaveBeenCalledOnce();
   });
 
   it("does not repeat unchanged jobs", () => {

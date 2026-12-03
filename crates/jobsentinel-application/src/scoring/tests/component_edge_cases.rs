@@ -1,3 +1,6 @@
+// Covers scoring component edge cases for preferences, keywords, recency, and location input.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 
 #[test]
@@ -11,7 +14,7 @@ fn test_all_preferences_allowed() {
     let mut job = create_test_job();
     job.remote = Some(true);
     job.location = Some("Remote".to_string());
-    let engine = ScoringEngine::new(Arc::new(config.clone()));
+    let engine = ScoringEngine::new(Arc::new(config));
     let score = engine.score(&job);
     assert_eq!(score.breakdown.location, 0.20, "Remote should score full");
 
@@ -69,7 +72,7 @@ fn test_case_sensitivity_comprehensive() {
 
     // Test uppercase keywords in description
     job.description = Some("SCHEDULING and CRM experience".to_string());
-    let engine = ScoringEngine::new(Arc::new(config.clone()));
+    let engine = ScoringEngine::new(Arc::new(config));
     let score = engine.score(&job);
     assert_eq!(
         score.breakdown.skills, 0.40,

@@ -1,3 +1,5 @@
+// Shared mocks, fixtures and render helpers for the cover letter template tests.
+
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import { UndoProvider } from "../../app/providers/UndoProvider";
@@ -16,6 +18,12 @@ export const mockToast = {
 vi.mock("../../shared/toast/useToast", () => ({
   useToast: () => mockToast,
 }));
+
+export const privateFailure = new Error(
+  "token=raw-secret private@example.test resume=private-file",
+);
+
+export const toastErrorText = () => mockToast.error.mock.calls.flat().join(" ");
 
 export function renderWithProviders(ui: React.ReactElement) {
   return render(<UndoProvider>{ui}</UndoProvider>);

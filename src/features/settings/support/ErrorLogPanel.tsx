@@ -1,3 +1,5 @@
+// Settings support panel listing recent local errors with privacy-filtered copy and save actions.
+
 import { memo, useState } from 'react';
 import { useErrorReporting } from '../../../shared/errorReporting/useErrorReporting';
 import { Button } from '../../../ui/Button';
@@ -9,6 +11,7 @@ import {
 } from '../../../shared/errorReporting/errorReporter';
 import { copySanitizedDebugReport, saveSanitizedDebugReport } from '../../../shared/errorReporting/supportReport';
 import { logError } from '../../../shared/errorReporting/logger';
+import { formatRelativeTime } from '../sources/health/scraperHealthDashboardModel';
 
 const TYPE_LABELS: Record<ErrorReport['type'], { label: string; variant: 'danger' | 'alert' | 'surface' }> = {
   render: { label: 'Screen', variant: 'danger' },
@@ -28,21 +31,6 @@ function formatSafeTextForDisplay(value: string): string {
     .replace(/C:\\\[USER_PATH\]/g, 'file path hidden')
     .replace(/\[REDACTED\]/g, 'private value hidden')
     .replace(/\[URL\]/g, 'link hidden');
-}
-
-function formatRelativeTime(timestamp: string): string {
-  const now = new Date();
-  const then = new Date(timestamp);
-  const diffMs = now.getTime() - then.getTime();
-  const diffSecs = Math.floor(diffMs / 1000);
-  const diffMins = Math.floor(diffSecs / 60);
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (diffDays > 0) return `${diffDays}d ago`;
-  if (diffHours > 0) return `${diffHours}h ago`;
-  if (diffMins > 0) return `${diffMins}m ago`;
-  return 'Just now';
 }
 
 function formatContextLabel(key: string): string {

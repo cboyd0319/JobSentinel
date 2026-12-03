@@ -7,7 +7,7 @@
   "documentation_url": "https://www.linkedin.com/legal/user-agreement",
   "auth_requirement": "user_session",
   "policy_ref": "jobsentinel.source-policy.linkedin-workbench",
-  "policy_revision": 1,
+  "policy_revision": 2,
   "actions": [
     {
       "operation": "restricted_workbench",
@@ -17,7 +17,7 @@
   "terms_review": {
     "status": "reviewed",
     "reference": "source-review.linkedin.user-agreement",
-    "reviewed_on": "2026-07-19"
+    "reviewed_on": "2026-12-03"
   },
   "robots_review": {
     "status": "not_applicable",
@@ -30,7 +30,7 @@
       "fixture_id": "linkedin-workbench-policy-v1",
       "kind": "policy",
       "path": "crates/jobsentinel-domain/src/fixtures/source_reviews/linkedin_workbench_v1.json",
-      "payload_sha256": "742ad12390aabcc5d0f86395c76c6535e2fcf58f8b846ddd480bbc0514716c64"
+      "payload_sha256": "43e5f2dfec908e416b35e35eb7b1f2b5e9e26b1a4abf9f066497d1c00ee9bbae"
     }
   ],
   "supported_fields": [
@@ -41,7 +41,7 @@
     "application_url"
   ],
   "salary_coverage": "none",
-  "verified_on": "2026-07-19",
+  "verified_on": "2026-12-03",
   "max_age_days": 30,
   "confidence_percent": 100,
   "lineage": [

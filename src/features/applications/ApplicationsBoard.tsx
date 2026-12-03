@@ -1,3 +1,5 @@
+// Renders the application tracker columns, draggable cards, skeleton and quick stats.
+
 import { memo, useRef, type ReactNode } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import {
@@ -39,66 +41,75 @@ const SortableApplicationCard = memo(function SortableApplicationCard({
   const columnLabel = STATUS_COLUMNS.find((column) => column.key === app.status)?.label || app.status;
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      {...attributes}
-      {...listeners}
-      data-testid="application-card"
-      role="button"
-      aria-label={`${app.job_title} at ${app.company}. Status: ${columnLabel}. Press space to start dragging.`}
-      aria-pressed={isDragging}
-      aria-describedby={isDragging ? "drag-instructions" : undefined}
-      className={`p-3 bg-white dark:bg-surface-700 rounded-lg shadow-sm cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-sentinel-500 ${
-        isDragging ? "shadow-lg ring-2 ring-sentinel-500" : ""
-      }`}
-      onPointerDownCapture={(event) => {
-        pointerStartRef.current =
-          event.button === 0 ? { x: event.clientX, y: event.clientY } : null;
-      }}
-      onPointerUpCapture={(event) => {
-        const start = pointerStartRef.current;
-        pointerStartRef.current = null;
-        if (!start || isDragging) return;
+    // Enter and Space start a keyboard drag, so the sibling Details button opens the card.
+    <div ref={setNodeRef} style={style} className="relative">
+      <div
+        {...attributes}
+        {...listeners}
+        data-testid="application-card"
+        role="button"
+        aria-label={`${app.job_title} at ${app.company}. Status: ${columnLabel}. Press space to start dragging, or use Details to open it.`}
+        aria-pressed={isDragging}
+        aria-describedby={isDragging ? "drag-instructions" : undefined}
+        className={`p-3 pr-16 bg-white dark:bg-surface-700 rounded-lg shadow-sm cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-sentinel-500 ${
+          isDragging ? "shadow-lg ring-2 ring-sentinel-500" : ""
+        }`}
+        onPointerDownCapture={(event) => {
+          pointerStartRef.current =
+            event.button === 0 ? { x: event.clientX, y: event.clientY } : null;
+        }}
+        onPointerUpCapture={(event) => {
+          const start = pointerStartRef.current;
+          pointerStartRef.current = null;
+          if (!start || isDragging) return;
 
-        const distance = Math.hypot(event.clientX - start.x, event.clientY - start.y);
-        if (distance < 8) {
-          onClick();
-        }
-      }}
-      onClick={(event) => {
-        if (!isDragging) {
-          event.stopPropagation();
-          onClick();
-        }
-      }}
-    >
-      <span data-testid="application-status" className="sr-only">
-        {columnLabel}
-      </span>
-      <h4
-        className="font-medium text-surface-800 dark:text-surface-200 mb-1"
-        data-testid="application-position"
+          const distance = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+          if (distance < 8) {
+            onClick();
+          }
+        }}
+        onClick={(event) => {
+          if (!isDragging) {
+            event.stopPropagation();
+            onClick();
+          }
+        }}
       >
-        {app.job_title}
-      </h4>
-      <p
-        className="text-sm text-surface-500 dark:text-surface-400 mb-2"
-        data-testid="application-company"
-      >
-        {app.company}
-      </p>
-      <p
-        className="text-xs text-surface-400 dark:text-surface-500"
-        data-testid="application-date"
-      >
-        {app.applied_at ? `Applied: ${formatDate(app.applied_at)}` : "Not applied yet"}
-      </p>
-      {app.notes && (
-        <p className="mt-2 break-words text-xs text-surface-500 [overflow-wrap:anywhere] dark:text-surface-400">
-          Note: {app.notes}
+        <span data-testid="application-status" className="sr-only">
+          {columnLabel}
+        </span>
+        <h4
+          className="font-medium text-surface-800 dark:text-surface-200 mb-1"
+          data-testid="application-position"
+        >
+          {app.job_title}
+        </h4>
+        <p
+          className="text-sm text-surface-500 dark:text-surface-400 mb-2"
+          data-testid="application-company"
+        >
+          {app.company}
         </p>
-      )}
+        <p
+          className="text-xs text-surface-400 dark:text-surface-500"
+          data-testid="application-date"
+        >
+          {app.applied_at ? `Applied: ${formatDate(app.applied_at)}` : "Not applied yet"}
+        </p>
+        {app.notes && (
+          <p className="mt-2 break-words text-xs text-surface-500 [overflow-wrap:anywhere] dark:text-surface-400">
+            Note: {app.notes}
+          </p>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={`Open details for ${app.job_title} at ${app.company}`}
+        className="absolute right-2 top-2 rounded px-2 py-1 text-xs font-medium text-sentinel-600 hover:bg-surface-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sentinel-500 dark:text-sentinel-400 dark:hover:bg-surface-600"
+      >
+        Details
+      </button>
     </div>
   );
 });

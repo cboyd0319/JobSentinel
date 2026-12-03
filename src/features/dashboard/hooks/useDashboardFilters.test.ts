@@ -225,7 +225,7 @@ describe("useDashboardFilters — score edge cases", () => {
       expect(result.current.filteredAndSortedJobs.map((j) => j.id)).toEqual([1]);
     });
 
-    it("routes repeated local sightings through posting-risk filters", () => {
+    it("does not treat repeated local rescans as posting risk", () => {
       const jobs: Job[] = [
         makeJob({
           id: 1,
@@ -256,11 +256,11 @@ describe("useDashboardFilters — score edge cases", () => {
 
       act(() => result.current.setGhostFilter("ghost"));
 
-      expect(result.current.filteredAndSortedJobs.map((j) => j.id)).toEqual([1]);
+      expect(result.current.filteredAndSortedJobs.map((j) => j.id)).toEqual([]);
 
       act(() => result.current.setGhostFilter("real"));
 
-      expect(result.current.filteredAndSortedJobs.map((j) => j.id)).toEqual([2, 3, 4]);
+      expect(result.current.filteredAndSortedJobs.map((j) => j.id)).toEqual([1, 2, 3, 4]);
     });
   });
 

@@ -1,3 +1,5 @@
+// Tests JobsWithGPT request shape and MCP response and job parsing.
+
 use super::*;
 
 #[test]
@@ -298,3 +300,17 @@ fn test_new_scraper_with_endpoint() {
 mod property_and_edge_tests;
 
 mod response_edge_cases;
+
+#[test]
+fn mcp_response_without_result_list_is_an_error() {
+    let scraper = JobsWithGptScraper::new("https://example.com/mcp", JobQuery::default());
+
+    for response in [
+        serde_json::json!({ "jsonrpc": "2.0", "id": 1 }),
+        serde_json::json!({ "jsonrpc": "2.0", "result": { "jobs": [] }, "id": 1 }),
+    ] {
+        assert!(scraper.parse_mcp_response(&response).is_err(), "{response}");
+    }
+    let empty = serde_json::json!({ "jsonrpc": "2.0", "result": [], "id": 1 });
+    assert!(scraper.parse_mcp_response(&empty).unwrap().is_empty());
+}

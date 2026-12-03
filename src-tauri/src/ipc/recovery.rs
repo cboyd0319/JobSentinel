@@ -311,6 +311,7 @@ pub(crate) async fn create_reviewed_export(
     let destination = file
         .into_path()
         .map_err(|_| "The selected export destination is unavailable.".to_string())?;
+    let _work = state.begin_storage_work().await?;
     state
         .database
         .create_reviewed_export(&destination, plan)

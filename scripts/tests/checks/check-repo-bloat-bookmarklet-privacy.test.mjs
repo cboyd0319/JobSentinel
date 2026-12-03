@@ -1,3 +1,4 @@
+// Verifies repo-bloat privacy sensors for bookmarklet, import, scheduler, and residual core logging.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -46,11 +47,6 @@ test("checkRepoBloat rejects raw import and bookmarklet command error details", 
     );
     writeFixtureFile(
       root,
-      "src-tauri/src/ipc/scoring.rs",
-      'tracing::error!("Failed to load scoring config: {}", e);\n',
-    );
-    writeFixtureFile(
-      root,
       "src-tauri/src/ipc/bookmarklet.rs",
       'tracing::error!(error = %e, "Failed to start bookmarklet server");\n',
     );
@@ -71,7 +67,6 @@ test("checkRepoBloat rejects raw import and bookmarklet command error details", 
         "package.json",
         "src-tauri/src/ipc/import.rs",
         "src-tauri/src/ipc/user_data.rs",
-        "src-tauri/src/ipc/scoring.rs",
         "src-tauri/src/ipc/bookmarklet.rs",
         "crates/jobsentinel-assistance/src/bookmarklet/server.rs",
       ],
@@ -83,7 +78,6 @@ test("checkRepoBloat rejects raw import and bookmarklet command error details", 
     for (const path of [
       "src-tauri/src/ipc/import.rs",
       "src-tauri/src/ipc/user_data.rs",
-      "src-tauri/src/ipc/scoring.rs",
       "src-tauri/src/ipc/bookmarklet.rs",
       "crates/jobsentinel-assistance/src/bookmarklet/server.rs",
     ]) {
@@ -295,11 +289,6 @@ test("checkRepoBloat rejects raw scheduler scoring privacy leaks", () => {
         "",
       ].join("\n"),
     );
-    writeFixtureFile(
-      root,
-      "crates/jobsentinel-storage/src/scoring_config.rs",
-      'sqlx_call.map_err(|e| format!("Failed to load scoring config: {}", e));\n',
-    );
 
     execFileSync(
       "git",
@@ -307,7 +296,6 @@ test("checkRepoBloat rejects raw scheduler scoring privacy leaks", () => {
         "add",
         "package.json",
         "crates/jobsentinel-application/src/scheduler/workers/scoring.rs",
-        "crates/jobsentinel-storage/src/scoring_config.rs",
       ],
       { cwd: root },
     );
@@ -318,10 +306,6 @@ test("checkRepoBloat rejects raw scheduler scoring privacy leaks", () => {
       violations.includes(
         "replace raw scheduler scoring privacy leaks: crates/jobsentinel-application/src/scheduler/workers/scoring.rs",
       ),
-      violations.join("\n"),
-    );
-    assert.ok(
-      violations.includes("replace raw scheduler scoring privacy leaks: crates/jobsentinel-storage/src/scoring_config.rs"),
       violations.join("\n"),
     );
   });
@@ -370,10 +354,6 @@ test("checkRepoBloat rejects residual core privacy leaks", () => {
       [
         "crates/jobsentinel-sources/src/scrapers/usajobs.rs",
         'message: format!("Invalid API key: {}", e),\n',
-      ],
-      [
-        "crates/jobsentinel-sources/src/scrapers/yc_startup.rs",
-        'tracing::warn!("YC scraper: failed to parse Inertia JSON: {}", e);\n',
       ],
     ]);
 

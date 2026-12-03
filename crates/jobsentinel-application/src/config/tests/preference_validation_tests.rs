@@ -1,3 +1,5 @@
+//! Verifies validation of salary, alert threshold, title, keyword, location, and Slack fields.
+
 use super::*;
 
 #[test]
@@ -87,48 +89,6 @@ fn test_alert_threshold_at_boundaries_passes() {
     assert!(
         validate_config(&config).is_ok(),
         "Alert threshold 1.0 should pass"
-    );
-}
-
-#[test]
-fn test_scraping_interval_too_low_fails() {
-    let mut config = create_valid_config();
-    config.scraping_interval_hours = 0;
-
-    let result = validate_config(&config);
-    assert!(result.is_err(), "Scraping interval < 1 hour should fail");
-    assert!(result.unwrap_err().to_string().contains("at least 1 hour"));
-}
-
-#[test]
-fn test_scraping_interval_too_high_fails() {
-    let mut config = create_valid_config();
-    config.scraping_interval_hours = 169; // Over 1 week
-
-    let result = validate_config(&config);
-    assert!(result.is_err(), "Scraping interval > 168 hours should fail");
-    assert!(result
-        .unwrap_err()
-        .to_string()
-        .contains("cannot exceed 168 hours"));
-}
-
-#[test]
-fn test_scraping_interval_at_boundaries_passes() {
-    let mut config = create_valid_config();
-
-    // Test lower boundary
-    config.scraping_interval_hours = 1;
-    assert!(
-        validate_config(&config).is_ok(),
-        "Scraping interval 1 hour should pass"
-    );
-
-    // Test upper boundary
-    config.scraping_interval_hours = 168;
-    assert!(
-        validate_config(&config).is_ok(),
-        "Scraping interval 168 hours should pass"
     );
 }
 

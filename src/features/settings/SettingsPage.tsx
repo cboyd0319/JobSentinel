@@ -10,7 +10,6 @@ import { BrowserImportSection } from "./sources/browser-import/BrowserImportSect
 import { useToast } from "../../shared/toast/useToast";
 import { logError } from "../../shared/errorReporting/logger";
 import { getUserFriendlyError } from "../../shared/errorReporting/messages";
-import { normalizeRestrictedSourceAcknowledgements } from "../../shared/restrictedSourceTaxonomy";
 import {
   cacheDetectedLocation,
   readCachedDetectedLocation,
@@ -19,11 +18,11 @@ import {
 import {
   buildJobsWithGptPayload,
   isCurrentJobsWithGptPayloadApproved,
+  normalizeSettingsConfig,
   type Config,
   type SettingsProps,
   type SourceRequestSummary,
 } from "./config/SettingsConfig";
-import { normalizeExternalAiSettings } from "./external-ai/externalAiProviders";
 import { useJobBoardRecommendations } from "./sources/SettingsJobBoardRecommendations";
 import { SettingsJobSourcesSection } from "./sources/SettingsJobSourcesSection";
 import { SettingsPostingRiskSection } from "./search/SettingsPostingRiskSection";
@@ -73,7 +72,7 @@ export default function Settings({ initialTab = "basic", linkedinWorkbench, onCl
     markCredentialNeedsAttention,
     markCredentialsSaved,
     setCredentials,
-  } = useSettingsCredentials(toast);
+  } = useSettingsCredentials();
   const { handleSave, saving } = useSettingsSave({
     config,
     credentials,
@@ -135,19 +134,6 @@ export default function Settings({ initialTab = "basic", linkedinWorkbench, onCl
         : false,
     [config, jobsWithGptPayload],
   );
-  const approveJobsWithGptPayload = useCallback(() => {
-    if (!config || !jobsWithGptPayload) return;
-
-    setConfig({
-      ...config,
-      jobswithgpt_approval: {
-        enabled: true,
-        payload: jobsWithGptPayload,
-        approved_at: new Date().toISOString(),
-      },
-    });
-  }, [config, jobsWithGptPayload]);
-
   const clearJobsWithGptApproval = useCallback(() => {
     if (!config) return;
 
@@ -167,52 +153,7 @@ export default function Settings({ initialTab = "basic", linkedinWorkbench, onCl
 
       // Load config (non-sensitive settings)
       const configData = await invoke<Config>("get_config");
-      const alerts = configData.alerts;
-      const emailAlerts = alerts.email as
-        Partial<Config["alerts"]["email"]> | undefined;
-      const nextConfig = {
-        ...configData,
-        preferred_companies: configData.preferred_companies ?? [],
-        blocked_companies: configData.blocked_companies ?? [],
-        bookmarklet_port: configData.bookmarklet_port ?? 4321,
-        alerts: {
-          ...alerts,
-          slack: alerts.slack ?? { enabled: false },
-          email: {
-            enabled: false,
-            smtp_server: "",
-            smtp_port: 587,
-            smtp_username: "",
-            from_email: "",
-            to_emails: [],
-            use_starttls: true,
-            ...emailAlerts,
-          },
-          discord: alerts.discord ?? { enabled: false },
-          telegram: alerts.telegram ?? { enabled: false },
-          teams: alerts.teams ?? { enabled: false },
-          desktop: {
-            enabled: alerts.desktop?.enabled ?? true,
-            show_when_focused: alerts.desktop?.show_when_focused ?? false,
-            play_sound: alerts.desktop?.play_sound ?? false,
-          },
-        },
-        jobswithgpt_endpoint: configData.jobswithgpt_endpoint ?? "",
-        jobswithgpt_approval: configData.jobswithgpt_approval ?? {
-          enabled: false,
-          payload: null,
-          approved_at: null,
-        },
-        external_ai: normalizeExternalAiSettings(configData.external_ai),
-        linkedin: {
-          ...configData.linkedin,
-          enabled: false,
-        },
-        restricted_source_acknowledgements:
-          normalizeRestrictedSourceAcknowledgements(
-            configData.restricted_source_acknowledgements,
-          ),
-      };
+      const nextConfig = normalizeSettingsConfig(configData);
       setConfig(nextConfig);
       initializeCredentialStatus(nextConfig);
 
@@ -407,7 +348,6 @@ export default function Settings({ initialTab = "basic", linkedinWorkbench, onCl
               jobsWithGptPayload={jobsWithGptPayload}
               jobsWithGptPayloadApproved={jobsWithGptPayloadApproved}
               linkedinWorkbench={linkedinWorkbench}
-              onApproveJobsWithGptPayload={approveJobsWithGptPayload}
               onClearJobsWithGptApproval={clearJobsWithGptApproval}
               setConfig={setConfig}
               setCredentials={setCredentials}

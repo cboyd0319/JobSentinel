@@ -1,4 +1,5 @@
-export interface InterviewCalendarData {
+// Builds and downloads an iCalendar event for one scheduled interview.
+interface InterviewCalendarData {
   id: number;
   interview_type: string;
   scheduled_at: string;
@@ -11,7 +12,7 @@ export interface InterviewCalendarData {
   company: string;
 }
 
-export function generateInterviewICalEvent(
+function generateInterviewICalEvent(
   interview: InterviewCalendarData,
   interviewTypeLabel: string,
 ): string {
@@ -31,7 +32,7 @@ export function generateInterviewICalEvent(
 
   const uid = `interview-${interview.id}@jobsentinel`;
   const summary = escapeICalText(
-    `${interview.interview_type} Interview - ${interview.company}`,
+    `${interviewTypeLabel} - ${interview.company}`,
   );
   const description = escapeICalText(
     `Position: ${interview.job_title}\n` +

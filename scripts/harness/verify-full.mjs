@@ -26,6 +26,8 @@ export const verifyFullSteps = [
   { name: "lint:tests", lane: "policy" },
   { name: "lint:tauri-invokes", lane: "policy" },
   { name: "lint:md", lane: "policy" },
+  { name: "lint:links", lane: "policy" },
+  { name: "lint:skills", lane: "policy" },
   { name: "lint:prose", lane: "policy" },
   { name: "lint:language", lane: "policy" },
   { name: "typecheck", lane: "frontend" },

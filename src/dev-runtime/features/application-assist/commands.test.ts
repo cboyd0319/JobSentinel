@@ -1,10 +1,7 @@
+/** Tests browser-development application-assist previews, form filling and saved answers. */
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockInvoke, resetMockData } from "../../mocks/handlers";
-
-type AnswerSuggestion = {
-  answer: string;
-  source: { type: "manual"; answerId: number };
-};
 
 type ScreeningAnswerPreview = {
   questionPattern: string;
@@ -33,40 +30,7 @@ describe("application assist mock runtime commands", () => {
     resetMockData();
   });
 
-  it("treats saved screening-answer symbols as literal text", async () => {
-    await mockInvoke<void>("upsert_screening_answer", {
-      questionPattern: "Security+",
-      answer: "Yes",
-      answerType: "yes_no",
-      notes: null,
-    });
-
-    await expect(mockInvoke<AnswerSuggestion[]>("get_suggested_answers", {
-      question: "Do you have a Security+ certification?",
-      limit: 3,
-    })).resolves.toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          answer: "Yes",
-          source: expect.objectContaining({ type: "manual" }),
-        }),
-      ]),
-    );
-
-    await expect(mockInvoke<AnswerSuggestion[]>("get_suggested_answers", {
-      question: "Do you have a security clearance?",
-      limit: 3,
-    })).resolves.not.toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          answer: "Yes",
-          source: expect.objectContaining({ type: "manual" }),
-        }),
-      ]),
-    );
-  });
-
-  it("keeps user-controlled personal answers out of application previews and suggestions", async () => {
+  it("keeps user-controlled personal answers out of application previews", async () => {
     await mockInvoke<void>("upsert_screening_answer", {
       questionPattern: "protected veteran status",
       answer: "Decline to answer",
@@ -91,12 +55,6 @@ describe("application assist mock runtime commands", () => {
         expect.objectContaining({ questionPattern: "protected veteran status" }),
       ]),
     );
-    await expect(
-      mockInvoke<AnswerSuggestion[]>("get_suggested_answers", {
-        question: "What is your protected veteran status?",
-        limit: 3,
-      }),
-    ).resolves.toEqual([]);
     const fill = await mockInvoke<FillResult>("fill_application_form", {
       jobUrl: "https://boards.greenhouse.io/example/jobs/123",
       jobHash: "job-123",
@@ -114,5 +72,32 @@ describe("application assist mock runtime commands", () => {
     expect(fill.manualReviewTopics).toEqual([
       "voluntary or sensitive personal questions",
     ]);
+  });
+
+  it("edits saved answer wording in place and deletes saved answers", async () => {
+    type SavedAnswer = { id: number; questionPattern: string; answer: string };
+    const savedAnswers = () => mockInvoke<SavedAnswer[]>("get_screening_answers");
+    for (const questionPattern of ["notice period", "start date"]) {
+      await mockInvoke<void>("upsert_screening_answer", { questionPattern, answer: "Soon", answerType: "text" });
+    }
+    const { id } = (await savedAnswers()).find((saved) => saved.questionPattern === "notice period")!;
+
+    await expect(
+      mockInvoke("update_screening_answer", { id, questionPattern: "start date", answer: "Now", answerType: "text" }),
+    ).rejects.toThrow("An answer for that wording already exists.");
+    await mockInvoke<void>("update_screening_answer", {
+      id,
+      questionPattern: "availability",
+      answer: "Two weeks",
+      answerType: "text",
+      notes: null,
+    });
+    const edited = await savedAnswers();
+    expect(edited.filter((saved) => saved.questionPattern === "notice period")).toEqual([]);
+    expect(edited.find((saved) => saved.id === id)).toMatchObject({ questionPattern: "availability", answer: "Two weeks" });
+
+    await mockInvoke<void>("delete_screening_answer", { id });
+    expect((await savedAnswers()).some((saved) => saved.id === id)).toBe(false);
+    await expect(mockInvoke("delete_screening_answer", { id })).rejects.toThrow();
   });
 });

@@ -1,12 +1,15 @@
 {
   "schemaVersion": 1,
   "requiresUserAnswerPatterns": [
-    "protected veteran",
-    "veteran status",
-    "veteran self identification",
+    "veteran",
+    "protected veterans",
     "disability",
+    "disabilities",
+    "disabled",
     "race",
+    "racial",
     "ethnicity",
+    "ethnic",
     "hispanic or latino",
     "latino or hispanic",
     "hispanic latino",

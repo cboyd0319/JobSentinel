@@ -1,3 +1,4 @@
+// Names the files whose examples the broad-audience sensors require to stay non-technical.
 export const broadAudienceExamplePaths = new Set([
   "docs/examples/config.example.json",
   "src/features/applications/CoverLetterTemplates.tsx",
@@ -102,12 +103,10 @@ export const broadAudienceExamplePaths = new Set([
   "src-tauri/src/ipc/tests.rs",
   "crates/jobsentinel-assistance/src/deeplinks/types.rs",
   "crates/jobsentinel-storage/src/market_intelligence/tests.rs",
-  "crates/jobsentinel-sources/src/scrapers/glassdoor.rs",
   "crates/jobsentinel-sources/src/scrapers/greenhouse.rs",
   "crates/jobsentinel-network/src/external_request.rs",
   "crates/jobsentinel-sources/src/scrapers/jobswithgpt.rs",
   "crates/jobsentinel-sources/src/scrapers/lever/tests.rs",
-  "crates/jobsentinel-sources/src/scrapers/simplyhired.rs",
   "crates/jobsentinel-sources/src/scrapers/usajobs.rs",
   "crates/jobsentinel-sources/src/scrapers/weworkremotely.rs",
   "crates/jobsentinel-application/tests/api_contract_test.rs",
@@ -148,12 +147,10 @@ export const salaryAudienceExamplePaths = new Set([
 ]);
 
 export const genericScraperFixturePaths = new Set([
-  "crates/jobsentinel-sources/src/scrapers/glassdoor.rs",
   "crates/jobsentinel-sources/src/scrapers/greenhouse.rs",
   "crates/jobsentinel-network/src/external_request.rs",
   "crates/jobsentinel-sources/src/scrapers/jobswithgpt.rs",
   "crates/jobsentinel-sources/src/scrapers/lever/tests.rs",
-  "crates/jobsentinel-sources/src/scrapers/simplyhired.rs",
   "crates/jobsentinel-sources/src/scrapers/usajobs.rs",
   "crates/jobsentinel-sources/src/scrapers/weworkremotely.rs",
 ]);

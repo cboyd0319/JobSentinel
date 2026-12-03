@@ -3,7 +3,6 @@
 pub(crate) mod ats;
 pub(crate) mod automation;
 pub(crate) mod bookmarklet;
-pub(crate) mod cache;
 pub(crate) mod config;
 pub(crate) mod credentials;
 pub(crate) mod deeplinks;
@@ -16,7 +15,6 @@ pub(crate) mod health;
 pub(crate) mod import;
 pub(crate) mod jobs;
 pub(crate) mod limits;
-pub(crate) mod linkedin_auth;
 pub(crate) mod linkedin_workbench;
 mod local_file;
 pub(crate) mod local_update;
@@ -29,7 +27,6 @@ pub(crate) mod recovery;
 pub(crate) mod resume;
 mod resume_file_names;
 pub(crate) mod salary;
-pub(crate) mod scoring;
 pub(crate) mod semantic_matching;
 pub(crate) mod user_data;
 

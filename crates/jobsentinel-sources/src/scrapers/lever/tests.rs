@@ -1,3 +1,5 @@
+// Shares Lever scraper test fixtures and covers company scraping integration.
+
 use super::*;
 
 fn test_company() -> LeverCompany {
@@ -101,9 +103,9 @@ async fn test_scrape_company_creates_jobs_from_api_response() {
     assert_eq!(jobs[0].source, "lever");
     assert_eq!(jobs[0].remote, Some(true));
     assert_eq!(jobs[0].times_seen, 1);
-    assert_eq!(jobs[0].immediate_alert_sent, false);
-    assert_eq!(jobs[0].hidden, false);
-    assert_eq!(jobs[0].bookmarked, false);
+    assert!(!jobs[0].immediate_alert_sent);
+    assert!(!jobs[0].hidden);
+    assert!(!jobs[0].bookmarked);
     assert_eq!(jobs[0].notes, None);
     assert_eq!(jobs[0].hash.len(), 64);
 

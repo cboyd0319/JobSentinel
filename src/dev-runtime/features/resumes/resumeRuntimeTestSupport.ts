@@ -1,5 +1,9 @@
+/** Shares browser resume runtime test setup and saved-match seeding. */
+
 import { vi } from "vitest";
 import { resetMockData } from "../../mocks/handlers";
+import { mockRuntimeState, saveMockState } from "../../mocks/runtimeState";
+import { matchResumeToJob } from "./resumeCommandHandlers";
 
 export function setupResumeRuntimeMocks() {
   vi.useRealTimers();
@@ -17,4 +21,12 @@ export function setupResumeRuntimeMocks() {
     localStore = {};
   });
   resetMockData();
+}
+
+/** Saves a match directly, because no renderer command creates one. */
+export function seedMockResumeMatch<T>(resumeId: number, jobHash: string | undefined): T {
+  const result = matchResumeToJob({ resumeId, jobHash }, mockRuntimeState);
+  Object.assign(mockRuntimeState, result.state);
+  saveMockState();
+  return result.value as T;
 }

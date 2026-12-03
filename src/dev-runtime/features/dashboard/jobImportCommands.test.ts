@@ -1,3 +1,4 @@
+// Verifies browser-development job-link import and Smart Paste command projections.
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockJobs } from "../../mocks/data";
 import { mockInvoke, resetMockData } from "../../mocks/handlers";
@@ -462,6 +463,16 @@ describe("Dashboard job-import mock commands", () => {
       "https://jobs.example.com/careers/case-manager?jobId=456",
     );
     expect(redirectPreview.url).not.toContain("raw-secret");
+  });
+
+  it("blocks pasted links to policy-blocked sources before staging", async () => {
+    for (const [url, message] of [
+      ["https://www.glassdoor.com/job-listing/1", "use visible Browser Import or manual entry."],
+      ["https://www.linkedin.com/jobs/view/1", "cannot fetch or capture this source."],
+      ["https://news.ycombinator.com/item?id=1", "cannot fetch or capture this source."],
+    ]) {
+      await expect(mockInvoke("preview_job_import", { url })).rejects.toThrow(message);
+    }
   });
 
   it("rejects commands owned by another feature", () => {

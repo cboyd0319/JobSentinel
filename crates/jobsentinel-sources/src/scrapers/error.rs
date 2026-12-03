@@ -1,7 +1,4 @@
-//! Scraper Error Types
-//!
-//! Domain-specific error types for job board scrapers with detailed context
-//! for better debugging and user-friendly error messages.
+//! Scraper error types with log-safe context for job board source failures.
 
 use jobsentinel_security::sanitize_url_for_logging;
 use std::fmt;
@@ -26,26 +23,20 @@ pub enum ScraperError {
     /// Required HTML selector not found
     SelectorNotFound { url: String, selector: String },
 
-    /// Missing required field in scraped data
-    MissingField { field: String, url: String },
-
     /// Invalid or malformed URL
     InvalidUrl { url: String, reason: String },
 
-    /// Cloudflare protection or anti-bot detected
-    BotProtection {
-        url: String,
-        protection_type: String, // "Cloudflare", "PerimeterX", "Akamai"
-    },
-
-    /// Request timeout
-    Timeout { timeout_secs: u64 },
+    /// Request timed out at the network client's configured limit
+    Timeout,
 
     /// Network connectivity issue
     Network,
 
     /// Invalid configuration for scraper
     InvalidConfiguration { scraper: String, message: String },
+
+    /// The source's paced request window is not open yet
+    RateLimited { scraper: String },
 
     /// Generic scraper error with context
     Generic { scraper: String, message: String },
@@ -87,32 +78,16 @@ impl fmt::Display for ScraperError {
                     selector
                 )
             }
-            Self::MissingField { field, url } => {
-                write!(
-                    f,
-                    "Missing required field '{}' from {}",
-                    field,
-                    Self::sanitize_url(url)
-                )
-            }
             Self::InvalidUrl { url, reason } => {
                 write!(f, "Invalid URL: {} - {}", Self::sanitize_url(url), reason)
             }
-            Self::BotProtection {
-                url,
-                protection_type,
-            } => {
-                write!(
-                    f,
-                    "Anti-bot protection detected on {}: {}",
-                    Self::sanitize_url(url),
-                    protection_type
-                )
-            }
-            Self::Timeout { timeout_secs } => write!(f, "Request timeout after {timeout_secs}s"),
+            Self::Timeout => write!(f, "Request timed out"),
             Self::Network => write!(f, "Network request failed"),
             Self::InvalidConfiguration { scraper, message } => {
                 write!(f, "Invalid configuration for {scraper}: {message}")
+            }
+            Self::RateLimited { scraper } => {
+                write!(f, "Request pacing for {scraper} stopped this check")
             }
             Self::Generic { scraper, message } => {
                 write!(f, "Scraper error for {scraper}: {message}")
@@ -136,7 +111,7 @@ impl ScraperError {
         error: jobsentinel_network::ExternalFetchError,
     ) -> Self {
         match error {
-            jobsentinel_network::ExternalFetchError::Timeout => Self::Timeout { timeout_secs: 30 },
+            jobsentinel_network::ExternalFetchError::Timeout => Self::Timeout,
             jobsentinel_network::ExternalFetchError::Request
             | jobsentinel_network::ExternalFetchError::Client => Self::Network,
             jobsentinel_network::ExternalFetchError::InvalidTarget(reason) => Self::InvalidUrl {
@@ -155,49 +130,6 @@ impl ScraperError {
         T: serde::de::DeserializeOwned,
     {
         serde_json::from_str(body).map_err(|source| Self::parse("JSON", url, source))
-    }
-
-    /// Convert from anyhow::Error with scraper context
-    ///
-    /// This is a migration helper for converting anyhow errors to ScraperError.
-    /// Use specific constructors (http_request, parse, etc.) when possible.
-    pub fn from_anyhow(scraper: impl Into<String>, error: anyhow::Error) -> Self {
-        Self::Generic {
-            scraper: scraper.into(),
-            message: Self::safe_anyhow_message(&error),
-        }
-    }
-
-    fn safe_anyhow_message(error: &anyhow::Error) -> String {
-        let message = error.to_string();
-
-        if let Some(status) = Self::extract_http_status(&message) {
-            return format!("HTTP {status}");
-        }
-
-        if message.contains("response body") || message.contains("Response body") {
-            return "Job source response could not be read".to_string();
-        }
-
-        if message.contains("parse") || message.contains("JSON") {
-            return "Job source response could not be parsed".to_string();
-        }
-
-        "Job source request failed".to_string()
-    }
-
-    fn extract_http_status(message: &str) -> Option<u16> {
-        let status_text = message.strip_prefix("HTTP ")?;
-        let status_digits: String = status_text
-            .chars()
-            .take_while(|ch| ch.is_ascii_digit())
-            .collect();
-
-        if status_digits.len() == 3 {
-            status_digits.parse().ok()
-        } else {
-            None
-        }
     }
 
     /// Create an HTTP status error
@@ -224,16 +156,6 @@ impl ScraperError {
     /// Sanitize URL for display (remove sensitive query params)
     fn sanitize_url(url: &str) -> String {
         sanitize_url_for_logging(url)
-    }
-}
-
-impl From<serde_json::Error> for ScraperError {
-    fn from(error: serde_json::Error) -> Self {
-        Self::ParseError {
-            format: "JSON".to_string(),
-            url: "unknown".to_string(),
-            source: Box::new(error),
-        }
     }
 }
 

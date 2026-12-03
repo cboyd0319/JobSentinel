@@ -2,6 +2,10 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 
+import { parse as parseYaml } from "yaml";
+
+import * as broadAudienceTargets from "./checks/broad-audience-fixture-paths.mjs";
+import * as privacyLoggingTargets from "./checks/privacy-logging/shared.mjs";
 import { collectRepositoryFileSizeViolations } from "./checks/repo-file-size.mjs";
 import { collectFileDescriptionViolations } from "./checks/file-descriptions.mjs";
 import { collectV3PlanViolations } from "./checks/v3-plan.mjs";
@@ -114,6 +118,35 @@ function validateOwners(root, manifest, violations) {
   }
 }
 
+// Lint scripts that legitimately stay outside verify:full, each with the reason.
+const gateExemptLintScripts = new Map([
+  ["lint:file-size", "harness:check runs the same repository file-size scan"],
+  ["lint:file-description", "harness:check runs the same changed-file description scan"],
+  ["lint:prose:all", "advisory whole-repository Vale run; lint:prose is the docs gate"],
+]);
+
+function npmRunTargets(scripts, name) {
+  return [...String(scripts[name] ?? "").matchAll(/\bnpm run ([\w:-]+)/g)].map((match) => match[1]);
+}
+
+// A lint sensor no gate invokes can never fail. Reachable means a verify:full step, a script
+// such a step runs through `npm run`, or an aggregate whose every `npm run` part is reachable.
+export function unreachableLintScripts(scripts, stepNames = verifyFullSteps.map((step) => step.name)) {
+  const reachable = new Set();
+  const pending = [...stepNames];
+  while (pending.length > 0) {
+    const name = pending.pop();
+    if (reachable.has(name)) continue;
+    reachable.add(name);
+    pending.push(...npmRunTargets(scripts, name));
+  }
+  return Object.keys(scripts).filter((name) => {
+    if (!name.startsWith("lint:") || name.endsWith(":fix") || gateExemptLintScripts.has(name) || reachable.has(name)) return false;
+    const parts = npmRunTargets(scripts, name);
+    return parts.length === 0 || !parts.every((part) => reachable.has(part));
+  }).sort();
+}
+
 function validatePackageScripts(root, manifest, violations) {
   const packageJson = readJson(root, "package.json", violations);
   if (!packageJson) return;
@@ -137,6 +170,9 @@ function validatePackageScripts(root, manifest, violations) {
   }
   for (const step of verifyFullSteps) {
     if (!step.command && typeof packageJson.scripts?.[step.name] !== "string") violations.push(`verify:full step is not a package script: ${step.name}`);
+  }
+  for (const name of unreachableLintScripts(packageJson.scripts ?? {})) {
+    violations.push(`${name} is not run by verify:full; add it as a step or to an aggregate the gate runs`);
   }
   if (steps.includes("clean:generated")) violations.push("verify:full must not delete diagnostic or generated evidence; cleanup is a separate explicit command");
 }
@@ -162,6 +198,22 @@ function validateInstructionProjections(root, manifest, violations) {
     if (!text.includes("sole repository instruction owner")) violations.push(`${path} must point to AGENTS.md as the sole repository instruction owner`);
     if (!text.includes("intentionally adds no repository guidance")) violations.push(`${path} must not duplicate repository guidance`);
   }
+}
+
+const automaticTriggers = new Set(["push", "pull_request", "pull_request_target", "merge_group", "schedule"]);
+
+// The `on` key may be a scalar, a flow list, or a map with any indentation or quoting.
+function workflowTriggers(text) {
+  let on;
+  try {
+    on = parseYaml(text)?.on;
+  } catch {
+    return null;
+  }
+  if (typeof on === "string") return [on];
+  if (Array.isArray(on)) return on.map(String);
+  if (on && typeof on === "object") return Object.keys(on);
+  return [];
 }
 
 export function validateHostedWorkflows(root, manifest, violations) {
@@ -206,11 +258,12 @@ export function validateHostedWorkflows(root, manifest, violations) {
     }
 
     const workflowRoot = join(root, manifest.owners?.feedback?.hosted_workflow_root ?? ".github/workflows");
-    const automaticTriggers = /^ {2}(?:push|pull_request|pull_request_target|merge_group|schedule):/m;
     if (existsSync(workflowRoot)) {
       for (const file of readdirSync(workflowRoot).filter((name) => [".yml", ".yaml"].includes(extname(name))).sort()) {
         const path = `.github/workflows/${file}`;
-        if (automaticTriggers.test(readFileSync(join(workflowRoot, file), "utf8"))) {
+        const triggers = workflowTriggers(readFileSync(join(workflowRoot, file), "utf8"));
+        if (!triggers) violations.push(`${path} must be valid workflow YAML so its triggers can be checked`);
+        else if (triggers.some((trigger) => automaticTriggers.has(trigger))) {
           violations.push(`${path} must not define automatic CI triggers while ${noCiExceptionId} is active`);
         }
       }
@@ -245,18 +298,44 @@ export function validateHostedWorkflows(root, manifest, violations) {
   }
 }
 
-function validateRetirement(root, manifest, violations) {
+export function validateRetirement(root, manifest, violations) {
   for (const path of manifest.retired_paths ?? []) {
     if (existsSync(join(root, path))) violations.push(`remove retired harness path: ${path}`);
   }
   const retiredPhrases = (manifest.retired_commands ?? []).map((name) => `npm run ${name}`);
   for (const path of manifest.canonical_reference_paths ?? []) {
-    if (!existsSync(join(root, path))) continue;
+    if (!existsSync(join(root, path))) {
+      violations.push(`canonical reference path does not exist: ${path}`);
+      continue;
+    }
     const text = readFileSync(join(root, path), "utf8");
     for (const phrase of retiredPhrases) {
       if (text.includes(phrase)) violations.push(`${path} references retired command: ${phrase}`);
     }
+    for (const retired of manifest.retired_paths ?? []) {
+      if (text.includes(retired)) violations.push(`${path} references retired path: ${retired}`);
+    }
   }
+}
+
+// Path-keyed sensors only inspect the files they name, so a renamed or deleted target
+// silently disables the sensor. Every named target must exist.
+const sensorTargetRegistries = {
+  "scripts/harness/checks/broad-audience-fixture-paths.mjs": broadAudienceTargets,
+  "scripts/harness/checks/privacy-logging/shared.mjs": privacyLoggingTargets,
+};
+
+export function collectStaleSensorTargets(root, registries = sensorTargetRegistries) {
+  const violations = [];
+  for (const [registry, exports] of Object.entries(registries)) {
+    for (const [name, value] of Object.entries(exports)) {
+      if (!(value instanceof Set)) continue;
+      for (const path of value) {
+        if (typeof path === "string" && !existsSync(join(root, path))) violations.push(`remove or retarget stale sensor target ${registry} ${name}: ${path}`);
+      }
+    }
+  }
+  return violations.sort();
 }
 
 export function collectHarnessContractViolations(root) {
@@ -274,6 +353,7 @@ export function collectHarnessContractViolations(root) {
   validateInstructionProjections(root, manifest, violations);
   validateHostedWorkflows(root, manifest, violations);
   validateRetirement(root, manifest, violations);
+  violations.push(...collectStaleSensorTargets(root));
   violations.push(...collectStateViolations(root));
   violations.push(...collectV3PlanViolations(root));
   violations.push(...collectFileDescriptionViolations(root));

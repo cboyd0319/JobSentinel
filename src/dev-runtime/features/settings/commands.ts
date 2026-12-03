@@ -123,34 +123,6 @@ export function handleMockSettingsCommand(
     case "disable_credential_passphrase":
       return updateCredentialUnlock(args, state, "disable");
 
-    case "disconnect_linkedin":
-      return {
-        handled: true,
-        shouldSave: true,
-        state: {
-          ...state,
-          config: {
-            ...state.config,
-            linkedin: { ...state.config.linkedin, enabled: false },
-          },
-        },
-        value: undefined,
-      };
-
-    case "linkedin_login":
-      throw new Error(
-        "JobSentinel does not collect LinkedIn login details or session cookies",
-      );
-
-    case "get_linkedin_expiry_status":
-      return withoutSave(state, {
-        connected: false,
-        expires_at: null,
-        days_remaining: null,
-        expiry_warning: false,
-        expired: false,
-      });
-
     case "detect_location":
       return withoutSave(state, {
         city: "Denver",
@@ -187,6 +159,7 @@ export function handleMockSettingsCommand(
     case "validate_slack_webhook":
     case "test_email_notification":
     case "copy_bookmarklet_code":
+    case "copy_applied_bookmarklet_code":
       return withoutSave(state, true);
 
     case "get_bookmarklet_config":

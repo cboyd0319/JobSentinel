@@ -1,3 +1,5 @@
+<!-- Explains how to test JobSentinel React components with Vitest and Testing Library. -->
+
 # Frontend Testing Guide
 
 Complete guide to testing React components and features in JobSentinel.
@@ -111,7 +113,7 @@ src/
 - features/: feature source and co-located tests
 - shared/: multi-consumer contracts and co-located tests
 - ui/: reusable visual primitives and co-located tests
-- test/setup.ts: Vitest configuration
+- test-support/setup.ts: Vitest setup
 
 tests/e2e/playwright/
 - app.spec.ts: full application flow
@@ -320,7 +322,7 @@ describe("JobsPanel", () => {
     render(<JobsPanel />);
 
     await waitFor(() => {
-      expect(screen.getByText("Engineer")).toBeInTheDocument();
+      expect(screen.getByText("Care Coordinator")).toBeInTheDocument();
       expect(screen.getByText("Designer")).toBeInTheDocument();
     });
 

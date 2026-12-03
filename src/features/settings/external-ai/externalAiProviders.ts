@@ -1,3 +1,5 @@
+// Lists outside AI providers with their labels, credential keys, and default settings.
+
 export const EXTERNAL_AI_PROVIDER_ORDER = [
   "open_ai",
   "anthropic",
@@ -31,7 +33,6 @@ export interface ExternalAiSettings {
   redaction: {
     enabled: boolean;
   };
-  log_requests_locally: boolean;
 }
 
 export const DEFAULT_EXTERNAL_AI_CONFIG: ExternalAiSettings = {
@@ -47,7 +48,6 @@ export const DEFAULT_EXTERNAL_AI_CONFIG: ExternalAiSettings = {
   redaction: {
     enabled: true,
   },
-  log_requests_locally: true,
 };
 
 export const EXTERNAL_AI_PROVIDER_LABELS: Record<

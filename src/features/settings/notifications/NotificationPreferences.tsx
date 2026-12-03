@@ -1,3 +1,5 @@
+// Settings job alert rules: global switch, quiet hours, per-source rows, and extra filters.
+
 import { useState, useEffect, useCallback, memo } from "react";
 import { Card } from "../../../ui/Card";
 import { Badge } from "../../../ui/Badge";
@@ -13,17 +15,15 @@ import {
   saveNotificationPreferencesAsync,
 } from "../../../shared/notificationPreferences";
 
-// Type for source keys only (excluding global and advancedFilters)
-type AlertSourceKey = "indeed" | "greenhouse" | "lever" | "jobswithgpt";
+// Rows only for sources the app can run; saved Indeed and connected-source keys are kept as-is.
+type AlertSourceKey = "greenhouse" | "lever";
 
 const SOURCE_INFO: Record<
   AlertSourceKey,
   { name: string; color: string; icon: string }
 > = {
-  indeed: { name: "Indeed", color: "#2557A7", icon: "I" },
   greenhouse: { name: "Greenhouse", color: "#3AB549", icon: "G" },
   lever: { name: "Lever", color: "#6B46C1", icon: "L" },
-  jobswithgpt: { name: "Connected job source", color: "#10A37F", icon: "J" },
 };
 
 type AlertPickyLabel = {
@@ -114,23 +114,6 @@ const SourceConfigRow = memo(function SourceConfigRow({
           </Badge>
         </div>
       </div>
-
-      {/* Sound toggle - larger touch target for mobile */}
-      <label className="flex items-center gap-2 cursor-pointer rounded-lg p-2 hover:bg-surface-100 dark:hover:bg-surface-700/50 transition-colors justify-self-start sm:justify-self-end">
-        <input
-          type="checkbox"
-          aria-label={`Turn ${info.name} alert sound on or off`}
-          checked={config.soundEnabled}
-          onChange={(e) =>
-            onChange({ ...config, soundEnabled: e.target.checked })
-          }
-          disabled={!config.enabled}
-          className="w-5 h-5 rounded border-surface-300 text-sentinel-500 focus-visible:ring-sentinel-500 disabled:opacity-50"
-        />
-        <SoundIcon
-          className={`w-5 h-5 ${config.enabled ? "text-surface-500" : "text-surface-300"}`}
-        />
-      </label>
     </div>
   );
 });
@@ -388,25 +371,6 @@ function BellIcon({ className = "" }: { className?: string }) {
         strokeLinejoin="round"
         strokeWidth={1.5}
         d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-      />
-    </svg>
-  );
-}
-
-function SoundIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"
       />
     </svg>
   );

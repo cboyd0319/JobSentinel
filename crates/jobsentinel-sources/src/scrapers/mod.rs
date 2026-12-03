@@ -1,6 +1,4 @@
-//! Job Board Scrapers
-//!
-//! Implementations for scraping various job boards.
+//! Job board scraper implementations and their shared scraper contract.
 
 use async_trait::async_trait;
 use jobsentinel_domain::Job;
@@ -76,8 +74,6 @@ mod linkedin;
 mod rate_limiter;
 mod remoteok;
 mod rss;
-#[cfg(test)]
-mod source_adapters;
 mod usajobs;
 mod weworkremotely;
 
@@ -87,14 +83,14 @@ pub use hn_hiring::HnHiringScraper;
 pub use jobswithgpt::{JobQuery, JobsWithGptScraper};
 pub use lever::{LeverCompany, LeverScraper};
 pub use linkedin::LINKEDIN_AUTOMATION_DISABLED_MESSAGE;
-pub use rate_limiter::{limits, RateLimiter};
+pub use rate_limiter::RateLimiter;
 pub use remoteok::RemoteOkScraper;
 pub use usajobs::UsaJobsScraper;
 pub use weworkremotely::WeWorkRemotelyScraper;
 
 // NOTE: GovernmentJobs.com and ClearanceJobs.com explicitly prohibit scraping in their ToS.
-// Use Deep Link Generator and Bookmarklet features instead; see docs/user/DEEP_LINKS.md and
-// docs/BOOKMARKLET.md for supported alternatives.
+// Use Deep Link Generator and Browser Import instead; see docs/user/DEEP_LINKS.md and
+// docs/features/browser-import.md for supported alternatives.
 //
 // Y Combinator's Terms of Use also prohibit scraping and similar extraction.
 // Keep YC access user-opened or manual.

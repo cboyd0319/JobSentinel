@@ -22,7 +22,7 @@ fn manifest_has_only_reviewed_user_opened_actions() {
         request_limit_per_hour: 0,
         user_review_required: true,
         policy_ref: "jobsentinel.source-policy.linkedin-workbench".to_string(),
-        revision: 1,
+        revision: 2,
         restriction_reason_code: Some("account-backed-source".to_string()),
         reviewed_at: Utc.with_ymd_and_hms(2026, 7, 19, 0, 0, 0).unwrap(),
     };
@@ -61,7 +61,7 @@ fn applied_logging_cannot_downgrade_to_user_review() {
         request_limit_per_hour: 0,
         user_review_required: true,
         policy_ref: "jobsentinel.source-policy.linkedin-workbench".to_string(),
-        revision: 1,
+        revision: 2,
         restriction_reason_code: Some("account-backed-source".to_string()),
         reviewed_at: Utc.with_ymd_and_hms(2026, 7, 19, 0, 0, 0).unwrap(),
     };

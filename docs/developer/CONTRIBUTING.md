@@ -248,8 +248,8 @@ everywhere.
 # Format code
 cargo fmt --all -- --check
 
-# Lint production Rust targets
-cargo clippy --workspace -- -D warnings
+# Lint production and test Rust targets
+cargo clippy --workspace --all-targets -- -D warnings
 
 # Check for security vulnerabilities
 cargo deny check advisories bans licenses sources
@@ -262,8 +262,8 @@ cargo deny check advisories bans licenses sources
 - Handle errors explicitly with domain-specific types when callers need to
   distinguish failure modes, and preserve dependency errors otherwise
 - Use structured error handling with `thiserror` (avoid `.unwrap()` in production)
-- Treat test-target clippy warnings as advisory unless a change explicitly
-  tightens the test lint policy; production clippy is the hard lint gate.
+- Keep test targets clippy-clean too; `npm run verify:rust` lints every target
+  with warnings as errors, and `clippy.toml` allows `unwrap`/`expect` in tests.
 - Use `tracing::` for logging (not `println!`)
 - Keep functions small and focused
 - Sanitize URLs in error messages to prevent information leakage
@@ -386,7 +386,7 @@ mod tests;
 cargo test --workspace
 
 # Specific test
-cargo test -p jobsentinel-sources test_scrape_greenhouse
+cargo test -p jobsentinel-sources test_greenhouse_scraper_construction
 
 # With output
 cargo test --workspace -- --nocapture
@@ -531,7 +531,7 @@ as supported.
 
 1. Search existing [issues](https://github.com/cboyd0319/JobSentinel/issues)
 2. Try latest version
-3. Check [FAQ](../../README.md#frequently-asked-questions)
+3. Check [Support](../../README.md#support)
 4. Keep private job-search details out of public issues.
 
 Use the in-app safe support report when app state matters. It redacts known

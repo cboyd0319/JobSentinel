@@ -155,7 +155,7 @@ export function PackLifecycleControls({
         >
           <p className="text-sm text-surface-700 dark:text-surface-200">
             Review the exact signed permissions for release{" "}
-            {activationRelease.releaseSequence}
+            {activationRelease.releaseSequence}{" "}
             before making it available to JobSentinel.
           </p>
           <section
@@ -193,7 +193,7 @@ export function PackLifecycleControls({
         >
           <p className="text-sm text-surface-700 dark:text-surface-200">
             This will replace the active release with retained release{" "}
-            {rollbackRelease.releaseSequence}
+            {rollbackRelease.releaseSequence}{" "}
             after verifying it again.
           </p>
           <section

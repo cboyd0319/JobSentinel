@@ -1,3 +1,5 @@
+//! Tests creating automation attempts, updating their status, and marking them submitted.
+
 use super::*;
 
 #[tokio::test]
@@ -71,7 +73,7 @@ async fn test_update_attempt_status() {
 }
 
 #[tokio::test]
-async fn test_approve_and_submit() {
+async fn test_mark_submitted() {
     let pool = crate::test_support::migrated_pool().await;
     let manager = AutomationManager::new(pool.clone());
 
@@ -95,16 +97,103 @@ async fn test_approve_and_submit() {
         .await
         .unwrap();
 
-    // Approve
-    manager.approve_attempt(attempt_id).await.unwrap();
-
-    let attempt = manager.get_attempt(attempt_id).await.unwrap();
-    assert!(attempt.user_approved);
-
-    // Submit
     manager.mark_submitted(attempt_id).await.unwrap();
 
     let attempt = manager.get_attempt(attempt_id).await.unwrap();
     assert_eq!(attempt.status, AutomationStatus::Submitted);
     assert!(attempt.submitted_at.is_some());
+}
+
+#[tokio::test]
+async fn every_detected_ats_platform_can_be_recorded() {
+    use AtsPlatform::{
+        AdpRecruiting, AshbyHq, BambooHr, BreezyHr, Bullhorn, Comeet, Eightfold, Freshteam,
+        Greenhouse, Icims, JazzHr, JobScore, Jobvite, Jobylon, Lever, OracleRecruiting, Personio,
+        Phenom, Pinpoint, Recruitee, Rippling, SmartRecruiters, SuccessFactors, Taleo, Teamtailor,
+        Ukg, Unknown, Workable, Workday, ZohoRecruit,
+    };
+    let platforms = [
+        Greenhouse,
+        Lever,
+        Workday,
+        SmartRecruiters,
+        Workable,
+        Recruitee,
+        Taleo,
+        Icims,
+        BambooHr,
+        AshbyHq,
+        BreezyHr,
+        JazzHr,
+        Bullhorn,
+        Jobvite,
+        Teamtailor,
+        SuccessFactors,
+        OracleRecruiting,
+        Phenom,
+        Personio,
+        Comeet,
+        Jobylon,
+        Eightfold,
+        AdpRecruiting,
+        Ukg,
+        Rippling,
+        ZohoRecruit,
+        Freshteam,
+        Pinpoint,
+        JobScore,
+        Unknown,
+    ];
+    // A new platform must be added to the list above, and so to the schema check, to compile.
+    for platform in &platforms {
+        match platform {
+            Greenhouse | Lever | Workday | SmartRecruiters | Workable | Recruitee | Taleo
+            | Icims | BambooHr | AshbyHq | BreezyHr | JazzHr | Bullhorn | Jobvite | Teamtailor
+            | SuccessFactors | OracleRecruiting | Phenom | Personio | Comeet | Jobylon
+            | Eightfold | AdpRecruiting | Ukg | Rippling | ZohoRecruit | Freshteam | Pinpoint
+            | JobScore | Unknown => {}
+        }
+    }
+    let manager = AutomationManager::new(crate::test_support::migrated_pool().await);
+    sqlx::query("INSERT INTO jobs (hash, title, company, url, score, source) VALUES ('job', 'Role', 'Co', 'https://example.com', 0.5, 'manual')")
+        .execute(&manager.db)
+        .await
+        .unwrap();
+
+    for platform in platforms {
+        let id = manager
+            .create_attempt("job", platform.clone())
+            .await
+            .unwrap();
+        assert_eq!(
+            manager.get_attempt(id).await.unwrap().ats_platform,
+            platform
+        );
+    }
+}
+
+#[tokio::test]
+async fn daily_attempt_count_ignores_earlier_days() {
+    let manager = AutomationManager::new(crate::test_support::migrated_pool().await);
+    sqlx::query("INSERT INTO jobs (hash, title, company, url, score, source) VALUES ('job', 'Role', 'Co', 'https://example.com', 0.5, 'manual')")
+        .execute(&manager.db)
+        .await
+        .unwrap();
+    let old = manager
+        .create_attempt("job", AtsPlatform::Lever)
+        .await
+        .unwrap();
+    manager
+        .create_attempt("job", AtsPlatform::Lever)
+        .await
+        .unwrap();
+    sqlx::query(
+        "UPDATE application_attempts SET created_at = datetime('now', '-2 days') WHERE id = ?",
+    )
+    .bind(old)
+    .execute(&manager.db)
+    .await
+    .unwrap();
+
+    assert_eq!(manager.count_attempts_created_today().await.unwrap(), 1);
 }

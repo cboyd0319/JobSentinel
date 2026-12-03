@@ -3549,10 +3549,12 @@ dependencies = [
  "pdf-extract",
  "quick-xml",
  "regex",
+ "rustix",
  "serde",
  "serde_json",
  "tempfile",
  "tracing",
+ "windows-sys 0.61.2",
  "zip 9.3.0",
 ]
 
@@ -3685,7 +3687,6 @@ dependencies = [
  "scraper",
  "serde",
  "serde_json",
- "sha2 0.11.1",
  "thiserror 2.0.21",
  "tokio",
  "tracing",

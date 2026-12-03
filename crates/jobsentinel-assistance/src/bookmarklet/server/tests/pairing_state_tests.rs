@@ -70,6 +70,10 @@ fn concurrent_pairing_consumption_allows_one_success() {
     let active = new_active_pairing();
     replace_active_pairing(&active, pairing);
     let barrier = Arc::new(Barrier::new(8));
+    #[allow(
+        clippy::needless_collect,
+        reason = "every thread must be spawned before any join so the barrier can release"
+    )]
     let handles = (0..8)
         .map(|index| {
             let active = active.clone();

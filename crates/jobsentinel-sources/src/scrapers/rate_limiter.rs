@@ -1,14 +1,16 @@
-//! Rate Limiting for Job Board Scrapers
-//!
-//! Implements token bucket rate limiting to prevent IP bans and respect
-//! rate limits of job boards.
+//! Token-bucket pacing that keeps each source within its declared request rate.
 
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 use tokio::sync::Mutex;
 
+use super::error::ScraperError;
+
 static SHARED_RATE_LIMITER: LazyLock<RateLimiter> = LazyLock::new(RateLimiter::new);
+
+/// Longest pacing delay a source check waits before stopping as rate limited.
+const MAX_PACED_WAIT: Duration = Duration::from_mins(1);
 
 /// Rate limiter using token bucket algorithm
 #[derive(Debug, Clone)]
@@ -54,16 +56,37 @@ impl RateLimiter {
     /// The scraper owner supplies a stable source identifier and an hourly
     /// request limit for each call.
     #[tracing::instrument(skip(self))]
+    #[cfg(test)]
     pub async fn wait(&self, scraper_name: &str, max_requests_per_hour: u32) {
-        self.wait_with_burst(scraper_name, max_requests_per_hour, max_requests_per_hour)
+        let _ = self
+            .wait_with_burst(
+                scraper_name,
+                max_requests_per_hour,
+                max_requests_per_hour,
+                None,
+            )
             .await;
     }
 
-    /// Pace requests without an initial multi-request burst.
+    /// Pace one source request without a burst. When the next request window is
+    /// more than `MAX_PACED_WAIT` away, stop with the source's rate-limit
+    /// condition instead of holding the source check open.
     #[tracing::instrument(skip(self))]
-    pub async fn wait_paced(&self, scraper_name: &str, max_requests_per_hour: u32) {
-        self.wait_with_burst(scraper_name, max_requests_per_hour, 1)
-            .await;
+    pub async fn acquire_paced(
+        &self,
+        scraper_name: &str,
+        max_requests_per_hour: u32,
+    ) -> Result<(), ScraperError> {
+        self.wait_with_burst(
+            scraper_name,
+            max_requests_per_hour,
+            1,
+            Instant::now().checked_add(MAX_PACED_WAIT),
+        )
+        .await
+        .map_err(|()| ScraperError::RateLimited {
+            scraper: scraper_name.to_string(),
+        })
     }
 
     async fn wait_with_burst(
@@ -71,7 +94,8 @@ impl RateLimiter {
         scraper_name: &str,
         max_requests_per_hour: u32,
         max_burst: u32,
-    ) {
+        deadline: Option<Instant>,
+    ) -> Result<(), ()> {
         tracing::debug!("Acquiring rate limit token for scraper");
 
         loop {
@@ -84,11 +108,18 @@ impl RateLimiter {
                 bucket.reconfigure(max_requests_per_hour, max_burst);
 
                 match bucket.try_take_token() {
-                    Ok(()) => return,
+                    Ok(()) => return Ok(()),
                     Err(wait_duration) => wait_duration,
                 }
             };
 
+            if deadline.is_some_and(|deadline| {
+                Instant::now()
+                    .checked_add(wait_duration)
+                    .is_none_or(|ready| ready > deadline)
+            }) {
+                return Err(());
+            }
             tokio::time::sleep(wait_duration).await;
         }
     }
@@ -179,8 +210,10 @@ impl TokenBucket {
             return Ok(());
         }
 
-        let wait_secs = 1.0 / self.refill_rate;
-        let wait_duration = Duration::from_secs_f64(wait_secs);
+        // The next token is due one refill interval after the last refill.
+        let wait_duration = Duration::from_secs_f64(1.0 / self.refill_rate)
+            .saturating_sub(self.last_refill.elapsed())
+            .max(Duration::from_millis(1));
 
         tracing::warn!(
             "Rate limit exhausted, waiting {:?} for token refill (refill_rate: {}/sec)",
@@ -193,16 +226,9 @@ impl TokenBucket {
 }
 
 /// Scraper-specific rate limits (requests per hour)
-pub mod limits {
-    /// LinkedIn: 100 requests/hour (conservative to avoid detection)
-    #[cfg(test)]
-    pub const LINKEDIN: u32 = 100;
-
-    /// Indeed: 500 requests/hour (more generous, has public API)
-    pub const INDEED: u32 = 500;
-
+pub(crate) mod limits {
     /// JobsWithGPT: 10,000 requests/hour (MCP server)
-    pub const JOBSWITHGPT: u32 = 10_000;
+    pub(crate) const JOBSWITHGPT: u32 = 10_000;
 }
 
 #[cfg(test)]

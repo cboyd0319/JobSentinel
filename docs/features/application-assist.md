@@ -1,3 +1,5 @@
+<!-- Defines Application Assist review, saved screening answers, and manual-only protected questions. -->
+
 # Application Assist
 
 Application Assist helps you review job application forms without turning the
@@ -50,7 +52,7 @@ Before using Application Assist, fill in your information:
 
 1. Open **Application Assist** in the sidebar.
 2. Fill out your profile.
-3. Keep **Ask me before each form** enabled.
+3. Choose how many forms you want to review per day.
 
 ### Contact Info
 
@@ -71,10 +73,13 @@ Before using Application Assist, fill in your information:
 
 ### Review Pace
 
-- **Applications to review per day** - a guardrail against spending too much
-  energy on forms in one day.
-- **Ask me before each form** - shows a preview before JobSentinel prepares
-  details on a form. Keep this on unless you have a clear reason to change it.
+- **Applications to review per day** - after this many prepared forms in one
+  day, **Prepare Form** stops and asks you to apply manually or come back
+  tomorrow. Every prepared form counts, including ones that failed or that you
+  did not submit.
+
+Every **Prepare Form** shows a preview first, and JobSentinel never submits, so
+there is no setting to turn review off.
 
 ### Resume File
 
@@ -127,7 +132,10 @@ You can save reusable answers for common questions:
 | `18 years of age`     | "Are you 18 years of age?"        |
 
 Use plain words that appear in the screening question. Matching ignores
-capitalization. Symbols are treated as normal text, so `Security+` matches a
+capitalization, and so does saving: `Salary` and `salary` are the same saved
+answer, and saving either wording again updates it. Question wording can be up
+to 200 characters, answers up to 500 (2,000 for long text), and notes up to 500.
+Symbols are treated as normal text, so `Security+` matches a
 Security+ certification question but not a general security-clearance question.
 Common quick-add buttons include background check and drug screen, citizenship,
 reliable transportation, driver's license, overtime availability, holiday
@@ -151,13 +159,15 @@ Suggested saved answers show the same review note before the **Use** button
 when the current question matches one of these hard screening topics.
 
 Voluntary or sensitive personal questions stay manual-only. This includes
-protected veteran status, disability, race or ethnicity, gender, sexual
-orientation, pronouns, religion, marital or family status, date of birth,
-national origin, genetic information, and voluntary self-identification. An
-answer explicitly saved in
-the local answer bank remains available there for the user's own review, but
-Application Assist does not put it in application previews, offer it as a
-suggestion, learn from its use, or prepare it in a live form.
+any veteran-status question, such as "Are you a veteran?" or protected veteran
+status, disability or disabled status, race, racial or ethnic identity, gender,
+sexual orientation, pronouns, religion, marital or family status, date of birth,
+national origin, genetic information, and voluntary self-identification.
+Experience questions such as military service or work with veterans affairs
+systems stay reviewable. An answer explicitly saved in the local answer bank
+remains available there for the user's own review, but Application Assist does
+not put it in application previews, offer it as a suggestion, learn from its
+use, or prepare it in a live form.
 
 ### Hard Question Review
 
@@ -301,13 +311,14 @@ verification.
 
 ### Review Pace
 
-The default daily review pace protects your time and attention. Keep it at a
-level where every application can still be reviewed carefully.
+The daily review pace, 10 by default, protects your time and attention. Once
+you reach it, Prepare Form refuses new forms until the next local day. Keep it
+at a level where every application can still be reviewed carefully.
 
 ### Manual Review
 
-Manual review is enabled by default. You see a preview before JobSentinel
-prepares details on any form.
+Manual review is always on. You see a preview before JobSentinel prepares
+details on any form.
 
 ### No Final Submit
 

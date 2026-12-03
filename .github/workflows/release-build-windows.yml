@@ -161,6 +161,7 @@ jobs:
           Remove-Item -LiteralPath "src-tauri/tauri.windows.conf.json" -Force -ErrorAction SilentlyContinue
 
       - name: Label unsigned Windows installers
+        if: env.JOBSENTINEL_WINDOWS_UNSIGNED == 'true'
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"

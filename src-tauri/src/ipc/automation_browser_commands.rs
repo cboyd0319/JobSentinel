@@ -5,17 +5,17 @@ use crate::application::automation::{
 };
 use crate::bootstrap::operation::State;
 use crate::bootstrap::AppState;
-use crate::desktop::sanitize_url_for_logging;
-#[cfg(test)]
-use crate::desktop::validate_external_https_url;
-use crate::desktop::validate_external_https_url_for_fetch;
+use crate::desktop::{
+    sanitize_url_for_logging, validate_external_https_url, validate_external_https_url_for_fetch,
+    Database,
+};
 use crate::ipc::errors::user_friendly_error;
 use serde::{Deserialize, Serialize};
+use std::path::Path;
 use std::sync::{Arc, LazyLock};
 use tokio::sync::Mutex;
 
 use super::profile_resume::{application_resume_dir, trusted_application_resume_path};
-use super::AttemptResponse;
 
 const UNSUPPORTED_PREPARE_FORM_TARGET: &str =
     "Prepare Form only works on recognized application sites. Open this page yourself, or apply manually.";
@@ -23,22 +23,6 @@ const UNSUPPORTED_PREPARE_FORM_TARGET: &str =
 /// Global browser manager instance
 static BROWSER_MANAGER: LazyLock<Arc<Mutex<BrowserManager>>> =
     LazyLock::new(|| Arc::new(Mutex::new(BrowserManager::new())));
-
-/// Launch the browser for form filling
-///
-/// Opens a visible Chrome browser window that the user can observe.
-#[tauri::command]
-pub(crate) async fn launch_automation_browser(
-    _operation: crate::bootstrap::operation::AdmissionState<'_>,
-) -> Result<(), String> {
-    tracing::info!("Command: launch_automation_browser");
-
-    let manager = BROWSER_MANAGER.lock().await;
-    manager
-        .launch()
-        .await
-        .map_err(|e| user_friendly_error("Failed to launch browser", e))
-}
 
 /// Close the application review browser
 #[tauri::command]
@@ -65,23 +49,8 @@ pub(crate) async fn is_browser_running() -> Result<bool, String> {
     Ok(manager.is_running().await)
 }
 
-#[cfg(test)]
 pub(super) fn prepare_form_target(job_url: &str) -> Result<(String, AtsPlatform), String> {
     let job_url = validate_external_https_url(job_url)
-        .map(|url| url.to_string())
-        .map_err(|reason| format!("Cannot open that job link. {reason}"))?;
-
-    let platform = AtsDetector::detect_from_url(&job_url);
-    if platform == AtsPlatform::Unknown {
-        return Err(UNSUPPORTED_PREPARE_FORM_TARGET.to_string());
-    }
-
-    Ok((job_url, platform))
-}
-
-async fn prepare_form_target_for_fill(job_url: &str) -> Result<(String, AtsPlatform), String> {
-    let job_url = validate_external_https_url_for_fetch(job_url)
-        .await
         .map(|url| url.to_string())
         .map_err(|reason| format!("Cannot open that job link. {reason}"))?;
 
@@ -128,8 +97,8 @@ async fn verify_application_form_page_url(
 ///
 /// 1. Navigates to the job URL
 /// 2. Detects ATS platform
-/// 3. Fills form fields from profile and screening answers
-/// 4. Creates automation attempt for tracking
+/// 3. Checks the profile, resume and daily review pace, then creates the tracking attempt
+/// 4. Fills form fields from profile and screening answers
 /// 5. Returns what was filled
 /// 6. User reviews and clicks submit manually
 #[tauri::command]
@@ -143,7 +112,10 @@ pub(crate) async fn fill_application_form(
         sanitize_url_for_logging(&job_url)
     );
     let start_time = std::time::Instant::now();
-    let (job_url, platform) = prepare_form_target_for_fill(&job_url).await?;
+    let (job_url, platform) = prepare_form_target(&job_url)?;
+    validate_external_https_url_for_fetch(&job_url)
+        .await
+        .map_err(|reason| format!("Cannot open that job link. {reason}"))?;
     tracing::info!("Detected application platform: {}", platform.as_str());
 
     let manager = BROWSER_MANAGER.lock().await;
@@ -167,51 +139,13 @@ pub(crate) async fn fill_application_form(
     )
     .await?;
 
-    let attempt_id = if let Some(ref hash) = job_hash {
-        let automation_manager = state.database.automation_manager();
-        match automation_manager
-            .create_attempt(hash, platform.clone())
-            .await
-        {
-            Ok(id) => {
-                tracing::info!("Created automation attempt #{}", id);
-                Some(id)
-            }
-            Err(e) => {
-                tracing::warn!(
-                    error = %user_friendly_error("Failed to create automation attempt", e),
-                    "Skipped automation-attempt tracking"
-                );
-                None
-            }
-        }
-    } else {
-        None
-    };
-
-    let profile_manager = state.database.profile_manager();
-    let profile = profile_manager
-        .get_profile()
-        .await
-        .map_err(|e| user_friendly_error("Failed to load profile", e))?
-        .ok_or("No application profile configured. Open Application Assist from the sidebar and save your profile details first.")?;
-
-    let screening_answers = profile_manager
-        .get_screening_answers()
-        .await
-        .map_err(|e| user_friendly_error("Failed to load screening answers", e))?;
-
-    tracing::info!(
-        "Loaded {} screening answer patterns",
-        screening_answers.len()
-    );
-
-    let _resume_path = trusted_application_resume_path(
-        profile.resume_file_path.as_deref(),
+    let (filler, attempt_id) = prepare_fill_attempt(
+        &state.database,
+        job_hash.as_deref(),
+        &platform,
         &application_resume_dir(),
-    )?;
-
-    let filler = FormFiller::new(profile, None).with_screening_answers(screening_answers);
+    )
+    .await?;
 
     let result = filler
         .fill_page(&page, &platform)
@@ -257,6 +191,69 @@ pub(crate) async fn fill_application_form(
     })
 }
 
+/// Checks the profile, resume and daily review pace, and only then records an attempt.
+pub(super) async fn prepare_fill_attempt(
+    database: &Database,
+    job_hash: Option<&str>,
+    platform: &AtsPlatform,
+    managed_resume_dir: &Path,
+) -> Result<(FormFiller, Option<i64>), String> {
+    let profile_manager = database.profile_manager();
+    let profile = profile_manager
+        .get_profile()
+        .await
+        .map_err(|e| user_friendly_error("Failed to load profile", e))?
+        .ok_or("No application profile configured. Open Application Assist from the sidebar and save your profile details first.")?;
+
+    let screening_answers = profile_manager
+        .get_screening_answers()
+        .await
+        .map_err(|e| user_friendly_error("Failed to load screening answers", e))?;
+
+    tracing::info!(
+        "Loaded {} screening answer patterns",
+        screening_answers.len()
+    );
+
+    trusted_application_resume_path(profile.resume_file_path.as_deref(), managed_resume_dir)?;
+
+    let automation_manager = database.automation_manager();
+    let prepared_today = automation_manager
+        .count_attempts_created_today()
+        .await
+        .map_err(|e| user_friendly_error("Failed to check today's review pace", e))?;
+    if profile.max_applications_per_day > 0
+        && prepared_today >= i64::from(profile.max_applications_per_day)
+    {
+        return Err(format!(
+            "You prepared {prepared_today} application forms today, your daily review pace. Apply manually, or raise the pace in Application Assist."
+        ));
+    }
+
+    let attempt_id = match job_hash {
+        Some(hash) => match automation_manager
+            .create_attempt(hash, platform.clone())
+            .await
+        {
+            Ok(id) => {
+                tracing::info!("Created automation attempt #{}", id);
+                Some(id)
+            }
+            Err(e) => {
+                tracing::warn!(
+                    error = %user_friendly_error("Failed to create automation attempt", e),
+                    "Skipped automation-attempt tracking"
+                );
+                None
+            }
+        },
+        None => None,
+    };
+
+    let filler = FormFiller::new(profile, None).with_screening_answers(screening_answers);
+    Ok((filler, attempt_id))
+}
+
 /// Extended fill result with tracking info
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -286,30 +283,4 @@ pub(crate) async fn mark_attempt_submitted(
         .mark_submitted(attempt_id)
         .await
         .map_err(|e| user_friendly_error("Failed to mark attempt as submitted", e))
-}
-
-/// Get all automation attempts for a job
-///
-/// OPTIMIZATION: Added LIMIT clause to prevent unbounded result sets.
-/// Most jobs will have 1-3 attempts; cap at 100 for safety.
-#[tauri::command]
-pub(crate) async fn get_attempts_for_job(
-    job_hash: String,
-    state: State<'_, AppState>,
-) -> Result<Vec<AttemptResponse>, String> {
-    tracing::info!(
-        job_hash_chars = job_hash.chars().count(),
-        "Command: get_attempts_for_job"
-    );
-
-    let manager = state.database.automation_manager();
-    let attempts = manager
-        .get_attempts_for_job(&job_hash, 100)
-        .await
-        .map_err(|e| user_friendly_error("Failed to get attempts", e))?
-        .into_iter()
-        .map(AttemptResponse::from)
-        .collect();
-
-    Ok(attempts)
 }

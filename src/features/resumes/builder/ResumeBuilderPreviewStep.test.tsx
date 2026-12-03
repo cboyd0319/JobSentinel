@@ -1,3 +1,5 @@
+// Verifies the resume builder preview step shows export and ATS review checks and a sandboxed preview.
+
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ResumeBuilderPreviewStep } from "./ResumeBuilderPreviewStep";
@@ -7,7 +9,6 @@ const templates = [
     id: "Classic" as const,
     name: "Classic",
     description: "Readable resume template",
-    preview_image: "",
   },
 ];
 

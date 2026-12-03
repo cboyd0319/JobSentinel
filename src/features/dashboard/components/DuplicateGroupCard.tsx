@@ -1,16 +1,21 @@
+/** Renders one possible repeated-job group with per-posting listing links and a hide-extras action. */
+
 import { memo } from "react";
 import { formatJobSourceLabel } from "../../../shared/jobSourceGuidance";
 import { formatDashboardFitEstimate } from "../dashboardFitEstimate";
-import type { DuplicateGroup } from "../types";
+import { isValidJobUrl } from "../jobUrlValidation";
+import type { DuplicateGroup, Job } from "../types";
 
 interface DuplicateGroupCardProps {
   group: DuplicateGroup;
   onMerge: (primaryId: number, jobIds: number[]) => void;
+  onOpenJob: (job: Job) => void;
 }
 
 export const DuplicateGroupCard = memo(function DuplicateGroupCard({
   group,
   onMerge,
+  onOpenJob,
 }: DuplicateGroupCardProps) {
   return (
     <div className="border border-surface-200 dark:border-surface-700 rounded-lg p-4">
@@ -56,9 +61,21 @@ export const DuplicateGroupCard = memo(function DuplicateGroupCard({
                 </span>
               )}
             </div>
-            <span className="text-sm text-surface-600 dark:text-surface-300">
-              {formatDashboardFitEstimate(job.score)}
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-surface-600 dark:text-surface-300">
+                {formatDashboardFitEstimate(job.score)}
+              </span>
+              {isValidJobUrl(job.url) && (
+                <button
+                  type="button"
+                  onClick={() => onOpenJob(job)}
+                  className="text-sm font-medium text-sentinel-600 dark:text-sentinel-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sentinel-400 rounded"
+                  aria-label={`View job: ${job.title} at ${job.company}, from ${formatJobSourceLabel(job.source)}`}
+                >
+                  View job
+                </button>
+              )}
+            </div>
           </div>
         ))}
       </div>

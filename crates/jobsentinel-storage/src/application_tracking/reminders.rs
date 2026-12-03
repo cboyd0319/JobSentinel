@@ -68,12 +68,11 @@ impl ApplicationTracker {
     pub async fn get_pending_reminders(&self) -> Result<Vec<PendingReminder>> {
         let now = Utc::now().to_rfc3339();
 
-        let reminders = sqlx::query_as!(
-            PendingReminder,
+        let reminders = sqlx::query_as::<_, PendingReminder>(
             r#"
             SELECT
-                r.id as "id!: i64",
-                r.application_id as "application_id!: i64",
+                r.id,
+                r.application_id,
                 r.reminder_type,
                 r.reminder_time,
                 r.message,
@@ -84,10 +83,11 @@ impl ApplicationTracker {
             JOIN applications a ON r.application_id = a.id
             JOIN jobs j ON a.job_hash = j.hash
             WHERE r.completed = 0 AND r.reminder_time <= ?
+              AND a.status NOT IN ('offer_accepted', 'offer_rejected', 'rejected', 'ghosted', 'withdrawn')
             ORDER BY r.reminder_time ASC
             "#,
-            now
         )
+        .bind(now)
         .fetch_all(&self.db)
         .await?;
 

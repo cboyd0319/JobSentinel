@@ -65,7 +65,9 @@ async fn baseline_portable_backups_restore_and_rollback_without_rewriting_input(
             assert!(Database::promote_staged_restore(&path).await.unwrap());
             assert!(Database::rollback_staged_restore(&path).await.unwrap());
         }
-        let reopened = Database::connect_with_staged_restore(&path).await.unwrap();
+        let reopened = Database::connect_with_update_authorization(&path, None)
+            .await
+            .unwrap();
         let title: String = sqlx::query_scalar("SELECT title FROM jobs WHERE hash='kept'")
             .fetch_one(reopened.pool())
             .await

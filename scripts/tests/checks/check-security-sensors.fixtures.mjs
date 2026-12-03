@@ -38,7 +38,7 @@ export function writeBaseRepo(root, csp) {
     [
       "# Security",
       "temporary print iframe",
-      'iframe.setAttribute("sandbox", "allow-modals")',
+      'iframe.setAttribute("sandbox", "allow-modals allow-same-origin")',
       "iframe.srcdoc = sanitizeResumeHtmlDocument(html)",
     ].join("\n"),
   );
@@ -62,9 +62,6 @@ export function writeBaseRepo(root, csp) {
       "Privacy docs update and explicit user configuration",
       "Browser automation",
       "Human-in-the-loop submit behavior preserved",
-      "Browser extension manifest",
-      "least-privilege manifest review",
-      "no broad host permissions",
       "Scraper behavior",
       "Rate limit and error handling tests",
     ].join("\n"),
@@ -313,7 +310,7 @@ export function writeBaseRepo(root, csp) {
     [
       "function openResumePrintDialog(html) {",
       "  const iframe = document.createElement('iframe');",
-      '  iframe.setAttribute("sandbox", "allow-modals");',
+      '  iframe.setAttribute("sandbox", "allow-modals allow-same-origin");',
       '  iframe.setAttribute("referrerpolicy", "no-referrer");',
       "  const safeHtml = sanitizeResumeHtmlDocument(html);",
       "  iframe.srcdoc = safeHtml;",
@@ -405,7 +402,7 @@ export function readBaseReleaseWorkflowWithout(removedLine) {
     "    needs: release-inputs",
     "    steps:",
     "      - run: cargo fmt --all -- --check",
-    "      - run: cargo clippy --workspace --locked -- -D warnings",
+    "      - run: cargo clippy --workspace --all-targets --locked -- -D warnings",
     "      - run: cargo test --workspace --locked",
     "  preflight-security-node:",
     "    needs: release-inputs",

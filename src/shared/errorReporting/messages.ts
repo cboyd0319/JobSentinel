@@ -1,9 +1,4 @@
-/**
- * Error message utility for translating technical errors into user-friendly messages.
- *
- * This module provides human-readable error messages for non-technical users,
- * helping them understand what went wrong and what they can do about it.
- */
+// Translates technical errors into plain user-friendly messages with a suggested next step.
 
 import { sanitizeTextForStorage } from './errorReporter';
 
@@ -102,6 +97,14 @@ const RESUME_REVIEW_ERRORS = [
   { pattern: /token.*limit|context.*length/i, title: 'Resume or Job Post Too Long', message: 'The resume or job post is too long for this review.', action: 'Try a shorter resume or job post. Remove repeated sections first.' },
 ];
 
+/**
+ * Saved screening answer patterns, matched before the generic page-not-found copy
+ */
+const SCREENING_ANSWER_ERRORS = [
+  { pattern: /saved answer no longer exists/i, title: 'Saved Answer Not Found', message: 'That saved answer no longer exists.', action: 'Reload the list and try again.' },
+  { pattern: /can be up to \d+ characters/i, title: 'Text Too Long', message: 'One of the fields is longer than JobSentinel can save.', action: 'Shorten it and save again.' },
+];
+
 const OUTSIDE_AI_ERRORS = [
   {
     pattern: /outside AI.*(?:outcome is unknown|provider may have received)|do not retry.*outside AI/i,
@@ -115,6 +118,7 @@ const OUTSIDE_AI_ERRORS = [
  * All error pattern groups combined
  */
 const ALL_ERROR_PATTERNS = [
+  ...SCREENING_ANSWER_ERRORS,
   ...OUTSIDE_AI_ERRORS,
   ...RESUME_REVIEW_ERRORS,
   ...NETWORK_ERRORS,
@@ -201,78 +205,5 @@ export function getUserFriendlyError(error: unknown): UserFriendlyError {
   return {
     ...GENERIC_ERROR,
     technical: safeTechnicalMessage,
-  };
-}
-
-/**
- * Format a user-friendly error for display
- *
- * @param error - The UserFriendlyError to format
- * @param includeAction - Whether to include the action in the output (default: true)
- * @returns A formatted string for display
- *
- * @example
- * ```typescript
- * const error = getUserFriendlyError(err);
- * console.error(formatErrorForDisplay(error));
- * ```
- */
-export function formatErrorForDisplay(error: UserFriendlyError, includeAction = true): string {
-  let result = `${error.title}\n${error.message}`;
-
-  if (includeAction && error.action) {
-    result += `\n\nWhat to do: ${error.action}`;
-  }
-
-  return result;
-}
-
-/**
- * Check if an error is network-related
- */
-export function isNetworkError(error: unknown): boolean {
-  const message = extractErrorMessage(error);
-  return NETWORK_ERRORS.some(pattern => pattern.pattern.test(message));
-}
-
-/**
- * Check if an error is database-related
- */
-export function isDatabaseError(error: unknown): boolean {
-  const message = extractErrorMessage(error);
-  return DATABASE_ERRORS.some(pattern => pattern.pattern.test(message));
-}
-
-/**
- * Check if an error is validation-related
- */
-export function isValidationError(error: unknown): boolean {
-  const message = extractErrorMessage(error);
-  return VALIDATION_ERRORS.some(pattern => pattern.pattern.test(message));
-}
-
-/**
- * Get a short error summary (title only)
- */
-export function getErrorSummary(error: unknown): string {
-  return getUserFriendlyError(error).title;
-}
-
-/**
- * Create a user-friendly error from a custom message
- *
- * Useful for creating consistent error objects in application code
- */
-export function createUserError(
-  title: string,
-  message: string,
-  action?: string,
-  technical?: string
-): UserFriendlyError {
-  return {
-    title,
-    message,
-    action,
-    technical: technical ? sanitizeTextForStorage(technical) : undefined,
   };
 }

@@ -1,7 +1,4 @@
-//! JobsWithGPT MCP Client
-//!
-//! Integrates with JobsWithGPT via Model Context Protocol for 500K+ job listings.
-//! MCP is a JSON-RPC based protocol for querying structured data.
+//! JobsWithGPT MCP client: sends one JSON-RPC job search and parses the returned jobs.
 
 use super::error::ScraperError;
 use super::rate_limiter::{limits, RateLimiter};
@@ -79,10 +76,9 @@ impl JobsWithGptScraper {
 
         tracing::info!("Querying JobsWithGPT MCP server");
 
-        // Use rate limiter (MCP server, high limit)
         self.rate_limiter
-            .wait("jobswithgpt", limits::JOBSWITHGPT)
-            .await;
+            .acquire_paced("jobswithgpt", limits::JOBSWITHGPT)
+            .await?;
 
         // Build MCP JSON-RPC request
         // MCP format: { "jsonrpc": "2.0", "method": "search", "params": {...}, "id": 1 }
@@ -121,26 +117,29 @@ impl JobsWithGptScraper {
         }
 
         let json: serde_json::Value = ScraperError::parse_json(&endpoint_url, &response.body)?;
+        let jobs = self.parse_mcp_response(&json)?;
+        tracing::info!("Found {} jobs from JobsWithGPT", jobs.len());
+        Ok(jobs)
+    }
 
-        // Parse MCP response: { "jsonrpc": "2.0", "result": [...], "id": 1 }
+    /// Parse an MCP response: { "jsonrpc": "2.0", "result": [...], "id": 1 }
+    fn parse_mcp_response(&self, json: &serde_json::Value) -> ScraperResult {
+        let mcp_error = |message: String| ScraperError::Generic {
+            scraper: "jobswithgpt".to_string(),
+            message,
+        };
         if let Some(error) = json.get("error") {
-            return Err(ScraperError::Generic {
-                scraper: "jobswithgpt".to_string(),
-                message: Self::mcp_error_message(error),
-            });
+            return Err(mcp_error(Self::mcp_error_message(error)));
         }
-
+        let Some(result) = json.get("result").and_then(|r| r.as_array()) else {
+            return Err(mcp_error("MCP response has no result list".to_string()));
+        };
         let mut jobs = Vec::new();
-
-        if let Some(result) = json.get("result").and_then(|r| r.as_array()) {
-            for job_data in result {
-                if let Some(job) = self.parse_mcp_job(job_data)? {
-                    jobs.push(job);
-                }
+        for job_data in result {
+            if let Some(job) = self.parse_mcp_job(job_data)? {
+                jobs.push(job);
             }
         }
-
-        tracing::info!("Found {} jobs from JobsWithGPT", jobs.len());
         Ok(jobs)
     }
 

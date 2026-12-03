@@ -78,13 +78,13 @@ impl CredentialService {
         }
     }
 
-    /// Store or replace a credential.
+    /// Store or replace a credential. Disabled keys are rejected even for empty values.
     pub async fn store(&self, key: CredentialKey, value: &str) -> Result<(), String> {
+        reject_disabled_credential_storage(key)?;
         if value.is_empty() {
             return self.delete(key).await;
         }
 
-        reject_disabled_credential_storage(key)?;
         validate_credential_value(key, value)?;
 
         self.vault(true)

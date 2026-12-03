@@ -29,7 +29,6 @@ fn test_notification_preferences_default() {
     assert!(!prefs.global.quiet_hours_enabled);
     assert_eq!(prefs.global.quiet_hours_start, "22:00");
     assert!(!prefs.linkedin.enabled);
-    assert!(!prefs.linkedin.sound_enabled);
     assert_eq!(prefs.linkedin.min_score_threshold, 70);
 }
 
@@ -48,12 +47,25 @@ fn test_linkedin_notification_source_forced_disabled() {
     let config = disable_linkedin_notification_source(SourceNotificationConfig {
         enabled: true,
         min_score_threshold: 95,
-        sound_enabled: true,
     });
 
     assert!(!config.enabled);
-    assert!(!config.sound_enabled);
     assert_eq!(config.min_score_threshold, 95);
+}
+
+#[test]
+fn test_saved_source_configs_ignore_retired_sound_key() {
+    let source = r#"{"enabled":true,"minScoreThreshold":70,"soundEnabled":true}"#;
+    let saved = format!(
+        r#"{{"linkedin":{source},"indeed":{source},"greenhouse":{source},"lever":{source},"jobswithgpt":{source}}}"#
+    );
+
+    let configs: SourceConfigs = serde_json::from_str(&saved).expect("old sources should load");
+
+    assert!(configs.indeed.enabled);
+    assert_eq!(configs.indeed.min_score_threshold, 70);
+    let resaved = serde_json::to_value(&configs.indeed).unwrap();
+    assert!(resaved.get("soundEnabled").is_none());
 }
 
 #[test]
@@ -153,6 +165,28 @@ async fn invalid_saved_notification_filters_fail_without_resetting_preferences()
             .fetch_one(database.pool()).await.unwrap();
         assert_eq!(after, before);
     }
+}
+
+#[tokio::test]
+async fn invalid_saved_notification_sources_fail_without_resetting_preferences() {
+    let database = crate::test_support::migrated_database().await;
+    let manager = database.user_data_manager();
+    sqlx::query(
+        "UPDATE notification_preferences SET source_configs = '{\"indeed\":7}' WHERE id = 1",
+    )
+    .execute(database.pool())
+    .await
+    .unwrap();
+    let error = manager.get_notification_preferences().await.unwrap_err();
+    assert!(error
+        .to_string()
+        .contains("Saved notification sources are invalid"));
+    let stored: String =
+        sqlx::query_scalar("SELECT source_configs FROM notification_preferences WHERE id = 1")
+            .fetch_one(database.pool())
+            .await
+            .unwrap();
+    assert_eq!(stored, "{\"indeed\":7}");
 }
 
 #[tokio::test]

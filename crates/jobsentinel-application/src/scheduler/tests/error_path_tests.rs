@@ -33,7 +33,6 @@ async fn test_scraping_cycle_with_errors_returns_error_list() {
 async fn test_scheduler_start_completes_cycle_with_errors() {
     // Test that scheduler loop handles errors during cycle
     let mut config = create_test_config();
-    config.scraping_interval_hours = 24;
     config.greenhouse_urls = vec!["https://boards.greenhouse.io/nonexistent".to_string()];
 
     let config = Arc::new(config);
@@ -44,7 +43,8 @@ async fn test_scheduler_start_completes_cycle_with_errors() {
     let scheduler = Arc::new(Scheduler::new(Arc::clone(&config), Arc::clone(&database)));
     let scheduler_clone = Arc::clone(&scheduler);
 
-    let handle = tokio::spawn(async move { scheduler_clone.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
     // Let it run one cycle
     tokio::time::sleep(Duration::from_millis(200)).await;
@@ -202,10 +202,7 @@ async fn test_scraping_cycle_get_job_by_hash_error_handling() {
 #[tokio::test]
 async fn test_scheduler_multiple_cycles_with_shutdown_between() {
     // Test running scheduler, shutting down, and checking state
-    let mut config = create_test_config();
-    config.scraping_interval_hours = 1;
-
-    let config = Arc::new(config);
+    let config = Arc::new(create_test_config());
     let db = Database::connect_memory().await.unwrap();
     db.migrate().await.unwrap();
     let database = Arc::new(db);
@@ -213,7 +210,8 @@ async fn test_scheduler_multiple_cycles_with_shutdown_between() {
     let scheduler = Arc::new(Scheduler::new(Arc::clone(&config), Arc::clone(&database)));
     let scheduler_clone = Arc::clone(&scheduler);
 
-    let handle = tokio::spawn(async move { scheduler_clone.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
     // Let it run briefly
     tokio::time::sleep(Duration::from_millis(100)).await;
@@ -262,10 +260,7 @@ async fn test_scraping_cycle_all_error_branches() {
 #[tokio::test]
 async fn test_scheduler_start_error_path_logging() {
     // Test that errors during scraping cycle are logged properly
-    let mut config = create_test_config();
-    config.scraping_interval_hours = 24;
-
-    let config = Arc::new(config);
+    let config = Arc::new(create_test_config());
     let db = Database::connect_memory().await.unwrap();
     db.migrate().await.unwrap();
     let database = Arc::new(db);
@@ -273,7 +268,8 @@ async fn test_scheduler_start_error_path_logging() {
     let scheduler = Arc::new(Scheduler::new(Arc::clone(&config), Arc::clone(&database)));
     let scheduler_clone = Arc::clone(&scheduler);
 
-    let handle = tokio::spawn(async move { scheduler_clone.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
     // Let one cycle complete
     tokio::time::sleep(Duration::from_millis(150)).await;

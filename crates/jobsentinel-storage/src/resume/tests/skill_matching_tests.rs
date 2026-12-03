@@ -1,3 +1,6 @@
+//! Covers resume skill extraction, duplicate prevention and saved user skills.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 
 #[tokio::test]

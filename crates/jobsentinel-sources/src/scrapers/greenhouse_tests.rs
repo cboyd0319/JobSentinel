@@ -1,3 +1,5 @@
+// Covers Greenhouse scraper construction, naming, and company failure reporting.
+
 use super::*;
 
 #[path = "greenhouse_tests/api_tests.rs"]
@@ -32,7 +34,7 @@ fn test_new_scraper_with_companies() {
         },
     ];
 
-    let scraper = GreenhouseScraper::new(companies.clone());
+    let scraper = GreenhouseScraper::new(companies);
 
     assert_eq!(scraper.companies.len(), 2);
     assert_eq!(scraper.companies[0].name, "Community Care Network");
@@ -82,7 +84,7 @@ fn test_scraper_initialization() {
         },
     ];
 
-    let scraper = GreenhouseScraper::new(companies.clone());
+    let scraper = GreenhouseScraper::new(companies);
 
     assert_eq!(scraper.companies.len(), 2);
     assert_eq!(scraper.companies[0].id, "communitycarenetwork");

@@ -40,7 +40,7 @@ impl JobScraper for StubScraper {
     async fn scrape(&self) -> Result<Vec<Job>, ScraperError> {
         match &self.outcome {
             StubOutcome::Success(jobs) => Ok(jobs.clone()),
-            StubOutcome::Timeout => Err(ScraperError::Timeout { timeout_secs: 10 }),
+            StubOutcome::Timeout => Err(ScraperError::Timeout),
             StubOutcome::Failure => Err(ScraperError::Network),
         }
     }
@@ -298,9 +298,16 @@ fn source_failure_message_omits_raw_scraper_error_details() {
 
 #[test]
 fn scraper_failure_kind_keeps_coarse_timeout_category() {
-    let error = ScraperError::Timeout { timeout_secs: 10 };
+    let error = ScraperError::Timeout;
 
     assert_eq!(scraper_failure_kind(&error), "timeout");
+    let paced = ScraperError::RateLimited {
+        scraper: "weworkremotely".to_string(),
+    };
+    assert_eq!(
+        source_failure_message("We Work Remotely", scraper_failure_kind(&paced)),
+        "We Work Remotely source check failed (rate_limited)"
+    );
 }
 
 #[test]
@@ -382,7 +389,7 @@ async fn shutdown_cancels_remaining_boards_and_finishes_only_its_audit() {
                 _ = &mut stop_rx => break,
             };
             let mut request = [0; 1024];
-            socket.read(&mut request).await.unwrap();
+            let _request_len = socket.read(&mut request).await.unwrap();
             if server_count.fetch_add(1, Ordering::AcqRel) == 0 {
                 server_arrived.notify_one();
                 server_release.notified().await;
@@ -437,3 +444,5 @@ async fn shutdown_cancels_remaining_boards_and_finishes_only_its_audit() {
     assert_eq!(other_runs[0].id, other);
     assert!(other_runs[0].finished_at.is_none());
 }
+
+mod runtime_stop_tests;

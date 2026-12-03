@@ -1,3 +1,5 @@
+//! Tests Slack Block Kit builders for alert fields, actions, and edge cases.
+
 use super::super::*;
 use super::notification_fixture;
 
@@ -128,77 +130,6 @@ fn test_build_fields_section_block_all_fields_mrkdwn() {
     for i in 0..4 {
         assert_eq!(block["fields"][i]["type"], "mrkdwn");
     }
-}
-
-#[test]
-fn test_build_reasons_section_block_structure() {
-    let reasons = vec!["Reason 1".to_string(), "Reason 2".to_string()];
-    let block = build_reasons_section_block(&reasons);
-
-    assert_eq!(block["type"], "section");
-    assert_eq!(block["text"]["type"], "mrkdwn");
-}
-
-#[test]
-fn test_build_reasons_section_block_content() {
-    let reasons = vec![
-        "Title matches".to_string(),
-        "Keyword match: case management".to_string(),
-        "Salary 120% of target (100% credit)".to_string(),
-    ];
-    let block = build_reasons_section_block(&reasons);
-
-    let text = block["text"]["text"].as_str().unwrap();
-    assert!(text.starts_with("*Why this matches:*\n"));
-    assert!(text.contains("Title matches"));
-    assert!(text.contains("Keyword match: case management"));
-    assert!(text.contains("Salary 120% of target (100% credit)"));
-}
-
-#[test]
-fn test_build_reasons_section_block_join() {
-    let reasons = vec![
-        "First".to_string(),
-        "Second".to_string(),
-        "Third".to_string(),
-    ];
-    let block = build_reasons_section_block(&reasons);
-
-    let text = block["text"]["text"].as_str().unwrap();
-    assert!(text.contains("First\nSecond\nThird"));
-}
-
-#[test]
-fn test_build_reasons_section_block_empty() {
-    let reasons: Vec<String> = vec![];
-    let block = build_reasons_section_block(&reasons);
-
-    let text = block["text"]["text"].as_str().unwrap();
-    assert_eq!(text, "*Why this matches:*\n");
-}
-
-#[test]
-fn test_build_reasons_section_block_single_reason() {
-    let reasons = vec!["Only one reason".to_string()];
-    let block = build_reasons_section_block(&reasons);
-
-    let text = block["text"]["text"].as_str().unwrap();
-    assert!(text.contains("Only one reason"));
-    assert_eq!(text.matches('\n').count(), 1); // Only the header newline
-}
-
-#[test]
-fn test_build_reasons_section_block_with_markdown() {
-    let reasons = vec![
-        "Has *asterisks* and _underscores_".to_string(),
-        "Contains `backticks`".to_string(),
-    ];
-    let block = build_reasons_section_block(&reasons);
-
-    let text = block["text"]["text"].as_str().unwrap();
-    assert!(text.contains("*asterisks*"));
-    assert!(text.contains("_underscores_"));
-    assert!(text.contains("`backticks`"));
 }
 
 #[test]
@@ -422,16 +353,6 @@ fn test_build_fields_section_with_unicode_company() {
     let block = build_fields_section_block(&notification);
     let company_text = block["fields"][0]["text"].as_str().unwrap();
     assert!(company_text.contains("株式会社テスト"));
-}
-
-#[test]
-fn test_build_reasons_with_very_long_text() {
-    let long_reason = "Very long reason: ".to_string() + &"x".repeat(500);
-    let reasons = vec![long_reason.clone()];
-
-    let block = build_reasons_section_block(&reasons);
-    let text = block["text"]["text"].as_str().unwrap();
-    assert!(text.contains(&long_reason));
 }
 
 #[test]

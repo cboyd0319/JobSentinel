@@ -1,3 +1,5 @@
+//! Verifies config validation at extreme sizes, limits, and unusual characters.
+
 use super::*;
 
 #[test]
@@ -63,7 +65,6 @@ fn test_config_boundary_values_all_at_limits_passes() {
 
     config.salary_floor_usd = 10_000_000;
     config.immediate_alert_threshold = 1.0;
-    config.scraping_interval_hours = 168;
 
     config.title_allowlist = (0..500).map(|i| format!("Title{i}")).collect();
     config.title_blocklist = (0..500).map(|i| format!("Block{i}")).collect();

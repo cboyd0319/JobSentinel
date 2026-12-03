@@ -155,9 +155,7 @@ async fn test_scheduler_multiple_concurrent_cycles() {
 
 #[tokio::test]
 async fn test_scheduler_shutdown_during_cycle() {
-    let mut config = create_test_config();
-    config.scraping_interval_hours = 24; // Long interval
-    let config = Arc::new(config);
+    let config = Arc::new(create_test_config());
     let db = Db::connect_memory().await.unwrap();
     db.migrate().await.unwrap();
     let database = Arc::new(db);
@@ -166,7 +164,8 @@ async fn test_scheduler_shutdown_during_cycle() {
     let scheduler_clone = Arc::clone(&scheduler);
 
     // Start scheduler
-    let handle = tokio::spawn(async move { scheduler_clone.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
     // Let it start up
     tokio::time::sleep(Duration::from_millis(50)).await;
@@ -236,7 +235,8 @@ async fn test_scheduler_immediate_shutdown() {
     let scheduler_clone = Arc::clone(&scheduler);
 
     // Start scheduler in background
-    let handle = tokio::spawn(async move { scheduler_clone.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
     // Give scheduler time to start and run first cycle
     tokio::time::sleep(Duration::from_millis(100)).await;

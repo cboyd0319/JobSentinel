@@ -1,12 +1,5 @@
-//! Application-readable resume templates for HTML rendering
-//!
-//! Provides 5 professional resume templates that render structured resume data
-//! to clear HTML. All templates follow application readability rules:
-//! - Single-column layout only
-//! - Standard fonts (Arial, Calibri, Times New Roman)
-//! - No tables, graphics, or icons
-//! - Clear section headers
-//! - Proper heading hierarchy
+//! Lists the five readable resume templates; each renders single-column HTML with
+//! standard fonts, no tables or graphics, and a proper heading hierarchy.
 
 use serde::{Deserialize, Serialize};
 
@@ -23,7 +16,6 @@ pub struct Template {
     pub id: TemplateId,
     pub name: &'static str,
     pub description: &'static str,
-    pub preview_image: &'static str,
 }
 
 #[cfg(test)]

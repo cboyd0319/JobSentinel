@@ -50,7 +50,7 @@ async fn user_restore_over_unreadable_primary_creates_a_missing_key_once() {
         Database::staged_restore_status(&db_path).unwrap(),
         PortableRestoreStatus::Ready
     );
-    let restored = Database::connect_with_staged_restore(&db_path)
+    let restored = Database::connect_with_update_authorization(&db_path, None)
         .await
         .unwrap();
     let value: String = sqlx::query_scalar("SELECT value FROM restore_probe")
@@ -100,7 +100,7 @@ async fn finishing_promoted_restore_cleans_raw_artifacts_and_allows_another_back
         super::super::PortableRestoreStatus::Promoted
     );
     std::fs::remove_dir(&stage).unwrap();
-    let restored = Database::connect_with_staged_restore(&db_path)
+    let restored = Database::connect_with_update_authorization(&db_path, None)
         .await
         .unwrap();
 
@@ -184,7 +184,7 @@ async fn promoted_restart_accepts_a_compatible_older_manifest_after_migration() 
     restored.pool().close().await;
     drop(restored);
 
-    let restored = Database::connect_with_staged_restore(&db_path)
+    let restored = Database::connect_with_update_authorization(&db_path, None)
         .await
         .unwrap();
 
@@ -222,7 +222,7 @@ async fn promotion_rejects_a_symlinked_retained_rollback() {
         .unwrap_err();
 
     assert!(error.to_string().contains("regular file"));
-    assert!(database_bytes(&db_path) == before);
+    assert_eq!(database_bytes(&db_path), before);
 }
 
 #[tokio::test]
@@ -317,6 +317,40 @@ async fn rollback_restores_original_and_records_failed_restore() {
         .await
         .unwrap();
     assert_eq!(rollback_value, "current local history");
+}
+
+#[tokio::test]
+async fn interrupted_promoted_rollback_resumes_at_next_startup() {
+    let temp_dir = tempfile::tempdir().unwrap();
+    let backup = portable_backup(temp_dir.path()).await;
+    let db_path = temp_dir.path().join("primary/jobs.db");
+    let database = database_with_probe(&db_path, "current local history", false).await;
+    database
+        .stage_portable_restore(&backup, BACKUP_PASSPHRASE)
+        .await
+        .unwrap();
+    let restore_id = restore_id(&db_path);
+    database.pool().close().await;
+    drop(database);
+    Database::promote_staged_restore(&db_path).await.unwrap();
+    // Rollback publishes the original, then fails before it can retire its marker.
+    let previous = sibling(&db_path, &format!(".restore-{restore_id}.previous"));
+    std::fs::remove_file(&previous).unwrap();
+    std::fs::create_dir(&previous).unwrap();
+    std::fs::write(previous.join("held"), b"held").unwrap();
+    assert!(Database::rollback_staged_restore(&db_path).await.is_err());
+    std::fs::remove_dir_all(&previous).unwrap();
+
+    let original = Database::connect_with_update_authorization(&db_path, None)
+        .await
+        .unwrap();
+
+    assert!(!sibling(&db_path, ".restore-request.json").exists());
+    let value: String = sqlx::query_scalar("SELECT value FROM restore_probe")
+        .fetch_one(original.pool())
+        .await
+        .unwrap();
+    assert_eq!(value, "current local history");
 }
 
 #[tokio::test]

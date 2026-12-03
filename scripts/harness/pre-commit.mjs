@@ -4,19 +4,21 @@
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
-export function preCommitCommands(platform = process.platform) {
-  const suffix = platform === "win32" ? ".cmd" : "";
+import { npmInvocation } from "../lib/dependency/npm-invocation.mjs";
+
+export function preCommitCommands(platform = process.platform, env = process.env) {
+  const npm = (args, reason) => ({ ...npmInvocation(args, platform, env), reason });
   return [
-    { command: `npm${suffix}`, args: ["run", "lint:secrets"], reason: "reject staged or tracked secrets" },
-    { command: `npm${suffix}`, args: ["run", "lint:file-description", "--", "--staged"], reason: "require staged file responsibility descriptions" },
-    { command: `npx${suffix}`, args: ["--no-install", "lint-staged"], reason: "check only staged files with installed tools" },
+    npm(["run", "lint:secrets"], "reject staged or tracked secrets"),
+    npm(["run", "lint:file-description", "--", "--staged"], "require staged file responsibility descriptions"),
+    npm(["exec", "--no", "--", "lint-staged"], "check only staged files with installed tools"),
   ];
 }
 
 export function runPreCommit(options = {}) {
   const run = options.spawnSync ?? spawnSync;
   const cwd = options.cwd ?? process.cwd();
-  for (const step of preCommitCommands(options.platform)) {
+  for (const step of preCommitCommands(options.platform, options.env)) {
     const result = run(step.command, step.args, {
       cwd,
       env: options.env ?? process.env,

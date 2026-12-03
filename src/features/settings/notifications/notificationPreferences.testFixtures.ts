@@ -1,11 +1,13 @@
+/** Supplies shared notification preference fixtures for focused tests. */
+
 import type { NotificationPreferences } from "../../../shared/notificationPreferences";
 
 export const DEFAULT_PREFS: NotificationPreferences = {
-  linkedin: { enabled: false, minScoreThreshold: 70, soundEnabled: false },
-  indeed: { enabled: true, minScoreThreshold: 70, soundEnabled: false },
-  greenhouse: { enabled: true, minScoreThreshold: 80, soundEnabled: false },
-  lever: { enabled: true, minScoreThreshold: 80, soundEnabled: false },
-  jobswithgpt: { enabled: true, minScoreThreshold: 75, soundEnabled: false },
+  linkedin: { enabled: false, minScoreThreshold: 70 },
+  indeed: { enabled: true, minScoreThreshold: 70 },
+  greenhouse: { enabled: true, minScoreThreshold: 80 },
+  lever: { enabled: true, minScoreThreshold: 80 },
+  jobswithgpt: { enabled: true, minScoreThreshold: 75 },
   global: {
     enabled: true,
     quietHoursStart: "22:00",

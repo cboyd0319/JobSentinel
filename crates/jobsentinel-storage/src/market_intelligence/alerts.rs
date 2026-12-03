@@ -1,6 +1,4 @@
-//! Market Alert System
-//!
-//! Detects and manages market anomalies, trends, and notable events.
+//! Stores, decodes, and marks read the market alerts raised from job-market anomalies.
 
 use crate::sqlite_time::parse_sqlite_datetime;
 use anyhow::Result;
@@ -117,51 +115,6 @@ pub struct MarketAlert {
     pub created_at: DateTime<Utc>,
 }
 
-impl MarketAlert {
-    /// Mark alert as read
-    pub async fn mark_read(&self, db: &SqlitePool) -> Result<()> {
-        sqlx::query("UPDATE market_alerts SET is_read = 1 WHERE id = ?")
-            .bind(self.id)
-            .execute(db)
-            .await?;
-        Ok(())
-    }
-
-    /// Format change percentage
-    pub fn change_description(&self) -> String {
-        if let Some(change) = self.metric_change_pct {
-            if change > 0.0 {
-                format!("+{:.1}%", change)
-            } else {
-                format!("{:.1}%", change)
-            }
-        } else {
-            "N/A".to_string()
-        }
-    }
-
-    /// Get severity indicator
-    pub fn severity_indicator(&self) -> &str {
-        match self.severity {
-            AlertSeverity::Info => "[INFO]",
-            AlertSeverity::Warning => "[WARN]",
-            AlertSeverity::Critical => "[CRIT]",
-        }
-    }
-
-    /// Get alert type indicator
-    pub fn type_indicator(&self) -> &str {
-        match self.alert_type {
-            AlertType::SkillSurge => "[SKILL+]",
-            AlertType::SalarySpike => "[SALARY+]",
-            AlertType::HiringFreeze => "[FREEZE]",
-            AlertType::HiringSpree => "[HIRING]",
-            AlertType::LocationBoom => "[LOCATION]",
-            AlertType::RoleObsolete => "[ROLE-]",
-        }
-    }
-}
-
 fn row_to_alert(r: &sqlx::sqlite::SqliteRow) -> Result<MarketAlert> {
     let created_str: String = r.try_get("created_at")?;
     let created_at = parse_sqlite_datetime(&created_str)?;
@@ -172,15 +125,13 @@ fn row_to_alert(r: &sqlx::sqlite::SqliteRow) -> Result<MarketAlert> {
         title: r.try_get("title")?,
         description: r.try_get("description")?,
         severity: AlertSeverity::parse(&r.try_get::<String, _>("severity")?),
-        related_entity: r.try_get("related_entity").ok(),
+        related_entity: r.try_get("related_entity")?,
         related_entity_type: r
-            .try_get::<Option<String>, _>("related_entity_type")
-            .ok()
-            .flatten()
+            .try_get::<Option<String>, _>("related_entity_type")?
             .map(|t| EntityType::parse(&t)),
-        metric_value: r.try_get("metric_value").ok(),
-        metric_change_pct: r.try_get("metric_change_pct").ok(),
-        is_read: r.try_get::<i64, _>("is_read").unwrap_or(0) != 0,
+        metric_value: r.try_get("metric_value")?,
+        metric_change_pct: r.try_get("metric_change_pct")?,
+        is_read: r.try_get::<Option<bool>, _>("is_read")?.unwrap_or(false),
         created_at,
     })
 }

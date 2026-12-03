@@ -32,10 +32,7 @@ mod market_commands {
         let (database, _config, _temp_dir) = setup_test_env().await;
         let market = database.market_intelligence();
 
-        // run_daily_analysis returns Result<MarketSnapshot>
-        // May fail in empty database due to missing compute functions
-        let result = market.run_daily_analysis().await;
-        let _ = result; // Just verify the method exists and compiles
+        assert!(market.run_daily_analysis().await.is_ok());
     }
 }
 
@@ -222,9 +219,6 @@ mod user_data_commands {
         // Get - returns NotificationPreferences (not Option)
         let prefs = manager.get_notification_preferences().await.unwrap();
 
-        // NotificationPreferences is a struct, not Option - check fields
-        assert!(prefs.global.enabled || !prefs.global.enabled); // Just verify it's a valid struct
-
         // Save - save_notification_preferences takes &NotificationPreferences
         manager.save_notification_preferences(&prefs).await.unwrap();
     }
@@ -262,7 +256,7 @@ mod credential_commands {
 
         // exists returns Result<bool, String> without touching OS keyring.
         let result = credentials.exists(CredentialKey::SmtpPassword).await;
-        assert_eq!(result.unwrap(), false);
+        assert!(!result.unwrap());
 
         // retrieve returns Result<Option<String>, String>
         let result = credentials.retrieve(CredentialKey::SmtpPassword).await;

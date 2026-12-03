@@ -173,13 +173,6 @@ pub struct SourceConsentEvent {
     pub recorded_at: DateTime<Utc>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SourcePolicyLedgerEntry {
-    pub sequence: i64,
-    pub policy: SourcePolicy,
-    pub recorded_at: DateTime<Utc>,
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -1,3 +1,4 @@
+//! Builds the ATS format-only analysis result from detected format issues.
 use super::super::ats_types::{AtsAnalysisResult, AtsSuggestion, FormatIssue, IssueSeverity};
 
 pub(super) fn build_format_result(
@@ -33,6 +34,7 @@ pub(super) fn build_format_result(
 }
 
 #[cfg(test)]
+#[allow(clippy::float_cmp)] // Tests compare exact computed scores.
 mod tests {
     use super::*;
     use crate::ats_types::SuggestionCategory;

@@ -1,3 +1,6 @@
+//! Covers resume reads and active-resume lookups against the database.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 
 // Additional database function tests for full coverage
@@ -255,7 +258,7 @@ async fn test_get_user_skills_with_all_fields() {
     .bind("technical")
     .bind(0.95)
     .bind(5.5)
-    .bind("Expert")
+    .bind("expert")
     .bind("user_input")
     .execute(&pool)
     .await
@@ -267,7 +270,7 @@ async fn test_get_user_skills_with_all_fields() {
     assert_eq!(skills[0].skill_category, Some("technical".to_string()));
     assert_eq!(skills[0].confidence_score, 0.95);
     assert_eq!(skills[0].years_experience, Some(5.5));
-    assert_eq!(skills[0].proficiency_level, Some("Expert".to_string()));
+    assert_eq!(skills[0].proficiency_level, Some("expert".to_string()));
     assert_eq!(skills[0].source, "user_input");
 }
 
@@ -283,7 +286,7 @@ async fn test_update_user_skill_clears_optional_fields_and_trims_name() {
             NewSkill {
                 skill_name: "  Case Management  ".to_string(),
                 skill_category: Some("  Community Support  ".to_string()),
-                proficiency_level: Some("  Regular use  ".to_string()),
+                proficiency_level: Some("  advanced  ".to_string()),
                 years_experience: Some(4.0),
             },
         )
@@ -330,7 +333,7 @@ fn test_skill_update_deserializes_missing_and_null_differently() {
 
     let explicit_values: SkillUpdate = serde_json::from_value(serde_json::json!({
         "skill_category": "Customer support",
-        "proficiency_level": "Regular use",
+        "proficiency_level": "advanced",
         "years_experience": 3.5
     }))
     .unwrap();
@@ -340,7 +343,7 @@ fn test_skill_update_deserializes_missing_and_null_differently() {
     );
     assert_eq!(
         explicit_values.proficiency_level,
-        NullableFieldUpdate::Set("Regular use".to_string())
+        NullableFieldUpdate::Set("advanced".to_string())
     );
     assert_eq!(
         explicit_values.years_experience,
@@ -349,7 +352,7 @@ fn test_skill_update_deserializes_missing_and_null_differently() {
 }
 
 #[tokio::test]
-async fn test_user_skill_validation_rejects_blank_names_and_invalid_years() {
+async fn test_user_skill_validation_rejects_blank_names_invalid_years_and_strengths() {
     let pool = crate::test_support::migrated_pool().await;
     let matcher = ResumeMatcher::new(pool.clone());
     let resume_id = create_test_resume(&pool, "Resume", "Scheduling").await;
@@ -379,6 +382,24 @@ async fn test_user_skill_validation_rejects_blank_names_and_invalid_years() {
         )
         .await;
     assert!(invalid_years.is_err());
+
+    for label in ["Regular use", "Advanced", "proficient"] {
+        let invalid_strength = matcher
+            .add_user_skill(
+                resume_id,
+                NewSkill {
+                    skill_name: "Scheduling".to_string(),
+                    skill_category: None,
+                    proficiency_level: Some(label.to_string()),
+                    years_experience: None,
+                },
+            )
+            .await
+            .unwrap_err();
+        assert!(invalid_strength
+            .to_string()
+            .contains("Skill strength must be"));
+    }
 
     let skill_id = matcher
         .add_user_skill(
@@ -418,6 +439,23 @@ async fn test_user_skill_validation_rejects_blank_names_and_invalid_years() {
         )
         .await;
     assert!(invalid_update_years.is_err());
+
+    let invalid_update_strength = matcher
+        .update_user_skill(
+            skill_id,
+            SkillUpdate {
+                skill_name: None,
+                skill_category: NullableFieldUpdate::Unset,
+                proficiency_level: NullableFieldUpdate::Set("Can train others".to_string()),
+                years_experience: NullableFieldUpdate::Unset,
+            },
+        )
+        .await;
+    assert!(invalid_update_strength.is_err());
+    assert_eq!(
+        matcher.get_user_skills(resume_id).await.unwrap()[0].proficiency_level,
+        None
+    );
 }
 
 #[tokio::test]

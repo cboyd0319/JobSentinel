@@ -407,3 +407,31 @@ fn source_check_error_message_keeps_status_actionable_without_provider_detail() 
         assert!(!message.contains("Internal Server Error"));
     }
 }
+
+#[tokio::test]
+async fn governed_check_outside_its_pacing_window_skips_without_contact() {
+    let db = Database::connect_migrated_memory_fixture().await.unwrap();
+    let limiter = RateLimiter::new();
+    limiter.acquire_paced("weworkremotely", 1).await.unwrap();
+
+    let skipped = skip_outside_pacing_window(&limiter, &db, "weworkremotely", Instant::now(), 1)
+        .await
+        .unwrap()
+        .expect("an exhausted hourly window should skip the check");
+
+    assert!(skipped.passed);
+    assert_eq!(
+        skipped.details.unwrap()["reason"].as_str(),
+        Some(SOURCE_CHECK_PACED)
+    );
+    assert!(skip_outside_pacing_window(
+        &RateLimiter::new(),
+        &db,
+        "weworkremotely",
+        Instant::now(),
+        1
+    )
+    .await
+    .unwrap()
+    .is_none());
+}

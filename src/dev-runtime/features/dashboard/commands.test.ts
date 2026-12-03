@@ -18,6 +18,20 @@ describe("Dashboard mock commands", () => {
     });
   });
 
+  it("reports the scheduler status shape with a next run only while Auto-Search is on", () => {
+    const jobs = mockJobs.map((job) => ({ ...job }));
+    const on = handleMockDashboardCommand("get_scraping_status", undefined, { jobs, config: mockConfig });
+    const off = handleMockDashboardCommand("get_scraping_status", undefined, {
+      jobs,
+      config: { ...mockConfig, auto_refresh: { enabled: false, interval_minutes: 30 } },
+    });
+
+    const status = on.value as { is_running: boolean; next_scrape: string | null };
+    expect(Object.keys(status).sort()).toEqual(["is_running", "last_scrape", "next_scrape"]);
+    expect(Date.parse(status.next_scrape ?? "")).toBeGreaterThan(Date.now());
+    expect(off.value).toEqual({ is_running: false, last_scrape: null, next_scrape: null });
+  });
+
   it("updates only the selected job when hiding a listing", () => {
     const state = { jobs: mockJobs.map((job) => ({ ...job })) };
     const selectedJob = state.jobs[0];

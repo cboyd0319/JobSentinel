@@ -221,7 +221,6 @@ impl From<SavedSearchRow> for SavedSearch {
 pub struct SourceNotificationConfig {
     pub enabled: bool,
     pub min_score_threshold: i32,
-    pub sound_enabled: bool,
 }
 
 /// Advanced notification filters
@@ -286,27 +285,22 @@ impl Default for SourceConfigs {
             linkedin: SourceNotificationConfig {
                 enabled: false,
                 min_score_threshold: 70,
-                sound_enabled: false,
             },
             indeed: SourceNotificationConfig {
                 enabled: true,
                 min_score_threshold: 70,
-                sound_enabled: true,
             },
             greenhouse: SourceNotificationConfig {
                 enabled: true,
                 min_score_threshold: 80,
-                sound_enabled: true,
             },
             lever: SourceNotificationConfig {
                 enabled: true,
                 min_score_threshold: 80,
-                sound_enabled: true,
             },
             jobswithgpt: SourceNotificationConfig {
                 enabled: true,
                 min_score_threshold: 75,
-                sound_enabled: true,
             },
         }
     }
@@ -317,7 +311,6 @@ pub(super) fn disable_linkedin_notification_source(
 ) -> SourceNotificationConfig {
     SourceNotificationConfig {
         enabled: false,
-        sound_enabled: false,
         ..config
     }
 }

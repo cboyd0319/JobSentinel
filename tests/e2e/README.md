@@ -1,3 +1,5 @@
+<!-- Describes the Playwright browser suites, page objects, and how to run them. -->
+
 # JobSentinel E2E Tests
 
 Comprehensive Playwright E2E tests for critical user flows in JobSentinel.
@@ -45,7 +47,7 @@ Reusable page objects following the Page Object Model pattern:
    - Validation and error handling
 
 5. **keyboard-navigation.spec.ts**
-   - Global keyboard shortcuts (Ctrl/Cmd+1-8)
+   - Global keyboard shortcuts (Ctrl/Cmd+1-9)
    - Command palette (Ctrl/Cmd+K)
    - Keyboard help modal
    - Search focus, focus trap, and skip link behavior
@@ -89,6 +91,15 @@ Reusable page objects following the Page Object Model pattern:
     - Documentation screenshot capture
     - Excluded from normal E2E runs
     - Refreshes tracked docs images only through `npm run docs:screenshots`
+
+12. **setup-wizard.spec.ts**
+    - First-run skip and reviewed completion at desktop and narrow viewports
+
+13. **opportunity-case-states.spec.ts**
+    - Opportunity case states and employer dossier at desktop and narrow widths
+
+14. **military-inclusive-journey.spec.ts**
+    - Optional military guidance, inclusive setup, and regional job discovery
 
 ## Running Tests
 

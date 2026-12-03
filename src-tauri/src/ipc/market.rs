@@ -9,19 +9,6 @@ use crate::ipc::errors::user_friendly_error;
 use crate::ipc::limits::validate_command_limit_usize;
 use serde_json::Value;
 
-const MAX_HISTORICAL_SNAPSHOT_DAYS: i64 = 3_650;
-
-fn validate_historical_snapshot_days(days: i64) -> Result<usize, String> {
-    if !(1..=MAX_HISTORICAL_SNAPSHOT_DAYS).contains(&days) {
-        return Err(format!(
-            "days must be between 1 and {}",
-            MAX_HISTORICAL_SNAPSHOT_DAYS
-        ));
-    }
-
-    usize::try_from(days).map_err(|_| "days is outside supported range".to_string())
-}
-
 /// Get trending skills
 #[tauri::command]
 pub(crate) async fn get_trending_skills(
@@ -111,22 +98,6 @@ pub(crate) async fn get_market_snapshot(
         .map_err(|e| user_friendly_error("Failed to get market snapshot", e))
 }
 
-/// Get historical market snapshots
-#[tauri::command]
-pub(crate) async fn get_historical_snapshots(
-    days: i64,
-    state: State<'_, AppState>,
-) -> Result<Vec<MarketSnapshot>, String> {
-    tracing::info!("Command: get_historical_snapshots (days: {})", days);
-
-    let days = validate_historical_snapshot_days(days)?;
-    let intel = state.database.market_intelligence();
-    intel
-        .get_historical_snapshots(days)
-        .await
-        .map_err(|e| user_friendly_error("Failed to get historical snapshots", e))
-}
-
 /// Mark a single alert as read
 #[tauri::command]
 pub(crate) async fn mark_alert_read(id: i64, state: State<'_, AppState>) -> Result<bool, String> {
@@ -149,25 +120,4 @@ pub(crate) async fn mark_all_alerts_read(state: State<'_, AppState>) -> Result<u
         .mark_all_alerts_read()
         .await
         .map_err(|e| user_friendly_error("Failed to mark all alerts as read", e))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{validate_historical_snapshot_days, MAX_HISTORICAL_SNAPSHOT_DAYS};
-
-    #[test]
-    fn validates_positive_historical_snapshot_days() {
-        assert_eq!(validate_historical_snapshot_days(30).unwrap(), 30);
-    }
-
-    #[test]
-    fn rejects_non_positive_historical_snapshot_days() {
-        assert!(validate_historical_snapshot_days(0).is_err());
-        assert!(validate_historical_snapshot_days(-1).is_err());
-    }
-
-    #[test]
-    fn rejects_unbounded_historical_snapshot_days() {
-        assert!(validate_historical_snapshot_days(MAX_HISTORICAL_SNAPSHOT_DAYS + 1).is_err());
-    }
 }

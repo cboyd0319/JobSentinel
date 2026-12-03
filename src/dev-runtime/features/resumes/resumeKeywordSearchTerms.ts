@@ -1,3 +1,4 @@
+// Builds conservative mock resume and job keyword search terms and counts their evidence frequency.
 import {
   extendMockLanguageFluencyTerms,
   getMockExperienceYearSearchTerms,
@@ -299,8 +300,14 @@ export function getConservativeMockSearchTerms(keyword: string): string[] {
       ...getMockExperienceYearSearchTerms(5),
     ],
     "staff/principal-level experience": [
-      "staff",
-      "principal",
+      "staff-level",
+      "staff level",
+      "staff engineer",
+      "staff software engineer",
+      "principal-level",
+      "principal level",
+      "principal engineer",
+      "principal consultant",
       "architect",
       "10 years",
       "10+ years",

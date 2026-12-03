@@ -1,0 +1,265 @@
+{
+  "schema": "jobsentinel.feature_evidence.v1",
+  "feature_id": "v3-release-candidate",
+  "behavior": "Repository-wide completion audit of v3 Milestones 0-6 on the candidate, plus full state-machine and harness reviews, with confirmed defects corrected before R1.",
+  "result": "partial",
+  "verified_at": "2026-12-03T12:44:40Z",
+  "revision": "36bc96a0771d09af54109552571b3a92e1adb400",
+  "platform": "Ubuntu 24.04.5 LTS x86_64 cloud container, Linux 6.18.44, running as root; Rust 1.97.1; Node 24.18.0",
+  "scope": "Completes the coverage.remaining items of v3-retrospective-audit-2026-10-28.json for Milestones 0-6, adds a review of every persisted status machine and of the whole harness. Development verification on Linux only; not an R1, R2 or R3 pass.",
+  "decisions": [
+    "User chose panic = \"unwind\" for release builds so a panicking PDF parser fails its own import instead of aborting the app.",
+    "Architect decisions taken to protect user data: Browser Import and LinkedIn Workbench signals only advance an application; restart quarantines only staged pack releases; closed applications, ghosted included, have no pending reminders; plain veteran-status questions are protected; offline network errors never pause a source.",
+    "The IPC-level LinkedIn credential refusal is kept as defense in depth because a security sensor requires it.",
+    "User chose child-process isolation for PDF text extraction over in-process guards, which could not bound lopdf's cross-reference stream and compressed-object decompression.",
+    "User approved adding allow-same-origin (without allow-scripts) to the resume print iframe; Chromium confirmed print is reachable and an embedded script does not run.",
+    "User chose the architect's defaults for the open product decisions: Adaptive Cards for Teams Workflows links, removal of play_sound and scraping_interval_hours, the dashboard countdown follows the scheduler's next_scrape, case-insensitive screening-answer wording with server-side length limits, and deletion of the test-only Workday, Phenom and Radancy adapters.",
+    "User chose no CI or hosted runs for this PR; Windows and macOS remain unproven.",
+    "User signed off on the drafted 2026-12-03 source terms review and asked to apply it as written; chose canonical skill strength keys; chose to neutralize link syntax in Teams card text; kept the header backfill in Milestone 13.",
+    "User accepted four gaps as the Milestone 0-6 review boundary on 2026-12-03: description headers wait for Milestone 13; SMTP stays unit-tested only; We Work Remotely, JobsWithGPT and Glassdoor stay expired until their terms are read; Windows and macOS process limits wait for native VM testing."
+  ],
+  "changes": [
+    {
+      "area": "M2/M3 storage",
+      "commits": [
+        "d74ebe7",
+        "7147a25"
+      ],
+      "result": "An interrupted rollback of a promoted restore resumes at next startup instead of blocking every startup; portable backups publish without hard links so FAT32/exFAT destinations work; cleanup audit records use the shared finisher."
+    },
+    {
+      "area": "M0/M1 harness and docs",
+      "commits": [
+        "c2df82c"
+      ],
+      "result": "Contract errors label only higher numeric versions as newer, with a sweep over all nine contracts; the current-status staleness check now reads the indexed plan; README, roadmaps and testing docs no longer overclaim."
+    },
+    {
+      "area": "M3 privacy",
+      "commits": [
+        "1b2f183",
+        "1877e80"
+      ],
+      "result": "Changing Outside AI settings cancels in-flight sends; support reports redact Basic auth, unquoted key fields and common provider key shapes; reviewed export joins tracked storage work; the consent pass-through is removed and the credential service rejects disabled keys first."
+    },
+    {
+      "area": "M4 sources",
+      "commits": [
+        "3a684f6",
+        "f865670"
+      ],
+      "result": "Pacing waits are bounded at one minute, then stop as rate limited before network access; access_blocked and repeated_failure stop conditions are enforced from run history and cleared by a passed Settings check; Settings checks outside the pacing window are recorded as skipped."
+    },
+    {
+      "area": "M5 matching",
+      "commits": [
+        "faad513",
+        "0e06192",
+        "b064f39"
+      ],
+      "result": "Inline 'required' wording no longer drops earlier hard constraints; a bare Preferred heading ends Required; supervised staff no longer satisfies staff level; saved skill lists are reproducible; experience and education scores persist; dead scoring-config and semantic_match_skills commands are removed; release builds unwind on panic."
+    },
+    {
+      "area": "M6 case file and tracking",
+      "commits": [
+        "b064f39"
+      ],
+      "result": "Interview scheduling no longer fails the schema CHECK for five of seven types; outcomes are typed; refresh ordering, first-run drops, a hidden focusable control and an unbounded resume copy are fixed; constant connectivity_required is removed; protected-question detection covers disability, ethnicity, race and veteran status."
+    },
+    {
+      "area": "State machines",
+      "commits": [
+        "b064f39"
+      ],
+      "result": "Source check history labels backend failure and timeout states; applied_at is set once; automatic reminders do not duplicate; closed applications leave pending reminders; replayed pack releases report their own state; dead ghosted and automation attempt commands are removed."
+    },
+    {
+      "area": "Harness",
+      "commits": [
+        "99b3af6",
+        "b064f39"
+      ],
+      "result": "Windows npm spawning uses the existing cmd.exe helper; every lint script must be reachable from verify:full; stale sensor targets fail; the planner routes privacy, language, duplication, test-quality, invoke, action and dependency checks; passing features cannot be reopened against HEAD; lint:bloat sees untracked files; CI trigger detection parses YAML."
+    },
+    {
+      "area": "Harness follow-up",
+      "result": "Removed a sensor and boundary entry that targeted a deleted notification store, and the planner now routes lint:sqlx when a changed Rust file contains a checked query macro.",
+      "commits": [
+        "5f47a43"
+      ]
+    },
+    {
+      "area": "PDF isolation",
+      "result": "PDF text extraction runs in a child run of the app binary over standard input and output, with a 30 second wall-clock limit and an 8 MiB text cap in the app, 30 seconds of child CPU time, and 512 MiB of data memory on Linux and Windows. A self-referencing form that aborted the whole app with a stack overflow now fails only its own import; the built Linux binary served a normal PDF and contained the abort.",
+      "commits": [
+        "3f51699",
+        "3a781ce"
+      ]
+    },
+    {
+      "area": "ATS attempts",
+      "commits": [
+        "917635e"
+      ],
+      "result": "Migration 35 rebuilds application_attempts so every detected ATS platform can be recorded, with foreign keys off outside a transaction so captcha and history rows survive."
+    },
+    {
+      "area": "File-by-file sweep",
+      "commits": [
+        "d2c4981",
+        "68951f7",
+        "bfa219e",
+        "8935f95",
+        "7caf51c",
+        "cf99be3",
+        "b897803",
+        "478d4ac"
+      ],
+      "result": "Eight reviewers gave every one of 2,459 tracked files a verdict: 2,174 ok, 140 fixed in place and 145 findings. Findings were fixed in the second wave below or recorded as pending decisions."
+    },
+    {
+      "area": "Second wave: matching and alerts",
+      "commits": [
+        "4cbbf5f",
+        "af9818f",
+        "07a7fb8"
+      ],
+      "result": "Resume-aware scoring applies to unsaved jobs without storage writes; an empty company no longer matches every list; advanced alert filters apply to every source; desktop alerts honor the saved enabled and focus settings and fire for jobs the background scheduler saves; email sends a plain-text part through async SMTP; 126 notification tests that never called production code were removed."
+    },
+    {
+      "area": "Second wave: scheduling and ghost signals",
+      "commits": [
+        "098b8fc",
+        "47e7cea",
+        "4137643"
+      ],
+      "result": "One scheduler loop runs searches on the visible Auto-Search interval and starts after first-run setup; reposts count only when a role returns under a new posting; the times_seen sighting cue and threshold sliders nothing read are removed; ghost saves use the shared config save path."
+    },
+    {
+      "area": "Second wave: commands and dead code",
+      "commits": [
+        "76b4f07",
+        "b542a9b",
+        "7f9f617",
+        "7da1189"
+      ],
+      "result": "40 uncalled commands removed and 2 added (215 to 217 net from 255): screening answers edit in place and can be deleted. Migration 36 deletes retired LinkedIn vault secrets. Unused local-ai contracts, AutomationError, answer-learning storage, the request log and its setting, and dead keyboard events are removed."
+    },
+    {
+      "area": "Second wave: tracking, assist and UI",
+      "commits": [
+        "312d01c",
+        "4137643"
+      ],
+      "result": "Analytics controls the backend never served are removed; the daily review pace is enforced and checks run before an attempt is recorded; notes clear, cancelled drags revert and cards have a keyboard Details button; Browser Import text is readable in light mode; LinkedIn and Y Combinator pasted links show the real refusal up front."
+    },
+    {
+      "area": "Second wave: docs",
+      "commits": [
+        "4d049e2",
+        "a991904",
+        "e9de8a9"
+      ],
+      "result": "The root roadmap is reconciled item by item with what v3 built; offer comparison and other claims for removed features are dropped."
+    },
+    {
+      "area": "Third wave: tooling, crates, storage and UI",
+      "commits": [
+        "5d0e9a4",
+        "ac77900",
+        "9b71210",
+        "73c43c5",
+        "176e473",
+        "cad2f79",
+        "5621d17"
+      ],
+      "result": "The Vale vocabulary loads and unused devDependencies and web-vitals are removed; the Gemini key moves from the URL to a header and skipped USAJobs checks are reported; corrupt market alert rows fail instead of vanishing; settings, dashboard and salary bugs are fixed and the frontend passphrase rule matches the backend; test-only storage APIs and the uncalled plain-text resume export are removed or compiled only for tests."
+    },
+    {
+      "area": "Full-gate repairs and last open findings",
+      "commits": [
+        "bc1067d",
+        "d0c3844",
+        "5923e76",
+        "5e17649"
+      ],
+      "result": "Restored sensor-required JobsWithGPT approval copy and two header wordings; removed duplicated test setup and no-op interval tests; dropped an unused import; JobsWithGPT uses the bounded pacing wait and the shortcut help lists Backspace."
+    },
+    {
+      "area": "User decisions applied",
+      "commits": [
+        "673b147",
+        "4f09c51",
+        "61fb3a1",
+        "9ed2932"
+      ],
+      "result": "Resume PDF print works in Chromium; test-only adapters deleted; migration 37 makes screening-answer wording unique without case and the backend enforces length limits; Teams Workflows links get Adaptive Cards; no-op sound and interval settings removed with old configs still loading; the dashboard countdown shows the scheduler's next run."
+    },
+    {
+      "area": "All-target clippy",
+      "commits": [
+        "2b051aa"
+      ],
+      "result": "Test lint debt cleared; clippy --all-targets is now the hard gate in verify:rust and the release preflight, and QA-001 is closed."
+    },
+    {
+      "area": "Second round of user decisions",
+      "commits": [
+        "af4c106",
+        "4560e93",
+        "20c6caa",
+        "e20172a",
+        "36bc96a"
+      ],
+      "result": "Teams card text cannot form links or tags; migration 38 stores skill strength as canonical keys under a working CHECK; the signed-off source review renews Greenhouse, Lever, Hacker News, RemoteOK, the LinkedIn Workbench and the retired Built In, Dice and SimplyHired records with revision bumps, records USAJobs' moved terms without enabling it, and leaves We Work Remotely, JobsWithGPT and Glassdoor unrenewed; compare, duplicate and case screens link each job's listing as the renewed RemoteOK terms require."
+    }
+  ],
+  "corrected_claims": [
+    "v3-milestone-6-opportunity-case-workflow-2026-07-22.json: the offline state relied on a connectivity_required:false fixture production never produced, and interview scheduling and debrief were unreachable for most interview types until b064f39.",
+    "v3-milestone-3-privacy-doctor-support-2026-07-19.json: sensitive-payload opt-in is not shown as needs attention; the gateway always rejects sensitive payloads, so the opt-in has no effect.",
+    "v3-milestone-4-gate-3-2026-07-19.json: runtime stop conditions did not fail closed until f865670; bot_challenge remains declared only because nothing detects it.",
+    "Milestone 1 evaluation sets are schema and oracle checks; no product code produces their observations. Milestone 11 must run them against product output."
+  ],
+  "commands": [
+    {
+      "command": "npm run verify:full",
+      "exit_status": 0,
+      "relevant_result": "28 of 28 steps, with clippy --all-targets as a hard gate. Script tests 1011/1011, frontend 3290/3290 in 293 files, 10 e2e smoke journeys with 0 unexpected, Rust 38 suites 3334 passed 0 failed 14 ignored.",
+      "caveat": "Run at 36bc96a, 795 s on Linux x86_64 only. Lower Rust counts than earlier passes reflect deleted tests for removed adapters, settings and test-only APIs."
+    },
+    {
+      "command": "npm run verify:full",
+      "exit_status": 0,
+      "relevant_result": "28 of 28 steps. Script tests 1008/1008, frontend 3384/3384 in 289 files, 10 e2e smoke journeys with 0 unexpected, Rust 38 suites 3567 passed 0 failed 20 ignored.",
+      "caveat": "Run at b064f394 from 2026-12-03T04:30:30Z for 556 s on Linux x86_64 only."
+    },
+    {
+      "command": "focused cargo test, vitest and node --test per fix",
+      "exit_status": 0,
+      "relevant_result": "Each correction added or changed a test that failed before the fix, except refactors and dead-code removal.",
+      "caveat": "Recorded per commit; not repeated here."
+    },
+    {
+      "command": "axe-core color-contrast on Settings > Sources & Alerts > Browser Button in light mode (npm run dev:mock, Chromium)",
+      "exit_status": 0,
+      "relevant_result": "0 violations, 10 nodes passed, 0 incomplete; screenshot reviewed.",
+      "caveat": "Mock runtime in Chromium on Linux; disabled controls are outside axe's contrast rule."
+    }
+  ],
+  "review": "Seven scoped adversarial reviewers (M0/M1, M2/M3 storage, M3 privacy, M4, M5, M6, state machines) and one harness reviewer; the architect re-ran focused tests for every batch and reverted one change that weakened a sensor-enforced security boundary. JobsWithGPT's attempt-before-stop ordering was traced and is unreachable: its hard-coded Disabled policy blocks authorization before the attempt, and the stop check still runs before any request. A file-by-file sweep then covered all 2,459 tracked files with eight reviewers, followed by a second wave of scoped fix agents; the architect reviewed each diff and re-ran its focused tests before committing. A third wave of fix agents closed the remaining sweep findings; each batch was diff-reviewed and focused-tested before commit. A read-only reviewer then checked all 79 third-wave findings against the head: 76 fixed, 1 not a defect, and 2 left as recorded decisions (resume print sandbox, supportReports mock location). Of the 8 earlier open findings outside that wave, 7 are fixed or recorded decisions; the user_skills proficiency CHECK lists NULL so it admits any text, and the manual skill form relies on that to save its plain-language labels, so it is recorded rather than tightened.",
+  "unproven": [
+    "Windows: new backup publication, Outside AI and init npm spawning changes were not compiled or run on Windows.",
+    "macOS on this head.",
+    "FAT32/exFAT removable-media backups on any platform.",
+    "Installed-app behavior of the new source pauses and Settings skipped checks.",
+    "E2E journeys beyond the smoke set on this head.",
+    "PDF child Windows Job Object limits type-check against the pinned windows-sys but were not run on Windows.",
+    "PDF child macOS CPU limit was not run on macOS, and macOS has no enforced data limit.",
+    "Async SMTP sending and the multipart alert were compiled and unit-tested only; no SMTP server was exercised. lettre's rustls build trusts only public web roots, so this needs a real mail account and server."
+  ],
+  "pending": [
+    "We Work Remotely, JobsWithGPT and Glassdoor stay past their review window because their terms could not be read on 2026-12-03; JobsWithGPT and Glassdoor are disabled, and We Work Remotely needs a readable permission page before renewal. USAJobs stays review_required pending an enablement decision. A 2026-12-03 retry read We Work Remotely's feed and robots.txt (Allow: /) but its terms pages still returned 403.",
+    "File-description backfill for about 1,258 unchanged files remains Milestone 13 work.",
+    "Migration 37 folds only ASCII case (SQLite NOCASE), and the form's duplicate check now folds the same way; the old case-sensitive UNIQUE constraint remains alongside the new index."
+  ]
+}

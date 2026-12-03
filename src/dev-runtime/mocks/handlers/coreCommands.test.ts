@@ -71,6 +71,19 @@ describe("mock core command handlers", () => {
     await expect(mockInvoke("get_bookmarklet_config")).resolves.toEqual(started);
   });
 
+  it("answers desktop commands the shell and Browser Import invoke", async () => {
+    const targetUrl = "https://jobs.example.com/apply";
+    await expect(mockInvoke("copy_bookmarklet_code", { targetUrl })).resolves.toBe(true);
+    await expect(mockInvoke("copy_applied_bookmarklet_code", { targetUrl })).resolves.toBe(true);
+    await expect(mockInvoke("get_startup_recovery_status")).resolves.toEqual({
+      required: false,
+      platform: false,
+      configuration: false,
+      database: false,
+      connectivity_required: false,
+    });
+  });
+
   it("returns minimized application profile and dashboard preferences mocks", async () => {
     expect(await mockInvoke<boolean>("has_application_profile")).toBe(true);
 

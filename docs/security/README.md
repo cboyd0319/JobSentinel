@@ -1,3 +1,5 @@
+<!-- Indexes the security documentation and the local checks that enforce it. -->
+
 # Security Documentation
 
 > Comprehensive security documentation for JobSentinel
@@ -172,7 +174,7 @@ cargo deny check advisories bans licenses sources
 npm run lint:security
 
 # Static analysis
-cargo clippy --workspace -- -D warnings
+cargo clippy --workspace --all-targets -- -D warnings
 
 # Format check
 cargo fmt --all -- --check
@@ -303,7 +305,7 @@ Before merging, verify:
 # Run before committing
 npm run lint:security
 npm run lint:secrets
-cargo clippy --workspace -- -D warnings
+cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 cargo deny check advisories bans licenses sources
 ```

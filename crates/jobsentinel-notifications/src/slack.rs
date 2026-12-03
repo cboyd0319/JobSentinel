@@ -1,6 +1,4 @@
-//! Slack Notifications
-//!
-//! Sends rich-formatted job alerts to Slack via incoming webhooks.
+//! Sends count-only job alerts to Slack through incoming webhooks.
 
 use super::{
     notification_job_href, Notification, LOCAL_MATCH_DETAILS_MESSAGE, NOTIFICATION_HTTP_TIMEOUT,
@@ -64,17 +62,6 @@ fn build_match_details_section_block() -> serde_json::Value {
         "text": {
             "type": "mrkdwn",
             "text": format!("*Why this matches:*\n{}", LOCAL_MATCH_DETAILS_MESSAGE)
-        }
-    })
-}
-
-#[cfg(test)]
-fn build_reasons_section_block(reasons: &[String]) -> serde_json::Value {
-    json!({
-        "type": "section",
-        "text": {
-            "type": "mrkdwn",
-            "text": format!("*Why this matches:*\n{}", reasons.join("\n"))
         }
     })
 }

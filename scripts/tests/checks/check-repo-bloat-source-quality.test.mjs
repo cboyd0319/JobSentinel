@@ -1,3 +1,4 @@
+// Verifies repo-bloat source-quality and source-structure policy checks.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -309,50 +310,6 @@ test("checkRepoBloat rejects contradictory plans index release statuses", () => 
     assert.ok(
       violations.includes(
         "sync plans index release status: docs/plans/README.md",
-      ),
-      violations.join("\n"),
-    );
-  });
-});
-
-test("checkRepoBloat rejects stale notification preference sync wrappers", () => {
-  withGitFixture((root) => {
-    writeFixtureFile(root, "package.json", "{}\n");
-    writeFixtureFile(
-      root,
-      "src/features/settings/notifications/notificationPreferencesStore.ts",
-      [
-        "export interface NotificationPreferences { enabled: boolean; }",
-        "export const DEFAULT_PREFERENCES: NotificationPreferences = { enabled: true };",
-        "export async function saveNotificationPreferencesAsync() { return true; }",
-        "export function loadNotificationPreferences(): NotificationPreferences {",
-        "  return DEFAULT_PREFERENCES;",
-        "}",
-        "/** @deprecated Use saveNotificationPreferencesAsync instead */",
-        "export function saveNotificationPreferences(_prefs: NotificationPreferences): boolean {",
-        "  return false;",
-        "}",
-        "",
-      ].join("\n"),
-    );
-
-    execFileSync(
-      "git",
-      [
-        "add",
-        "package.json",
-        "src/features/settings/notifications/notificationPreferencesStore.ts",
-      ],
-      {
-        cwd: root,
-      },
-    );
-
-    const violations = checkRepoBloat(root);
-
-    assert.ok(
-      violations.includes(
-        "remove stale notification preference sync wrapper: src/features/settings/notifications/notificationPreferencesStore.ts",
       ),
       violations.join("\n"),
     );

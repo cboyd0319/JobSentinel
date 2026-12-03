@@ -5,7 +5,7 @@ import { mockInvoke, resetMockData } from "../../mocks/handlers";
 import { loadMockState, mockRuntimeState } from "../../mocks/runtimeState";
 import { handleMockResumeCommand } from "./resumeCommands";
 import type { MockResumeCommandState } from "./resumeCommandTypes";
-import { setupResumeRuntimeMocks } from "./resumeRuntimeTestSupport";
+import { seedMockResumeMatch, setupResumeRuntimeMocks } from "./resumeRuntimeTestSupport";
 
 type Match = { id: number; resume_id: number; job_hash: string };
 
@@ -47,10 +47,7 @@ const canonicalMilitarySource = [
 async function savedMatch(): Promise<Match> {
   const [job] = await mockInvoke<Array<{ hash: string }>>("get_jobs", {});
   const resumeId = await mockInvoke<number>("select_and_upload_resume");
-  const match = await mockInvoke<Match>("match_resume_to_job", {
-    resumeId,
-    jobHash: job?.hash,
-  });
+  const match = seedMockResumeMatch<Match>(resumeId, job?.hash);
   const resume = mockRuntimeState.resumes.find(
     (value) => value.id === resumeId,
   );

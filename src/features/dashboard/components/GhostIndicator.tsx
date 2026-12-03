@@ -1,3 +1,5 @@
+// Compact posting-review indicator for job rows, with reasons tooltip and verification feedback.
+
 import { memo, useState } from "react";
 import { Tooltip } from "../../../ui/Tooltip";
 import { safeInvoke } from "../../../platform/tauri";
@@ -20,19 +22,9 @@ const ghostReasonCategories = new Set<string>([
 
 const ghostReasonSeverities = new Set<string>(["low", "medium", "high"]);
 
-const categoryLabels: Record<GhostReason["category"], string> = {
-  stale: "Older posting",
-  repost: "Repeated posting",
-  generic: "Low-detail posting",
-  missing_details: "Missing details",
-  unrealistic: "Unusual details",
-  company_behavior: "Employer posting pattern",
-};
-
 interface GhostIndicatorProps {
   ghostScore: number | null;
   ghostReasons: string | null;
-  size?: "sm" | "md";
   jobId?: number;
   onFeedbackSubmitted?: (verdict: "real" | "ghost") => void;
 }
@@ -112,36 +104,6 @@ function ReviewIcon({ className }: { className?: string }) {
       />
     </svg>
   );
-}
-
-function WarningIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-      />
-    </svg>
-  );
-}
-
-function SeverityDot({ severity }: { severity: GhostReason["severity"] }) {
-  const color =
-    severity === "high"
-      ? "bg-red-400"
-      : severity === "medium"
-        ? "bg-orange-400"
-        : "bg-yellow-400";
-
-  return <span className={`mt-1.5 h-2 w-2 flex-shrink-0 rounded-full ${color}`} aria-hidden="true" />;
 }
 
 function useGhostFeedback(
@@ -251,104 +213,13 @@ function GhostFeedbackControls({
   );
 }
 
-export const GhostIndicator = memo(function GhostIndicator({
-  ghostScore,
-  ghostReasons,
-  size = "sm",
-  jobId,
-  onFeedbackSubmitted,
-}: GhostIndicatorProps) {
-  const {
-    feedbackState,
-    feedbackError,
-    isSubmitting,
-    handleFeedback,
-  } = useGhostFeedback(jobId, onFeedbackSubmitted);
-
-  // Don't show if score is null or below threshold
-  if (ghostScore === null || ghostScore < 0.5) {
-    return null;
-  }
-
-  const severity = getSeverity(ghostScore);
-  const reasons = parseReasons(ghostReasons);
-  const sizeClass = size === "sm" ? "w-4 h-4" : "w-5 h-5";
-  const ariaLabel = indicatorAriaLabel(ghostScore);
-
-  const tooltipContent = (
-    <div className="max-w-xs">
-      <div className="font-semibold mb-1">
-        Posting may need review
-      </div>
-      {reasons.length > 0 ? (
-        <ul className="text-xs space-y-1.5">
-          {reasons.map((reason, i) => (
-            <li key={i} className="flex items-start gap-1.5">
-              <SeverityDot severity={reason.severity} />
-              <span className="flex-1">
-                <span className={`font-medium ${
-                  reason.severity === "high"
-                    ? "text-red-400"
-                    : reason.severity === "medium"
-                    ? "text-orange-400"
-                    : "text-yellow-400"
-                }`}>
-                  {categoryLabels[reason.category] || reason.category}:
-                </span>{" "}
-                {reason.description}
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-xs">Some posting details may need checking against the original job page</p>
-      )}
-      <GhostFeedbackControls
-        jobId={jobId}
-        feedbackState={feedbackState}
-        feedbackError={feedbackError}
-        isSubmitting={isSubmitting}
-        onFeedback={handleFeedback}
-      />
-    </div>
-  );
-
-  return (
-    <Tooltip content={tooltipContent} position="top">
-      <span
-        className={`
-          inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-medium
-          ${severityBgStyles[severity]} ${severityStyles[severity]}
-          cursor-help transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-offset-1
-          ${feedbackState === "real" ? "opacity-50" : ""}
-        `}
-        aria-label={ariaLabel}
-        tabIndex={0}
-      >
-        {severity === "high" ? (
-          <WarningIcon className={sizeClass} />
-        ) : (
-          <ReviewIcon className={sizeClass} />
-        )}
-        <span className="sr-only sm:not-sr-only">
-          {feedbackState === "real"
-            ? "Marked Verified"
-            : severity === "high"
-            ? "Verify First"
-            : "Needs Review"}
-        </span>
-      </span>
-    </Tooltip>
-  );
-});
-
 // Compact version for job list rows
 export const GhostIndicatorCompact = memo(function GhostIndicatorCompact({
   ghostScore,
   ghostReasons,
   jobId,
   onFeedbackSubmitted,
-}: Omit<GhostIndicatorProps, "size">) {
+}: GhostIndicatorProps) {
   const {
     feedbackState,
     feedbackError,

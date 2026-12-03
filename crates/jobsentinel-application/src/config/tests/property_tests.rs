@@ -1,3 +1,5 @@
+//! Property tests for config validation ranges and list inputs.
+
 use super::*;
 use proptest::prelude::*;
 
@@ -51,42 +53,11 @@ proptest! {
     fn prop_invalid_threshold_fails(
         threshold in prop::num::f64::ANY,
     ) {
-        prop_assume!(threshold < 0.0 || threshold > 1.0);
+        prop_assume!(!(0.0..=1.0).contains(&threshold));
         prop_assume!(!threshold.is_nan());
 
         let mut config = create_valid_config();
         config.immediate_alert_threshold = threshold;
-
-        prop_assert!(validate_config(&config).is_err());
-    }
-
-    /// Property: Scraping interval in range [1, 168] hours passes
-    #[test]
-    fn prop_valid_interval_passes(
-        interval in 1u64..=168u64,
-    ) {
-        let mut config = create_valid_config();
-        config.scraping_interval_hours = interval;
-
-        prop_assert!(validate_config(&config).is_ok());
-    }
-
-    /// Property: Scraping interval of 0 hours fails
-    #[test]
-    fn prop_zero_interval_fails(_unit in proptest::strategy::Just(())) {
-        let mut config = create_valid_config();
-        config.scraping_interval_hours = 0;
-
-        prop_assert!(validate_config(&config).is_err());
-    }
-
-    /// Property: Scraping interval over 168 hours fails
-    #[test]
-    fn prop_excessive_interval_fails(
-        interval in 169u64..=1000u64,
-    ) {
-        let mut config = create_valid_config();
-        config.scraping_interval_hours = interval;
 
         prop_assert!(validate_config(&config).is_err());
     }

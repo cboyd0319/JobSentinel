@@ -182,21 +182,6 @@ impl Database {
         operation_from_row(row)
     }
 
-    pub async fn cancel_outside_ai_review(&self, operation_id: &str) -> Result<()> {
-        validate_identifier("outside AI operation", operation_id)?;
-        let completed_at = Utc::now().to_rfc3339();
-        let updated = sqlx::query(
-            "UPDATE outside_ai_operations
-             SET status = 'cancelled', completed_at = ?
-             WHERE operation_id = ? AND status = 'pending'",
-        )
-        .bind(completed_at)
-        .bind(operation_id)
-        .execute(self.pool())
-        .await?;
-        require_one_transition(updated.rows_affected())
-    }
-
     pub async fn cancel_outside_ai_operation(&self, operation_id: &str) -> Result<OutsideAiStatus> {
         validate_identifier("outside AI operation", operation_id)?;
         sqlx::query(

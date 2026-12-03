@@ -1,3 +1,5 @@
+/** Tests default shortcut registration, key matching and palette and help state. */
+
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import { KeyboardShortcutsProvider } from "./KeyboardShortcutsProvider";
@@ -109,7 +111,7 @@ describe("KeyboardShortcutsContext", () => {
       );
 
       await waitFor(() => {
-        // Default shortcuts include: k, comma, 1-8, Escape, ?
+        // Default shortcuts include: k, comma, 1-9, Escape, ?
         const count = parseInt(screen.getByTestId("shortcuts-count").textContent || "0");
         expect(count).toBeGreaterThan(0);
       });
@@ -374,7 +376,7 @@ describe("KeyboardShortcutsContext", () => {
       });
     });
 
-    it("keeps both undo and redo shortcuts registered", async () => {
+    it("lists only shortcuts that something handles", async () => {
       function ShortcutDescriptions() {
         const { shortcuts } = useKeyboardShortcuts();
         return (
@@ -395,14 +397,20 @@ describe("KeyboardShortcutsContext", () => {
       );
 
       await waitFor(() => {
-        expect(screen.getByText("Undo last action")).toBeInTheDocument();
-        expect(screen.getByText("Redo last action")).toBeInTheDocument();
         expect(screen.getByText("Go to Resume Match")).toBeInTheDocument();
         expect(screen.getByText("Open Hiring Trends")).toBeInTheDocument();
         expect(screen.getByText("Show keyboard help")).toBeInTheDocument();
         expect(screen.getByText("Focus job search")).toBeInTheDocument();
-        expect(screen.getByText("Save current form changes")).toBeInTheDocument();
-        expect(screen.getByText("Add new item")).toBeInTheDocument();
+        for (const unhandled of [
+          "Refresh current view",
+          "Save current form changes",
+          "Undo last action",
+          "Redo last action",
+          "Add new item",
+          "Save current changes",
+        ]) {
+          expect(screen.queryByText(unhandled)).not.toBeInTheDocument();
+        }
         expect(screen.queryByText("Go to ATS Optimizer")).not.toBeInTheDocument();
         expect(screen.queryByText("Go to Market")).not.toBeInTheDocument();
         expect(screen.queryByText("Show keyboard shortcuts help")).not.toBeInTheDocument();

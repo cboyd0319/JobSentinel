@@ -1,3 +1,5 @@
+/** Verifies Settings toast feedback and recovery from older saved configuration shapes. */
+
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -174,9 +176,6 @@ describe("Settings toast-triggered form state", () => {
     expect(
       screen.getByRole("checkbox", { name: "Enable desktop alerts" }),
     ).toBeChecked();
-    expect(
-      screen.getByRole("checkbox", { name: "Play sound" }),
-    ).not.toBeChecked();
     expect(
       screen.getByRole("checkbox", {
         name: "Show even when JobSentinel is open on screen",

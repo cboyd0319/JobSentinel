@@ -22,6 +22,23 @@ fn html_email_uses_validated_native_pay_without_raw_source_text() {
 }
 
 #[test]
+fn alert_message_sends_plain_text_fallback_with_html() {
+    let notification = notification_fixture();
+    let message = build_alert_message(
+        "from@example.com".parse().unwrap(),
+        "to@example.com".parse().unwrap(),
+        &notification,
+    )
+    .unwrap();
+    let raw = String::from_utf8(message.formatted()).unwrap();
+
+    assert!(raw.contains("multipart/alternative"));
+    assert!(raw.contains("Content-Type: text/plain"));
+    assert!(raw.contains("Content-Type: text/html"));
+    assert!(raw.contains("HIGH MATCH JOB ALERT"));
+}
+
+#[test]
 fn test_html_email_formatting() {
     let notification = notification_fixture();
     let html = format_html_email(&notification.job, &notification.score);

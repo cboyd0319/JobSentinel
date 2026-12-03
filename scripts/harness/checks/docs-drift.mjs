@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+// Detects stale claims and drift in maintained documentation and current status.
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseProgressMarkers } from "../state.mjs";
 import * as featureDocs from "./docs-drift-feature-docs.mjs";
@@ -91,26 +92,15 @@ export {
   hasSynonymOrRemotePreferenceDocDrift,
 } from "./docs-drift-feature-docs.mjs";
 
-function collectActiveMarkdownPaths(root, relativeDir = "docs/plans/active") {
-  const fullDir = join(root, relativeDir);
-
-  if (!existsSync(fullDir)) {
+function collectActivePlanPaths(root) {
+  try {
+    const { active_plan: activePlan } = JSON.parse(
+      readFileSync(join(root, "docs/plans/index.json"), "utf8"),
+    );
+    return typeof activePlan === "string" ? [activePlan] : [];
+  } catch {
     return [];
   }
-
-  return readdirSync(fullDir, { withFileTypes: true }).flatMap((entry) => {
-    const childPath = `${relativeDir}/${entry.name}`;
-
-    if (entry.isDirectory()) {
-      return collectActiveMarkdownPaths(root, childPath);
-    }
-
-    if (entry.isFile() && entry.name.endsWith(".md")) {
-      return [childPath];
-    }
-
-    return [];
-  });
 }
 
 function collectIsoDates(root, path) {
@@ -161,7 +151,7 @@ export function hasActiveStatusStaleLastUpdatedDate(root, path) {
     return true;
   }
 
-  const newestActiveDate = collectActiveMarkdownPaths(root)
+  const newestActiveDate = collectActivePlanPaths(root)
     .flatMap((activePath) => collectIsoDates(root, activePath))
     .sort()
     .at(-1);

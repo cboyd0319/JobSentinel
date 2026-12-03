@@ -1,3 +1,5 @@
+// Renders the application detail, summary, interview and template overlays for the tracker.
+
 import { lazy, Suspense } from "react";
 import { Button } from "../../ui/Button";
 import { AnalyticsSkeleton, ModalSkeleton } from "../../ui/LoadingFallbacks";
@@ -109,7 +111,7 @@ export function ApplicationsOverlays({
               <Button variant="secondary" onClick={onCloseApplication} className="w-full sm:flex-1">
                 Close
               </Button>
-              <Button onClick={onSaveNotes} disabled={!notes.trim()} className="w-full sm:flex-1">
+              <Button onClick={onSaveNotes} className="w-full sm:flex-1">
                 Save Notes
               </Button>
             </ModalFooter>

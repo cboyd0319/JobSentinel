@@ -1,10 +1,10 @@
+/** Loads and mutates the active resume, saved skills, and recent matches for the resume library. */
 import { useCallback, useEffect, useState } from "react";
 import { useToast } from "../../../shared/toast/useToast";
 import { safeInvoke, safeInvokeWithToast } from "../../../platform/tauri";
 import { getSafeErrorToastCopy } from "../../../shared/errorReporting/safeToastCopy";
 import {
   DEFAULT_SKILL_STRENGTH,
-  getSkillStrengthLabel,
   isResumeMatchingEnabled,
   optionalTrimmedText,
   optionalYearsValue,
@@ -363,9 +363,7 @@ export function useResumeLibraryController() {
     setEditForm({
       skill_name: skill.skill_name,
       skill_category: skill.skill_category || undefined,
-      proficiency_level: skill.proficiency_level
-        ? getSkillStrengthLabel(skill.proficiency_level)
-        : DEFAULT_SKILL_STRENGTH,
+      proficiency_level: skill.proficiency_level || DEFAULT_SKILL_STRENGTH,
       years_experience: skill.years_experience ?? undefined,
     });
   };

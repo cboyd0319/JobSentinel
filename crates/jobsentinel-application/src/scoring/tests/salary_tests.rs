@@ -1,4 +1,5 @@
 //! Proves salary scoring uses only comparable annual USD pay and preserves uncertainty.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
 
 use super::*;
 

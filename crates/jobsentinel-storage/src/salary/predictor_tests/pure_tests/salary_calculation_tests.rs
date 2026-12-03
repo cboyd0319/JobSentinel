@@ -1,3 +1,6 @@
+//! Covers default salaries by seniority, confidence scores and range math.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 #[test]
 fn test_default_salary_by_seniority() {
     for (base, expected_min, expected_max) in [

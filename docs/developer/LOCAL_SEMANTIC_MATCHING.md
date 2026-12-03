@@ -26,13 +26,13 @@ no models or external AI. Direct Cargo builds can omit the feature.
 | Hybrid ranking | Typed local scoring core combines dense, BM25, exact skill, required-coverage, seniority, reranker, blocker, and provenance signals |
 
 Focused Qwen3 embedding evidence: on 2026-06-19,
-`core::ml::qwen3::tests::qwen3_backend_embeds_with_pinned_downloaded_model`
+`jobsentinel-local-ai` test `qwen3::tests::qwen3_backend_embeds_with_pinned_downloaded_model`
 downloaded the pinned Qwen3 embedding model into an external test cache,
 verified checksums, loaded the `qwen3-candle` backend, and returned a
 normalized 768-dimensional embedding.
 
 Focused Qwen3 reranker evidence: on 2026-06-19,
-`core::ml::qwen3::tests::qwen3_reranker_ranks_direct_evidence_above_near_miss`
+`jobsentinel-local-ai` test `qwen3::tests::qwen3_reranker_ranks_direct_evidence_above_near_miss`
 downloaded the pinned Qwen3 reranker model into an external test cache,
 verified checksums, loaded the `qwen3-reranker-candle` backend, and ranked
 direct Kubernetes security evidence above a vocabulary-overlap near miss.
@@ -87,11 +87,11 @@ helpers, local LLM servers, and external AI are not approved matching
 providers. The model lock therefore declares no alternative compatible backend
 for either Qwen3 model.
 
-Focused hybrid ranking evidence: `core::ml::hybrid` tests prove the ranking
+Focused hybrid ranking evidence: `jobsentinel-local-ai` `hybrid` tests prove the ranking
 core prefers direct evidence over keyword-only near misses, caps otherwise
 strong matches when hard blockers exist, and records dense, BM25, exact skill,
 required-coverage, and reranker provenance without raw resume text.
-`core::resume::matcher::hybrid_score` wires the hybrid scorer into resume/job
+`jobsentinel-documents` `resume_match_score` wires the hybrid scorer into resume/job
 match scores for `embedded-ml` builds while preserving the legacy weighted
 formula when local ML is disabled.
 
@@ -127,7 +127,7 @@ disabled by default, and routed through
 
 | Path | Purpose |
 | ---- | ------- |
-| `crates/jobsentinel-local-ai/src/mod.rs` | Feature-gated module entry and error types |
+| `crates/jobsentinel-local-ai/src/lib.rs` | Feature-gated crate entry and public facade |
 | `crates/jobsentinel-local-ai/src/contracts.rs` | Typed contracts for role families, generated-advice separation, skill graph relationships, evidence explanations, adversarial posting signals, and modular matching stages |
 | `crates/jobsentinel-local-ai/src/manifest.rs` | Checked-in model lock parsing and validation |
 | `crates/jobsentinel-local-ai/src/model.rs` | Thin model management entrypoint |
@@ -139,10 +139,14 @@ disabled by default, and routed through
 | `crates/jobsentinel-local-ai/src/hybrid.rs` | Deterministic hybrid ranking, blocker caps, and retrieval provenance |
 | `crates/jobsentinel-local-ai/src/eval_fixtures/seed_v1.json` | Seed labels, hard negatives, and preference pairs for regression tests |
 | `crates/jobsentinel-local-ai/src/embeddings.rs` | Embedding generation and vector similarity |
-| `crates/jobsentinel-local-ai/src/matcher.rs` | Semantic skill matching logic |
-| `crates/jobsentinel-storage/src/resume/matcher/hybrid_score.rs` | Resume/job scoring bridge for hybrid matching and legacy fallback |
+| `crates/jobsentinel-local-ai/src/matcher.rs` | Bounded matching requests and runtime selection |
+| `crates/jobsentinel-local-ai/src/matcher/` | Qwen3, legacy MiniLM, and exact-only deterministic matchers |
+| `crates/jobsentinel-local-ai/src/provenance.rs` | Default resume-embedding provenance from the model lock |
+| `crates/jobsentinel-local-ai/src/cancellation.rs` | Cooperative inference cancellation |
+| `crates/jobsentinel-documents/src/resume_match_score.rs` | Resume/job scoring bridge for hybrid matching and legacy fallback |
 | `crates/jobsentinel-local-ai/src/tests.rs` | Feature-gated tests |
-| `src-tauri/src/ipc/ml.rs` | Feature-gated Tauri commands |
+| `src-tauri/src/ipc/ml.rs` | Feature-gated model setup and matching Tauri commands |
+| `src-tauri/src/ipc/semantic_matching.rs` | Model diagnostics and offline cache repair commands |
 | `crates/jobsentinel-local-ai/models.lock.toml` | Model supply-chain lockfile |
 
 ## Model Direction
@@ -296,7 +300,6 @@ These commands are registered only when the app is built with `embedded-ml`:
 | `cancel_ml_model_download` | Cancels the active governed model download |
 | `remove_ml_models` | Native-reviews and removes all cached data for the governed Qwen3 model identities, including stale revisions and incomplete app-owned staging and transfer data |
 | `get_ml_status` | Reports model id, revision, backend, model-lock hash, and whether files are available locally |
-| `semantic_match_skills` | Compares user skills with job requirements |
 | `match_resume_semantic` | Compares stored resume skills with stored job skills |
 
 The Settings surface exposes the three lifecycle commands only when diagnostics
@@ -344,7 +347,7 @@ truth.
 | Model cache is partial, unreadable, unsafe, wrong-size, or checksum-invalid | Report a misconfiguration without paths or file contents, name the active verified fallback, and require a pinned re-download before advanced matching. |
 | Runtime dimension differs from vector index | Refuse to use the stale index and rebuild vectors after user-visible setup. |
 | Instruction profile changes | Mark existing vectors stale and rebuild before using semantic scores. |
-| Reranker is unavailable | Use dense retrieval, exact skill matching, BM25, and mark output as not reranked. |
+| Reranker is unavailable | Use verified MiniLM matching when present, otherwise exact-only deterministic matching. |
 | Metal acceleration is unavailable | Fall back to CPU inference. |
 | Matching output looks wrong | Let the user edit skills and visible assumptions before using the result. |
 

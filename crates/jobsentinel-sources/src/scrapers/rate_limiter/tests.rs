@@ -1,4 +1,5 @@
 //! Proves scraper request pacing, shared buckets and source-specific burst limits.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
 
 use super::*;
 
@@ -43,17 +44,43 @@ fn usajobs_policy_uses_a_single_request_burst() {
 
     assert_eq!(bucket.capacity, 1);
     assert!(bucket.try_take_token().is_ok());
-    assert_eq!(
-        bucket.try_take_token().unwrap_err(),
-        Duration::from_secs(60)
-    );
+    let wait = bucket.try_take_token().unwrap_err();
+    assert!(wait <= Duration::from_mins(1) && wait > Duration::from_secs(59));
 }
 
 #[tokio::test]
-async fn paced_wait_tightens_an_existing_burst_bucket() {
+async fn paced_acquire_stops_instead_of_waiting_past_the_bound() {
+    let limiter = RateLimiter::new();
+    limiter.acquire_paced("hourly", 1).await.unwrap();
+
+    let second = tokio::time::timeout(
+        Duration::from_millis(100),
+        limiter.acquire_paced("hourly", 1),
+    )
+    .await;
+
+    assert!(matches!(
+        second,
+        Ok(Err(ScraperError::RateLimited { ref scraper })) if scraper == "hourly"
+    ));
+}
+
+#[tokio::test]
+async fn paced_acquire_waits_for_a_window_within_the_bound() {
+    let limiter = RateLimiter::new();
+    limiter.acquire_paced("fast", 36_000).await.unwrap();
+    let started = Instant::now();
+
+    limiter.acquire_paced("fast", 36_000).await.unwrap();
+
+    assert!(started.elapsed() >= Duration::from_millis(50));
+}
+
+#[tokio::test]
+async fn paced_acquire_tightens_an_existing_burst_bucket() {
     let limiter = RateLimiter::new();
     limiter.wait("usajobs", 60).await;
-    limiter.wait_paced("usajobs", 60).await;
+    limiter.acquire_paced("usajobs", 60).await.unwrap();
 
     let buckets = limiter.buckets.lock().await;
     let bucket = buckets.get("usajobs").unwrap();
@@ -197,7 +224,7 @@ async fn test_token_bucket_caps_at_capacity() {
 
     // Start with fewer tokens
     bucket.tokens = 50;
-    bucket.last_refill = Instant::now() - Duration::from_secs(3600); // 1 hour ago
+    bucket.last_refill = Instant::now().checked_sub(Duration::from_hours(1)).unwrap(); // 1 hour ago
 
     // Refill should cap at capacity, not exceed it
     bucket.refill();
@@ -270,19 +297,6 @@ async fn test_is_allowed_does_not_consume_token() {
 
     // Now should be exhausted
     assert!(!limiter.is_allowed("test", 10).await);
-}
-
-#[tokio::test]
-async fn test_limits_constants_are_reasonable() {
-    // Verify constants are defined and reasonable
-    assert!(limits::LINKEDIN > 0);
-    assert!(limits::INDEED > 0);
-    assert!(limits::JOBSWITHGPT > 0);
-
-    // Verify conservative LinkedIn limit
-    assert!(limits::LINKEDIN < limits::INDEED);
-
-    // Verify MCP server has highest limit
 }
 
 #[tokio::test]

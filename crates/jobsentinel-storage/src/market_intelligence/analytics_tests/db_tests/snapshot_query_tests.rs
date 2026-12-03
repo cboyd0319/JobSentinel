@@ -1,3 +1,6 @@
+//! Covers latest and historical market snapshot queries.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 
 #[tokio::test]

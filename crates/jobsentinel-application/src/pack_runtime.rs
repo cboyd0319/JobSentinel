@@ -156,7 +156,22 @@ pub(crate) async fn stage_pack_artifact(
         .ok_or_else(|| anyhow!("pack publisher is not trusted"))?;
     let staged = match database.stage_verified_pack(&release, publisher).await? {
         PackStageOutcome::Replay(stream) => {
-            let state = review_state(stream.availability);
+            // Report the replayed release, not the stream's active release.
+            let stored = database
+                .get_stored_pack_release(
+                    release.publisher_key_id(),
+                    &release.manifest().pack_id,
+                    release.release_sequence(),
+                )
+                .await?;
+            let state = match stored.lifecycle_state {
+                PackReleaseState::SelfTested => PackReviewState::NeedsReview,
+                PackReleaseState::Staged | PackReleaseState::Quarantined => {
+                    PackReviewState::Quarantined
+                }
+                PackReleaseState::Removed => PackReviewState::Removed,
+                PackReleaseState::Ready => review_state(stream.availability),
+            };
             return Ok(review(&release, stream, state));
         }
         PackStageOutcome::Staged(stream) => stream,
@@ -182,7 +197,6 @@ pub(crate) async fn stage_pack_artifact(
     Ok(review(&release, self_tested, PackReviewState::NeedsReview))
 }
 
-#[allow(clippy::too_many_arguments)]
 pub(crate) async fn activate_pack_artifact(
     database: &Database,
     artifact_root: &Path,
@@ -225,7 +239,6 @@ pub(crate) async fn activate_pack_artifact(
     Ok(review(&release, active, state))
 }
 
-#[allow(clippy::too_many_arguments)]
 pub(crate) async fn rollback_pack_artifact(
     database: &Database,
     artifact_root: &Path,
@@ -283,7 +296,6 @@ pub async fn disable_pack_artifact(
     Ok(state_change(disabled))
 }
 
-#[allow(clippy::too_many_arguments)]
 pub(crate) async fn enable_pack_artifact(
     database: &Database,
     artifact_root: &Path,
@@ -300,7 +312,7 @@ pub(crate) async fn enable_pack_artifact(
     let stored = database
         .get_stored_pack_release(publisher_key_id, pack_id, sequence)
         .await?;
-    let (_, tested, publisher) = load_active_tested_artifact(
+    let (tested, publisher) = load_active_tested_artifact(
         database,
         artifact_root,
         &stored,
@@ -322,13 +334,9 @@ async fn load_active_tested_artifact<'a>(
     expected_generation: u64,
     trusted_publishers: &'a [TrustedPublisherKey],
     today: NaiveDate,
-) -> Result<(
-    VerifiedPackRelease,
-    SelfTestedPackRelease,
-    &'a TrustedPublisherKey,
-)> {
+) -> Result<(SelfTestedPackRelease, &'a TrustedPublisherKey)> {
     match load_tested_artifact(artifact_root, stored, trusted_publishers, today) {
-        Ok(loaded) => Ok(loaded),
+        Ok((_, tested, publisher)) => Ok((tested, publisher)),
         Err(ArtifactLoadError::Missing) => {
             database
                 .quarantine_unavailable_active_pack_artifact(stored, expected_generation)
@@ -367,21 +375,14 @@ pub async fn uninstall_pack_artifacts(
             .uninstall_pack(publisher_key_id, pack_id, expected_generation)
             .await?
     };
-    let releases = database
-        .list_stored_pack_releases(publisher_key_id, pack_id)
-        .await?;
-    let cleanup_pending = cleanup_removed_pack_artifacts(
+    cleanup_removed_pack_artifacts(
         database,
         artifact_root,
         publisher_key_id,
         pack_id,
-        &releases,
+        removed.generation,
     )
-    .await?;
-    Ok(PackArtifactRemoval {
-        generation: removed.generation,
-        cleanup_pending,
-    })
+    .await
 }
 
 pub async fn retry_pack_artifact_cleanup(
@@ -395,21 +396,14 @@ pub async fn retry_pack_artifact_cleanup(
     if stream.generation != expected_generation {
         return Err(anyhow!("pack changed; refresh before retrying cleanup"));
     }
-    let releases = database
-        .list_stored_pack_releases(publisher_key_id, pack_id)
-        .await?;
-    let cleanup_pending = cleanup_removed_pack_artifacts(
+    cleanup_removed_pack_artifacts(
         database,
         artifact_root,
         publisher_key_id,
         pack_id,
-        &releases,
+        stream.generation,
     )
-    .await?;
-    Ok(PackArtifactRemoval {
-        generation: stream.generation,
-        cleanup_pending,
-    })
+    .await
 }
 
 async fn cleanup_removed_pack_artifacts(
@@ -417,8 +411,11 @@ async fn cleanup_removed_pack_artifacts(
     artifact_root: &Path,
     publisher_key_id: &str,
     pack_id: &str,
-    releases: &[StoredPackRelease],
-) -> Result<bool> {
+    generation: u64,
+) -> Result<PackArtifactRemoval> {
+    let releases = database
+        .list_stored_pack_releases(publisher_key_id, pack_id)
+        .await?;
     let mut completion_error = None;
     for release in releases.iter().filter(|release| {
         release.lifecycle_state == PackReleaseState::Removed && release.artifact_cleanup_pending
@@ -432,11 +429,15 @@ async fn cleanup_removed_pack_artifacts(
     if let Some(error) = completion_error {
         return Err(error);
     }
-    Ok(database
+    let cleanup_pending = database
         .list_stored_pack_releases(publisher_key_id, pack_id)
         .await?
         .iter()
-        .any(|release| release.artifact_cleanup_pending))
+        .any(|release| release.artifact_cleanup_pending);
+    Ok(PackArtifactRemoval {
+        generation,
+        cleanup_pending,
+    })
 }
 
 fn review(

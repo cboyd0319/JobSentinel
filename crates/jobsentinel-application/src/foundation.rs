@@ -1,9 +1,10 @@
 // Owns application-layer foundation workflows and renderer-safe projections.
+
 use chrono::NaiveDate;
 use jobsentinel_domain::{
     foundation::{
-        CareerGraphLink, CaseFile, CaseFileEvent, CaseFileEventInput, CaseFileEventKind,
-        CompatibilityMetadata, SourceGraphLink, SourcePolicy,
+        CaseFile, CaseFileEvent, CaseFileEventInput, CaseFileEventKind, CompatibilityMetadata,
+        SourcePolicy,
     },
     manifests::PrivacyReceipt,
     source_authorization::{SourceActionDecision, SourceGrantState},
@@ -45,28 +46,6 @@ pub async fn record_case_file_event(
     }
     database
         .append_case_file_event(input)
-        .await
-        .map_err(map_error)
-}
-
-pub async fn add_career_graph_link(
-    database: &Database,
-    link: &CareerGraphLink,
-) -> Result<(), FoundationError> {
-    link.validate().map_err(|_| FoundationError::InvalidInput)?;
-    database
-        .insert_career_graph_link(link)
-        .await
-        .map_err(map_error)
-}
-
-pub async fn add_source_graph_link(
-    database: &Database,
-    link: &SourceGraphLink,
-) -> Result<(), FoundationError> {
-    link.validate().map_err(|_| FoundationError::InvalidInput)?;
-    database
-        .insert_source_graph_link(link)
         .await
         .map_err(map_error)
 }
@@ -410,10 +389,10 @@ mod tests {
     async fn usajobs_governance_never_overwrites_same_or_newer_policy_state() {
         let database = Database::connect_migrated_memory_fixture().await.unwrap();
         install_usajobs(&database).await.unwrap();
-        let today = chrono::NaiveDate::from_ymd_opt(2026, 7, 19).unwrap();
+        let today = chrono::NaiveDate::from_ymd_opt(2026, 12, 3).unwrap();
 
         let mut newer = usajobs_policy().unwrap();
-        newer.revision = 2;
+        newer.revision += 1;
         newer.access = SourceAccess::Disabled;
         newer.request_limit_per_hour = 0;
         database.upsert_source_policy(&newer).await.unwrap();

@@ -15,7 +15,7 @@ import {
 
 const commands = [
   "download_ml_model", "cancel_ml_model_download", "remove_ml_models",
-  "get_ml_status", "semantic_match_skills", "match_resume_semantic",
+  "get_ml_status", "match_resume_semantic",
 ];
 
 test("every shipping platform includes the runtime for an in-place model upgrade", () => {

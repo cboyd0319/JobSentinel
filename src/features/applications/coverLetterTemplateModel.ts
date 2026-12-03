@@ -1,3 +1,5 @@
+// Defines cover letter template contracts, category labels and insertable blanks.
+
 export type TemplateCategory =
   | 'general'
   | 'tech'
@@ -36,47 +38,47 @@ export const PLACEHOLDER_HINTS = [
   {
     token: '{company}',
     label: 'Company',
-    description: 'Adds the company name when you fill this for a job',
+    description: 'Marks where the company name goes',
   },
   {
     token: '{position}',
     label: 'Job Title',
-    description: 'Adds the job title when you fill this for a job',
+    description: 'Marks where the job title goes',
   },
   {
     token: '{location}',
     label: 'Location',
-    description: 'Adds the job location when available',
+    description: 'Marks where the job location goes',
   },
   {
     token: '{hiring_manager}',
     label: 'Hiring Manager',
-    description: 'Adds the hiring manager name, or a general greeting if unknown',
+    description: 'Marks where the hiring manager name or a general greeting goes',
   },
   {
     token: '{skill1}',
     label: 'Main Skill',
-    description: 'Adds a blank for your strongest relevant skill',
+    description: 'Marks where your strongest relevant skill goes',
   },
   {
     token: '{skill2}',
     label: 'Second Skill',
-    description: 'Adds a blank for another relevant skill',
+    description: 'Marks where another relevant skill goes',
   },
   {
     token: '{years_experience}',
     label: 'Years Experience',
-    description: 'Adds a blank for your years of experience',
+    description: 'Marks where your years of experience go',
   },
   {
     token: '{your_name}',
     label: 'Your Name',
-    description: 'Adds your name when available',
+    description: 'Marks where your name goes',
   },
   {
     token: '{date}',
     label: 'Date',
-    description: 'Adds today\'s date',
+    description: 'Marks where the date goes',
   },
 ] as const;
 

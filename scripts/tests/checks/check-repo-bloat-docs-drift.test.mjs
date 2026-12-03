@@ -1,3 +1,4 @@
+// Verifies repo-bloat docs-drift sensors through checkRepoBloat fixtures.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
@@ -221,38 +222,6 @@ test("checkRepoBloat rejects fixed waits in active E2E runtime files", () => {
     assert.ok(
       !violations.includes(
         "replace fixed E2E runtime wait: tests/e2e/playwright/screenshots.spec.ts",
-      ),
-      violations.join("\n"),
-    );
-  });
-});
-
-test("checkRepoBloat rejects unreferenced E2E test helpers", () => {
-  withGitFixture((root) => {
-    writeFixtureFile(root, "package.json", "{}\n");
-    writeFixtureFile(
-      root,
-      "tests/e2e/playwright/test-helpers.ts",
-      "export async function waitForAnimation(page) { await page.waitForTimeout(300); }\n",
-    );
-    writeFixtureFile(root, "tests/e2e/playwright/app.spec.ts", "import { test } from '@playwright/test';\n");
-
-    execFileSync(
-      "git",
-      [
-        "add",
-        "package.json",
-        "tests/e2e/playwright/test-helpers.ts",
-        "tests/e2e/playwright/app.spec.ts",
-      ],
-      { cwd: root },
-    );
-
-    const violations = checkRepoBloat(root);
-
-    assert.ok(
-      violations.includes(
-        "remove unreferenced E2E test helper: tests/e2e/playwright/test-helpers.ts",
       ),
       violations.join("\n"),
     );

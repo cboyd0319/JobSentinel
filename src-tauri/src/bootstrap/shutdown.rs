@@ -19,11 +19,18 @@ impl ShutdownState {
         self.phase.load(Ordering::Acquire) != 0
     }
 
-    pub(super) fn set_scheduler_task(&self, task: tauri::async_runtime::JoinHandle<()>) {
-        *self.scheduler_task.lock().unwrap_or_else(|poisoned| {
+    /// Spawns the scheduler task unless one was already started.
+    pub(super) fn start_scheduler_task(
+        &self,
+        spawn: impl FnOnce() -> tauri::async_runtime::JoinHandle<()>,
+    ) {
+        let mut task = self.scheduler_task.lock().unwrap_or_else(|poisoned| {
             tracing::error!("Recovering poisoned scheduler task lock during shutdown");
             poisoned.into_inner()
-        }) = Some(task);
+        });
+        if task.is_none() {
+            *task = Some(spawn());
+        }
     }
 
     fn begin(&self) -> bool {
@@ -134,6 +141,19 @@ mod tests {
         assert_eq!(state.phase.load(Ordering::Acquire), 1);
     }
 
+    #[test]
+    fn scheduler_task_starts_once_after_startup_and_setup() {
+        let state = ShutdownState::default();
+        let spawned = std::sync::atomic::AtomicUsize::new(0);
+        for _ in 0..2 {
+            state.start_scheduler_task(|| {
+                spawned.fetch_add(1, Ordering::Relaxed);
+                tauri::async_runtime::spawn(async {})
+            });
+        }
+        assert_eq!(spawned.load(Ordering::Relaxed), 1);
+    }
+
     #[tokio::test]
     async fn shutdown_joins_scheduler_before_closing_database(
     ) -> Result<(), Box<dyn std::error::Error>> {
@@ -169,12 +189,14 @@ mod tests {
         let shutdown = ShutdownState::default();
         let worker_database = database.clone();
         let (completed, completion) = tokio::sync::oneshot::channel();
-        shutdown.set_scheduler_task(tauri::async_runtime::spawn(async move {
-            assert!(stopped.recv().await.is_ok());
-            // Owned work can finish its final database operation before closure.
-            let result = worker_database.migrate().await;
-            assert!(completed.send(result).is_ok());
-        }));
+        shutdown.start_scheduler_task(|| {
+            tauri::async_runtime::spawn(async move {
+                assert!(stopped.recv().await.is_ok());
+                // Owned work can finish its final database operation before closure.
+                let result = worker_database.migrate().await;
+                assert!(completed.send(result).is_ok());
+            })
+        });
         assert!(shutdown.begin());
         let active_work = state.begin_storage_work().await?;
         let mut draining = std::pin::pin!(shutdown.drain(&state));

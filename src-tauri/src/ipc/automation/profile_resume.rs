@@ -1,5 +1,8 @@
+//! Owns Application Assist resume selection, bounded private copies, opaque tokens, and cleanup.
+
 use crate::application::automation::ApplicationProfileInput;
 use crate::desktop;
+use crate::ipc::local_file::{copy_bounded, open_regular_source};
 use crate::ipc::resume_file_names::safe_resume_file_stem;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -133,24 +136,6 @@ pub(super) fn delete_managed_application_resume_file(
     }
 }
 
-fn validate_selected_application_resume(source_path: &Path) -> Result<&'static str, String> {
-    let extension = allowed_application_resume_extension(source_path)?;
-    let metadata = std::fs::metadata(source_path)
-        .map_err(|_| "Could not read the selected resume file.".to_string())?;
-    if !metadata.is_file() {
-        return Err("Choose a resume file, not a folder.".to_string());
-    }
-
-    if metadata.len() > MAX_APPLICATION_RESUME_FILE_BYTES {
-        return Err(
-            "That resume file is too large for Application Assist. Choose a PDF, DOCX, or DOC file under 10 MB."
-                .to_string(),
-        );
-    }
-
-    Ok(extension)
-}
-
 pub(super) fn prepare_application_profile_resume_input(
     mut input: ApplicationProfileInput,
     managed_dir: &Path,
@@ -221,16 +206,31 @@ pub(super) fn trusted_application_resume_path(
 
 fn copy_selected_resume_to_managed_storage(
     source_path: &Path,
+    managed_dir: &Path,
 ) -> Result<ApplicationResumeFileSelection, String> {
-    let extension = validate_selected_application_resume(source_path)?;
+    let extension = allowed_application_resume_extension(source_path)?;
+    let mut source = open_regular_source(source_path)
+        .map_err(|_| "Choose a regular resume file, not a folder or link.".to_string())?;
     let display_name = safe_resume_file_name(source_path, extension);
     let token = format!("{}--{}", Uuid::new_v4(), display_name);
-    let managed_dir = application_resume_dir();
-    std::fs::create_dir_all(&managed_dir)
+    desktop::ensure_private_dir(managed_dir)
         .map_err(|_| "Could not prepare local resume storage.".to_string())?;
-    let destination = resolve_application_resume_path(&managed_dir, &token)?;
-    std::fs::copy(source_path, &destination)
-        .map_err(|_| "Could not copy the selected resume file.".to_string())?;
+    let destination = resolve_application_resume_path(managed_dir, &token)?;
+    copy_bounded(
+        &mut source,
+        destination,
+        MAX_APPLICATION_RESUME_FILE_BYTES,
+        || true,
+    )
+    .map_err(|error| {
+        if error.kind() == std::io::ErrorKind::FileTooLarge {
+            "That resume file is too large for Application Assist. Choose a PDF, DOCX, or DOC file under 10 MB."
+                .to_string()
+        } else {
+            "Could not copy the selected resume file.".to_string()
+        }
+    })?
+    .keep();
 
     Ok(ApplicationResumeFileSelection {
         token,
@@ -263,7 +263,7 @@ pub(super) async fn select_application_resume_file(
         .into_path()
         .map_err(|_| "Could not read the selected resume file.".to_string())?;
 
-    copy_selected_resume_to_managed_storage(&source_path).map(Some)
+    copy_selected_resume_to_managed_storage(&source_path, &application_resume_dir()).map(Some)
 }
 
 #[cfg(test)]
@@ -271,29 +271,51 @@ mod tests {
     use super::*;
 
     #[test]
-    fn application_resume_selection_accepts_supported_file_under_limit() {
+    fn application_resume_selection_copies_supported_file_under_limit() {
         let temp_dir = tempfile::tempdir().unwrap();
+        let managed_dir = temp_dir.path().join("managed");
         let resume_path = temp_dir.path().join("resume.docx");
         std::fs::write(&resume_path, b"resume").unwrap();
 
+        let selection =
+            copy_selected_resume_to_managed_storage(&resume_path, &managed_dir).unwrap();
+
+        assert_eq!(selection.file_name, "resume.docx");
         assert_eq!(
-            validate_selected_application_resume(&resume_path),
-            Ok("docx")
+            std::fs::read(managed_dir.join(&selection.token)).unwrap(),
+            b"resume"
         );
     }
 
     #[test]
-    fn application_resume_selection_rejects_oversized_file() {
+    fn application_resume_selection_rejects_oversized_file_without_a_copy() {
         let temp_dir = tempfile::tempdir().unwrap();
+        let managed_dir = temp_dir.path().join("managed");
         let resume_path = temp_dir.path().join("large-resume.pdf");
         let file = std::fs::File::create(&resume_path).unwrap();
         file.set_len(MAX_APPLICATION_RESUME_FILE_BYTES + 1).unwrap();
         drop(file);
 
-        let err = validate_selected_application_resume(&resume_path).unwrap_err();
+        let err = copy_selected_resume_to_managed_storage(&resume_path, &managed_dir).unwrap_err();
 
         assert!(err.contains("too large"));
         assert!(err.contains("10 MB"));
+        assert!(
+            std::fs::read_dir(&managed_dir).map_or(true, |mut entries| entries.next().is_none())
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn application_resume_selection_does_not_follow_a_final_symlink() {
+        let temp_dir = tempfile::tempdir().unwrap();
+        let managed_dir = temp_dir.path().join("managed");
+        let target = temp_dir.path().join("private.txt");
+        std::fs::write(&target, b"private").unwrap();
+        let link = temp_dir.path().join("resume.pdf");
+        std::os::unix::fs::symlink(&target, &link).unwrap();
+
+        assert!(copy_selected_resume_to_managed_storage(&link, &managed_dir).is_err());
     }
 
     #[test]
