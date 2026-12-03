@@ -187,6 +187,7 @@ export function handleMockSettingsCommand(
     case "validate_slack_webhook":
     case "test_email_notification":
     case "copy_bookmarklet_code":
+    case "copy_applied_bookmarklet_code":
       return withoutSave(state, true);
 
     case "get_bookmarklet_config":

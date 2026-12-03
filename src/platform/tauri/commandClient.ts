@@ -195,7 +195,7 @@ function classifyArgValue(value: unknown): string {
  *
  * @example
  * ```typescript
- * const jobs = await safeInvoke<Job[]>("get_jobs", { limit: 10 });
+ * const jobs = await safeInvoke<Job[]>("get_recent_jobs", { limit: 10 });
  * ```
  */
 export async function safeInvoke<T>(
@@ -249,8 +249,8 @@ export async function safeInvoke<T>(
  * ```typescript
  * const toast = useToast();
  * try {
- *   await safeInvokeWithToast("delete_job", { id: 123 }, toast, {
- *     errorTitle: "Could not delete job"
+ *   await safeInvokeWithToast("hide_job", { id: 123 }, toast, {
+ *     errorTitle: "Could not hide job"
  *   });
  * } catch (error) {
  *   // Error already shown to user via toast

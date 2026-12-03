@@ -97,6 +97,15 @@ export function handleMockRecoveryCommand(
     case "cancel_local_update":
       throw new Error("Native signed installer review is unavailable in browser previews.");
 
+    case "get_startup_recovery_status":
+      return handled({
+        required: false,
+        platform: false,
+        configuration: false,
+        database: false,
+        connectivity_required: false,
+      });
+
     case "get_local_recovery_report":
       return handled(getMockLocalRecoveryReport(pendingUrlImportCount));
 

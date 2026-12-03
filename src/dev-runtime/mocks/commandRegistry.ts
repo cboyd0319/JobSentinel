@@ -88,6 +88,7 @@ const commandGroups: readonly MockCommandGroup[] = [
       "confirm_pending_bookmarklet_imports",
       "discard_pending_bookmarklet_imports",
       "copy_bookmarklet_code",
+      "copy_applied_bookmarklet_code",
       "start_bookmarklet_server",
       "stop_bookmarklet_server",
       "set_bookmarklet_port",
@@ -124,6 +125,7 @@ const commandGroups: readonly MockCommandGroup[] = [
   },
   {
     commands: [
+      "get_startup_recovery_status",
       "get_local_recovery_report",
       "get_local_update_status",
       "check_update_availability",

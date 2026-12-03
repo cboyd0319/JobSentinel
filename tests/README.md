@@ -1,7 +1,9 @@
+<!-- Explains where JobSentinel tests live and how to run each test lane. -->
+
 # Tests
 
 JobSentinel keeps browser-level tests under `tests/`. Frontend unit tests live
-beside source files in `src/`, and Rust tests live under `src-tauri/`.
+beside source files in `src/`, and Rust tests live under `src-tauri/` and `crates/`.
 
 ## Structure
 
@@ -17,10 +19,13 @@ tests/
 │   │   ├── keyboard-navigation.spec.ts
 │   │   ├── hiring-trends.spec.ts
 │   │   ├── application-assist.spec.ts
+│   │   ├── military-inclusive-journey.spec.ts
+│   │   ├── opportunity-case-states.spec.ts
 │   │   ├── resume-builder.spec.ts
 │   │   ├── resume-upload-matching.spec.ts
 │   │   ├── screenshots.spec.ts
-│   │   └── settings-save-load.spec.ts
+│   │   ├── settings-save-load.spec.ts
+│   │   └── setup-wizard.spec.ts
 │   └── README.md
 └── README.md
 ```
@@ -82,8 +87,7 @@ npm run docs:screenshots -- --headed
 ### Rust Tests
 
 ```bash
-cd src-tauri
-cargo test
+cargo test --workspace
 ```
 
 ## Verification Baseline
