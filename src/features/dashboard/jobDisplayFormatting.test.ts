@@ -1,8 +1,8 @@
 // @vitest-environment node
+// Tests dashboard salary number, malformed range and description snippet formatting.
 import { describe, expect, it } from "vitest";
 import {
   formatSalaryNumber,
-  formatSalaryRange,
   hasMalformedSalaryRangeInput,
   truncateJobDescription,
 } from "./jobDisplayFormatting";
@@ -13,21 +13,6 @@ describe("job display formatting", () => {
       expect(formatSalaryNumber(50000)).toBe("$50k");
       expect(formatSalaryNumber(1500)).toBe("$2k");
       expect(formatSalaryNumber(999)).toBe("$999");
-    });
-
-    it("formats complete and partial ranges", () => {
-      expect(formatSalaryRange(80000, 120000)).toBe("$80k - $120k");
-      expect(formatSalaryRange(100000, null)).toBe("$100k+");
-      expect(formatSalaryRange(null, 150000)).toBe("Up to $150k");
-    });
-
-    it("omits absent or malformed ranges", () => {
-      expect(formatSalaryRange()).toBeNull();
-      expect(formatSalaryRange(null, null)).toBeNull();
-      expect(formatSalaryRange(-50000, null)).toBeNull();
-      expect(formatSalaryRange(null, Infinity)).toBeNull();
-      expect(formatSalaryRange(NaN, 150000)).toBeNull();
-      expect(formatSalaryRange(150000, 80000)).toBeNull();
     });
 
     it("identifies malformed listed salary input", () => {

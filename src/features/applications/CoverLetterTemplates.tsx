@@ -1,3 +1,4 @@
+// Lists, edits, copies and deletes local cover letter templates with undo support.
 import { useState, useEffect, useCallback, memo, useRef } from 'react';
 import { invoke } from '../../platform/tauri';
 import { Button } from '../../ui/Button';
@@ -150,15 +151,17 @@ export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selecte
         if (!isMountedRef.current) return;
         setTemplates((prev) => [newTemplate, ...prev]);
         setIsCreating(false);
+        let createdId = newTemplate.id;
 
         // Push undoable action
         pushAction({
           type: "notes", // Reusing notes type for template creation
           description: `Created template: ${data.name}`,
           undo: async () => {
-            await invoke<boolean>('delete_cover_letter_template', { id: newTemplate.id });
+            const id = createdId;
+            await invoke<boolean>('delete_cover_letter_template', { id });
             if (isMountedRef.current) {
-              setTemplates((prev) => prev.filter((t) => t.id !== newTemplate.id));
+              setTemplates((prev) => prev.filter((t) => t.id !== id));
             }
           },
           redo: async () => {
@@ -167,6 +170,7 @@ export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selecte
               content: data.content,
               category: data.category,
             });
+            createdId = recreated.id;
             if (isMountedRef.current) {
               setTemplates((prev) => [recreated, ...prev]);
             }
@@ -195,6 +199,8 @@ export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selecte
       if (deleted) {
         setTemplates((prev) => prev.filter((t) => t.id !== id));
         setDeleteConfirm(null);
+        // Undo recreates the template under a new id, so redo must delete that id.
+        let currentId = id;
 
         // Push undoable action
         pushAction({
@@ -206,14 +212,16 @@ export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selecte
               content: templateToDelete.content,
               category: templateToDelete.category,
             });
+            currentId = restored.id;
             if (isMountedRef.current) {
               setTemplates((prev) => [restored, ...prev]);
             }
           },
           redo: async () => {
-            await invoke<boolean>('delete_cover_letter_template', { id });
+            const restoredId = currentId;
+            await invoke<boolean>('delete_cover_letter_template', { id: restoredId });
             if (isMountedRef.current) {
-              setTemplates((prev) => prev.filter((t) => t.id !== id));
+              setTemplates((prev) => prev.filter((t) => t.id !== restoredId));
             }
           },
         });
@@ -408,7 +416,7 @@ export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selecte
           title="Delete Template"
         >
           <p className="text-surface-600 dark:text-surface-400 mb-4">
-            Are you sure you want to delete this template? This action cannot be undone.
+            Are you sure you want to delete this template?
           </p>
           <ModalFooter>
             <Button variant="secondary" onClick={() => setDeleteConfirm(null)}>

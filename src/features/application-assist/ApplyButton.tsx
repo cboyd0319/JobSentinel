@@ -1,5 +1,5 @@
+// Prepares a recognized application form for user review and tracks whether the user submitted it.
 import { memo, useState, useEffect, useCallback } from "react";
-// memo applied to ApplyButton and application-form badges
 import { Button } from "../../ui/Button";
 import { Modal, ModalFooter } from "../../ui/Modal";
 import { useToast } from "../../shared/toast/useToast";
@@ -243,9 +243,10 @@ export const ApplyButton = memo(function ApplyButton({ job, onApplied, onOpenApp
       setShowPreview(false);
       setBrowserRunning(true);
 
-      // Store attempt ID for later tracking
+      // Remember the attempt so closing the browser asks whether it was submitted
       if (result.attemptId) {
         writeStorageValue("local", `lastAttempt_${job.hash}`, result.attemptId.toString());
+        setLastAttemptId(result.attemptId);
       }
 
       onApplied?.();
@@ -438,34 +439,6 @@ export const ApplyButton = memo(function ApplyButton({ job, onApplied, onOpenApp
         </ModalFooter>
       </Modal>
     </>
-  );
-});
-
-// Standalone application-form badge for use in job cards
-export const AtsBadge = memo(function AtsBadge({ url }: { url: string }) {
-  const [platform, setPlatform] = useState<string | null>(null);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    invoke<AtsDetectionResponse>("detect_ats_platform", { url })
-      .then((result) => setPlatform(result.platform))
-      .catch((err) => {
-        logError("Application form detection failed for badge:", err);
-        setError(true);
-      });
-  }, [url]);
-
-  // Don't show badge on error or unknown platform
-  const applicationFormName = getApplicationFormDisplayName(platform);
-  if (error || !applicationFormName) return null;
-
-  // Use inline styles since Badge doesn't support className
-  return (
-    <span
-      className={`px-2 py-1 text-xs font-medium rounded-full ${(platform && APPLICATION_FORM_COLORS[platform]) || APPLICATION_FORM_COLORS.unknown}`}
-    >
-      {applicationFormName}
-    </span>
   );
 });
 

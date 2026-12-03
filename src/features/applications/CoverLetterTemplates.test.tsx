@@ -1,3 +1,4 @@
+// Tests cover letter template placeholders, listing, copying and deletion with undo.
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { screen, fireEvent, waitFor } from "@testing-library/react";
 import {
@@ -383,6 +384,37 @@ describe("CoverLetterTemplates", () => {
         expect(mockInvoke).toHaveBeenCalledWith("delete_cover_letter_template", {
           id: mockTemplate.id,
         });
+      });
+    });
+
+    it("redo deletes the template that undo restored", async () => {
+      const restored = { ...mockTemplate, id: "template-restored" };
+      mockInvoke.mockReset();
+      mockInvoke.mockImplementation((command: string) => {
+        if (command === "list_cover_letter_templates") return Promise.resolve([mockTemplate]);
+        if (command === "create_cover_letter_template") return Promise.resolve(restored);
+        return Promise.resolve(command === "delete_cover_letter_template" ? true : 0);
+      });
+
+      renderWithProviders(<CoverLetterTemplates />);
+      fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+      const deleteButtons = screen.getAllByRole("button", { name: "Delete" });
+      fireEvent.click(deleteButtons[deleteButtons.length - 1]);
+      await waitFor(() => {
+        expect(screen.queryByText("Test Template")).not.toBeInTheDocument();
+      });
+
+      fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+      expect(await screen.findByText("Test Template")).toBeInTheDocument();
+      fireEvent.keyDown(window, { key: "y", ctrlKey: true });
+
+      await waitFor(() => {
+        expect(mockInvoke).toHaveBeenCalledWith("delete_cover_letter_template", {
+          id: "template-restored",
+        });
+      });
+      await waitFor(() => {
+        expect(screen.queryByText("Test Template")).not.toBeInTheDocument();
       });
     });
 

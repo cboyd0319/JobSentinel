@@ -332,5 +332,3 @@ const ScoreBar = memo(function ScoreBar({ label, score }: { label: string; score
     </div>
   );
 });
-
-export default AtsLiveScorePanel;

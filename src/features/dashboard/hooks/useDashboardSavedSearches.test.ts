@@ -1,7 +1,8 @@
+// Tests dashboard saved-search loading, saving, learning signals and delete undo.
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, waitFor, act } from "@testing-library/react";
 import { useDashboardSavedSearches } from "./useDashboardSavedSearches";
-import { safeInvoke } from "../../../platform/tauri";
+import { invoke, safeInvoke } from "../../../platform/tauri";
 import {
   BROWSER_ASSIST_LEARNING_ENABLED_STORAGE_KEY,
   BROWSER_ASSIST_LEARNING_STORAGE_KEY,
@@ -18,11 +19,13 @@ vi.mock("../../../shared/toast/useToast", () => ({
   useToast: () => mockToast,
 }));
 
+const mockPushAction = vi.fn();
 vi.mock("../../../shared/undo/useUndo", () => ({
-  useUndo: () => ({ pushAction: vi.fn() }),
+  useUndo: () => ({ pushAction: mockPushAction }),
 }));
 
 vi.mock("../../../platform/tauri", () => ({
+  invoke: vi.fn(),
   safeInvoke: vi.fn(),
   safeInvokeWithToast: vi.fn(),
 }));
@@ -169,6 +172,21 @@ describe("useDashboardSavedSearches", () => {
     expect(learning).toContain("Remote Support");
     expect(learning).toContain("saved_search");
     expect(learning).not.toContain("salaryMinFilter");
+  });
+
+  it("redo deletes the saved search that undo restored", async () => {
+    mockSafeInvoke.mockResolvedValueOnce([{ id: "search-1", name: "Remote Support", ...currentFilters }]);
+    vi.mocked(invoke).mockResolvedValue({ id: "search-restored", name: "Remote Support", createdAt: "" });
+    const { result } = renderHook(() => useDashboardSavedSearches());
+    await waitFor(() => expect(result.current.savedSearches).toHaveLength(1));
+
+    await act(async () => result.current.handleDeleteSearch("search-1"));
+    const action = mockPushAction.mock.calls[0][0];
+    await act(async () => action.undo());
+    await act(async () => action.redo());
+
+    expect(invoke).toHaveBeenLastCalledWith("delete_saved_search", { id: "search-restored" });
+    expect(result.current.savedSearches).toEqual([]);
   });
 
   it("uses plain validation copy when saving without a name", async () => {

@@ -1,3 +1,4 @@
+// Shows upcoming and past interviews with scheduling, prep, follow-up and calendar export.
 import { useEffect, useState, useCallback, memo } from "react";
 import { cachedInvoke, invalidateCacheByCommand, safeInvoke, safeInvokeWithToast } from "../../platform/tauri";
 import { Button } from "../../ui/Button";
@@ -190,18 +191,9 @@ export const InterviewScheduler = memo(function InterviewScheduler({
     fetchInterviews();
   }, [fetchInterviews]);
 
-  // Keyboard shortcuts: Tab to switch tabs, R to refresh, Cmd+N to add new
+  // Keyboard shortcuts: R to refresh, Cmd+N to add new
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Tab key to switch between upcoming/past
-      if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
-        const target = e.target as HTMLElement;
-        // Only switch tabs if not focused on an input/button
-        if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA' && target.tagName !== 'BUTTON') {
-          e.preventDefault();
-          setActiveTab(prev => prev === 'upcoming' ? 'past' : 'upcoming');
-        }
-      }
       // R to refresh
       if (e.key === 'r' && !e.ctrlKey && !e.metaKey) {
         const target = e.target as HTMLElement;

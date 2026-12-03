@@ -330,6 +330,7 @@ describe("JobCard", () => {
       await user.click(screen.getByRole("button", { name: /mark useful/i }));
 
       expect(screen.getByText("90%")).toBeInTheDocument();
+      expect(screen.getByRole("article", { name: /high match/i })).toBeInTheDocument();
       expect(screen.getByTestId("job-feedback-adjustment")).toHaveTextContent(
         "Raised by your feedback",
       );

@@ -1,3 +1,4 @@
+// Tests dashboard job operations: bookmarks, hiding, notes, bulk actions and duplicate merges.
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useDashboardJobOps } from "./useDashboardJobOps";
@@ -219,6 +220,22 @@ describe("handleSaveNotes", () => {
   });
 });
 
+describe("handleBulkBookmark", () => {
+  it("undo and redo toggle the saved bookmarks that the bulk action changed", async () => {
+    const { result } = renderJobOps([makeJob({ id: 1 }), makeJob({ id: 2, bookmarked: true })]);
+    mockInvoke.mockResolvedValue(true);
+    await act(async () => result.current.setSelectedJobIds(new Set([1, 2])));
+    await act(async () => result.current.handleBulkBookmark(true));
+    expect(mockInvoke.mock.calls).toEqual([["toggle_bookmark", { id: 1 }]]);
+
+    const action = mockPushAction.mock.calls[0][0];
+    await act(async () => action.undo());
+    expect(mockInvoke.mock.calls.slice(1)).toEqual([["toggle_bookmark", { id: 1 }]]);
+    await act(async () => action.redo());
+    expect(mockInvoke.mock.calls.slice(2)).toEqual([["toggle_bookmark", { id: 1 }]]);
+  });
+});
+
 // ─── handleBulkHide ───────────────────────────────────────────────────────────
 
 describe("handleBulkHide", () => {
@@ -337,8 +354,6 @@ describe("handleBulkHide", () => {
     expect(mockToast.warning).not.toHaveBeenCalled();
   });
 });
-
-// ─── handleMergeAllDuplicates ─────────────────────────────────────────────────
 
 describe("handleCheckDuplicates", () => {
   it("uses cautious copy when no repeated postings are found", async () => {

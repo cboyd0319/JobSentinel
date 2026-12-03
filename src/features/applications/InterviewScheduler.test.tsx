@@ -1,3 +1,4 @@
+// Tests InterviewScheduler loading, lists, calendar export and type labels.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import {
@@ -98,6 +99,14 @@ describe("InterviewScheduler", () => {
         expect(screen.getByText("Customer Support Coordinator")).toBeInTheDocument();
         expect(screen.getByText("CareBridge Services")).toBeInTheDocument();
       });
+    });
+
+    it("lets Tab move focus past an interview card", async () => {
+      render(<InterviewScheduler onClose={mockOnClose} />);
+      const card = (await screen.findByText("Customer Support Coordinator")).closest('[role="button"]');
+
+      expect(fireEvent.keyDown(card!, { key: "Tab" })).toBe(true);
+      expect(screen.getByText("Customer Support Coordinator")).toBeInTheDocument();
     });
 
     it("shows interview type badge", async () => {
@@ -256,6 +265,10 @@ describe("InterviewScheduler", () => {
           "Add to your calendar app"
         );
       });
+      const [blob] = mockCreateObjectURL.mock.calls[0] as unknown as [Blob];
+      const ics = await blob.text();
+      expect(ics).toContain("SUMMARY:Skills Interview - CareBridge Services");
+      expect(ics).not.toContain("technical Interview");
 
       appendChildSpy.mockRestore();
       removeChildSpy.mockRestore();

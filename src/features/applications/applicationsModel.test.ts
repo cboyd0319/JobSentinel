@@ -352,6 +352,20 @@ describe("applicationsModel", () => {
     );
   });
 
+  it("flags a quiet screening-call role like other interview stages", () => {
+    const applications = emptyApplications();
+    applications.screening_call.push({
+      ...baseApplication,
+      id: 4,
+      status: "screening_call",
+      last_contact: "2026-05-20T12:00:00Z",
+    });
+
+    expect(
+      getApplicationReviewSummary(applications, [], new Date("2026-06-19T12:00:00Z")).actions,
+    ).toContainEqual(expect.objectContaining({ kind: "no_response", applicationId: 4 }));
+  });
+
   it("shows a steady state when nothing needs attention", () => {
     const applications = emptyApplications();
     applications.applied.push({

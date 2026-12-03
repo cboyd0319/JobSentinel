@@ -1,3 +1,4 @@
+// Defines application summary contracts, chart labels and the local weekly plan helpers.
 import { readStorageValue, removeStorageValue, writeStorageValue } from "../../shared/browserStorage";
 import { getJobSourceGuidance } from "../../shared/jobSourceGuidance";
 
@@ -141,9 +142,13 @@ export function saveWeeklyGoal(target: number): void {
   writeStorageValue("local", WEEKLY_GOALS_KEY, JSON.stringify(goal));
 }
 
-export function getCurrentWeekApplications(weeklyData: WeeklyData[]): number {
-  if (weeklyData.length === 0) return 0;
-  return weeklyData[weeklyData.length - 1]?.count || 0;
+// Matches SQLite strftime('%Y-%W') in UTC: weeks start on Monday, days before the first Monday are week 00.
+export function getCurrentWeekApplications(weeklyData: WeeklyData[], now = new Date()): number {
+  const dayOfYear = Math.floor((now.getTime() - Date.UTC(now.getUTCFullYear(), 0, 1)) / 86_400_000);
+  const mondayBasedWeekday = (now.getUTCDay() + 6) % 7;
+  const week = Math.floor((dayOfYear + 7 - mondayBasedWeekday) / 7);
+  const key = `${now.getUTCFullYear()}-${String(week).padStart(2, "0")}`;
+  return weeklyData.find((entry) => entry.week === key)?.count ?? 0;
 }
 
 export function getSourceDisplayName(source: string): string {

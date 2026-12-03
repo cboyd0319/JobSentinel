@@ -1,3 +1,4 @@
+/** Lists common starter job titles and work to avoid for setup suggestions. */
 export const COMMON_WORK_TO_AVOID = [
   "night shift",
   "weekend work",
@@ -13,6 +14,3 @@ export const COMMON_STARTER_JOB_TITLES = [
   "Medical Assistant",
   "Bookkeeper",
 ] as const;
-
-export type CommonWorkToAvoid = (typeof COMMON_WORK_TO_AVOID)[number];
-export type CommonStarterJobTitle = (typeof COMMON_STARTER_JOB_TITLES)[number];

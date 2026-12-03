@@ -1,8 +1,5 @@
-import {
-  SKILL_PROFICIENCY_LABELS,
-  SKILL_PROFICIENCY_VALUES,
-  type SkillProficiency,
-} from "../shared/resumeSkillUiTaxonomy";
+/** Defines resume builder data shapes, defaults, and step metadata. */
+import type { SkillProficiency } from "../shared/resumeSkillUiTaxonomy";
 
 export interface Resume {
   id: number;
@@ -229,16 +226,3 @@ export const STEPS = [
   { id: 6, name: "Preview", description: "Choose template" },
   { id: 7, name: "Export", description: "Download resume" },
 ];
-
-export const SKILL_STRENGTH_VALUES = SKILL_PROFICIENCY_VALUES;
-
-export const SKILL_STRENGTH_LABELS: Record<
-  (typeof SKILL_STRENGTH_VALUES)[number],
-  string
-> = SKILL_PROFICIENCY_LABELS;
-
-export function getSkillStrengthLabel(
-  proficiency: SkillEntry["proficiency"],
-) {
-  return proficiency ? SKILL_STRENGTH_LABELS[proficiency] : "";
-}

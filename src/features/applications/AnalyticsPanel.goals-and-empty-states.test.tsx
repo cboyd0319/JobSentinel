@@ -1,3 +1,4 @@
+// Tests AnalyticsPanel weekly plan tracking and empty or partial summary states.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
@@ -79,6 +80,18 @@ describe("AnalyticsPanel goals and empty states", () => {
           screen.getByText("Set a weekly plan to pace your applications"),
         ).toBeInTheDocument();
       });
+    });
+
+    it("counts only this week's applications toward the weekly plan", async () => {
+      window.localStorage.setItem(
+        "jobsentinel_weekly_goals",
+        JSON.stringify({ target: 5, weekStart: new Date().toISOString() }),
+      );
+
+      render(<AnalyticsPanel onClose={mockOnClose} />);
+
+      expect(await screen.findByText("0 / 5")).toBeInTheDocument();
+      expect(screen.queryByText("Planned applications reached this week.")).not.toBeInTheDocument();
     });
 
     it("ignores malformed stored weekly goals", async () => {

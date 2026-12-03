@@ -1,3 +1,4 @@
+// Tests ApplyButton browser, human-check, screening and submission-tracking lifecycle.
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -315,6 +316,30 @@ describe("ApplyButton lifecycle behavior", () => {
   describe("submit confirmation modal", () => {
     it("shows submit confirmation after closing browser with pending attempt", async () => {
       await openSubmitConfirmation("999");
+    });
+
+    it("asks about submission after closing the browser opened in this session", async () => {
+      const user = userEvent.setup();
+      mockInvoke.mockImplementation((cmd) => {
+        if (cmd === "detect_ats_platform") return Promise.resolve(mockAtsDetection);
+        if (cmd === "has_application_profile") return Promise.resolve(true);
+        if (cmd === "fill_application_form") return Promise.resolve(makeFormFillResult({ attemptId: 321 }));
+        return Promise.resolve(false);
+      });
+      renderWithToast(<ApplyButton job={mockJob} />);
+
+      await waitFor(() => {
+        expect(screen.getByRole("button", { name: /prepare form/i })).not.toBeDisabled();
+      });
+      await user.click(screen.getByRole("button", { name: /prepare form/i }));
+      await user.click(screen.getByRole("button", { name: /prepare details/i }));
+      await user.click(await screen.findByRole("button", { name: /close browser/i }));
+
+      expect(await screen.findByText("Did you submit the application?")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: /yes, i submitted it/i }));
+      await waitFor(() => {
+        expect(mockInvoke).toHaveBeenCalledWith("mark_attempt_submitted", { attemptId: 321 });
+      });
     });
 
     it("marks attempt as submitted when clicking Yes", async () => {
