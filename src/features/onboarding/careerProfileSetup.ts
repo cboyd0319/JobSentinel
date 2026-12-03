@@ -1,3 +1,5 @@
+/** Builds first-run setup configuration from a selected career profile. */
+
 import {
   CAREER_PROFILES,
   type CareerProfile,
@@ -31,7 +33,6 @@ export function buildSetupConfigFromCareerProfile(profile: CareerProfile) {
       },
       desktop: {
         enabled: false,
-        play_sound: false,
         show_when_focused: false,
       },
     },

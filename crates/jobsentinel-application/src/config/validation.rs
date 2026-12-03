@@ -43,16 +43,6 @@ fn validate_core_settings(config: &Config, errors: &mut ValidationErrors) {
         ));
     }
 
-    // Validate scraping interval (must be at least 1 hour, max 168 hours/1 week)
-    if config.scraping_interval_hours < 1 || config.scraping_interval_hours > 168 {
-        errors.add(ValidationError::out_of_range(
-            "scraping_interval_hours",
-            config.scraping_interval_hours,
-            Some(1_u64),
-            Some(168_u64),
-        ));
-    }
-
     if config.auto_refresh.enabled && config.auto_refresh.interval_minutes == 0 {
         errors.add(ValidationError::out_of_range(
             "auto_refresh.interval_minutes",

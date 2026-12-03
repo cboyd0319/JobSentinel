@@ -55,7 +55,6 @@ fn create_disabled_config() -> Arc<Config> {
         desktop: crate::config::DesktopConfig {
             enabled: false,
             show_when_focused: false,
-            play_sound: false,
         },
     };
     Arc::new(config)

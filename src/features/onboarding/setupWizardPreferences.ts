@@ -155,7 +155,6 @@ export function createDefaultSetupConfig(
       },
       desktop: {
         enabled: false,
-        play_sound: false,
         show_when_focused: false,
       },
     },
@@ -389,9 +388,7 @@ export function buildSetupSearchSummary(
     jobSources: formatJobSourceSummary(config),
     alerts: !config.alerts.desktop.enabled
       ? "Desktop alerts off; add alerts later in Settings"
-      : config.alerts.desktop.play_sound
-        ? "Desktop alerts with sound"
-        : "Quiet desktop alerts; no sound",
+      : "Desktop alerts on",
     pay: formatSetupPayFloorSummary(config.salary_floor_usd, payUnit),
   };
 }

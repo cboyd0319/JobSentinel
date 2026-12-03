@@ -1,3 +1,5 @@
+/** Renders the Settings controls for private desktop job alerts. */
+
 import type { Dispatch, SetStateAction } from "react";
 import { HelpIcon } from "../../../ui/HelpIcon";
 import type { Config } from "../config/SettingsConfig";
@@ -51,7 +53,6 @@ export function SettingsDesktopAlertsSection({
                       enabled: e.target.checked,
                       show_when_focused:
                         config.alerts.desktop?.show_when_focused ?? false,
-                      play_sound: config.alerts.desktop?.play_sound ?? false,
                     },
                   },
                 })
@@ -66,31 +67,6 @@ export function SettingsDesktopAlertsSection({
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
-                checked={config.alerts.desktop?.play_sound ?? false}
-                onChange={(e) =>
-                  setConfig({
-                    ...config,
-                    alerts: {
-                      ...config.alerts,
-                      desktop: {
-                        ...config.alerts.desktop,
-                        enabled: true,
-                        play_sound: e.target.checked,
-                        show_when_focused:
-                          config.alerts.desktop?.show_when_focused ?? false,
-                      },
-                    },
-                  })
-                }
-                className="w-4 h-4 rounded border-surface-300 text-sentinel-500 focus-visible:ring-sentinel-500"
-              />
-              <span className="text-sm text-surface-600 dark:text-surface-300">
-                Play sound
-              </span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
                 checked={config.alerts.desktop?.show_when_focused ?? false}
                 onChange={(e) =>
                   setConfig({
@@ -101,7 +77,6 @@ export function SettingsDesktopAlertsSection({
                         ...config.alerts.desktop,
                         enabled: true,
                         show_when_focused: e.target.checked,
-                        play_sound: config.alerts.desktop?.play_sound ?? false,
                       },
                     },
                   })

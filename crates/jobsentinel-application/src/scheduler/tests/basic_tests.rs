@@ -27,8 +27,8 @@ async fn test_scheduler_creation() {
     // Verify scheduler was created with correct config
     let scheduler_config = scheduler.config.read().await;
     assert_eq!(
-        scheduler_config.scraping_interval_hours,
-        config.scraping_interval_hours
+        scheduler_config.auto_refresh.interval_minutes,
+        config.auto_refresh.interval_minutes
     );
 }
 
@@ -43,12 +43,12 @@ async fn test_scheduler_shared_config_updates_without_restart() {
 
     {
         let mut config = config.write().await;
-        config.scraping_interval_hours = 6;
+        config.auto_refresh.interval_minutes = 6;
         config.use_resume_matching = true;
     }
 
     let scheduler_config = scheduler.config.read().await;
-    assert_eq!(scheduler_config.scraping_interval_hours, 6);
+    assert_eq!(scheduler_config.auto_refresh.interval_minutes, 6);
     assert!(scheduler_config.use_resume_matching);
 }
 
@@ -108,9 +108,7 @@ async fn test_scheduler_multiple_shutdown_subscribers() {
 
 #[tokio::test]
 async fn test_scheduler_graceful_stop_with_timeout() {
-    let mut config = create_test_config();
-    config.scraping_interval_hours = 24; // Long interval to ensure we can stop it
-    let config = Arc::new(config);
+    let config = Arc::new(create_test_config());
     let db = Database::connect_memory().await.unwrap();
     db.migrate().await.unwrap();
     let database = Arc::new(db);

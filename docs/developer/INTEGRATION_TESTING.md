@@ -383,7 +383,6 @@ fn create_test_config() -> Config {
         salary_floor_usd: 100000,
         auto_refresh: Default::default(),
         immediate_alert_threshold: 0.85,
-        scraping_interval_hours: 2,
         alerts: Default::default(),
         // ... other fields with defaults
     }

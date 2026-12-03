@@ -17,6 +17,8 @@ async fn scheduled_checks_follow_the_visible_auto_search_interval() {
         let (scheduler, status, cycles) = (scheduler.clone(), status.clone(), cycles.clone());
         async move {
             let on_cycle = |_: &ScrapingResult| {
+                // The dashboard reads next_run when notified, so it must already be set.
+                assert!(status.try_read().unwrap().next_run.is_some());
                 cycles.fetch_add(1, Ordering::Relaxed);
             };
             scheduler.start(&status, on_cycle).await
@@ -47,33 +49,6 @@ async fn scheduled_checks_follow_the_visible_auto_search_interval() {
 // ========================================
 // Scheduler Start Loop Coverage Tests
 // ========================================
-
-#[tokio::test]
-async fn test_scheduler_start_logs_interval() {
-    // Tests lines 99-100 (logging with scraping_interval_hours)
-    let mut config = create_test_config();
-    config.scraping_interval_hours = 3;
-    let config = Arc::new(config);
-    let db = Database::connect_memory().await.unwrap();
-    db.migrate().await.unwrap();
-    let database = Arc::new(db);
-
-    let scheduler = Arc::new(Scheduler::new(Arc::clone(&config), Arc::clone(&database)));
-    let scheduler_clone = Arc::clone(&scheduler);
-
-    // Start scheduler (it will log the interval)
-    let handle =
-        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
-
-    // Give it time to log startup message
-    tokio::time::sleep(Duration::from_millis(100)).await;
-
-    // Shutdown
-    scheduler.shutdown().unwrap();
-
-    let result = tokio::time::timeout(Duration::from_secs(5), handle).await;
-    assert!(result.is_ok());
-}
 
 #[tokio::test]
 async fn test_scheduler_start_successful_cycle_logging() {
@@ -119,33 +94,6 @@ async fn test_scheduler_start_with_errors_logging() {
         tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
     // Let it complete first cycle (with errors)
-    tokio::time::sleep(Duration::from_millis(200)).await;
-
-    // Shutdown
-    scheduler.shutdown().unwrap();
-
-    let result = tokio::time::timeout(Duration::from_secs(5), handle).await;
-    assert!(result.is_ok());
-}
-
-#[tokio::test]
-async fn test_scheduler_start_next_cycle_logging() {
-    // Tests lines 127-128 (next cycle timing log)
-    let mut config = create_test_config();
-    config.scraping_interval_hours = 12;
-    let config = Arc::new(config);
-    let db = Database::connect_memory().await.unwrap();
-    db.migrate().await.unwrap();
-    let database = Arc::new(db);
-
-    let scheduler = Arc::new(Scheduler::new(Arc::clone(&config), Arc::clone(&database)));
-    let scheduler_clone = Arc::clone(&scheduler);
-
-    // Start scheduler
-    let handle =
-        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
-
-    // Let it complete first cycle and log next cycle timing
     tokio::time::sleep(Duration::from_millis(200)).await;
 
     // Shutdown

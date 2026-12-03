@@ -1,4 +1,4 @@
-/** Verifies dashboard data loads, country context, and alerts for jobs the background scheduler saves. */
+/** Verifies dashboard data loads, country context, and refreshes after each background scheduler search. */
 
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -20,7 +20,7 @@ function options() {
   return {
     jobs: [], autoRefreshEnabled: false,
     setAnyJobSourceEnabled: vi.fn(), setAutoRefreshEnabled: vi.fn(),
-    setAutoRefreshInterval: vi.fn(), setError: vi.fn(), setJobs: vi.fn(),
+    setError: vi.fn(), setJobs: vi.fn(),
     setLoading: vi.fn(), setSalaryFloorUsd: vi.fn(), setSearchCountry: vi.fn(),
     setScrapingStatus: vi.fn(), setStatistics: vi.fn(),
   };
@@ -93,5 +93,27 @@ describe("background scheduler results", () => {
     await act(async () => onJobsUpdated?.({ payload: { jobs_found: 2, jobs_new: 1 } }));
 
     await waitFor(() => expect(notifyScrapingComplete).toHaveBeenCalledWith([found]));
+  });
+
+  it("refreshes the next search time even when the scheduler found nothing new", async () => {
+    let onJobsUpdated: ((event: { payload: { jobs_found: number; jobs_new: number } }) => void) | undefined;
+    vi.mocked(listen).mockImplementation(async (_event, handler) => {
+      onJobsUpdated = handler as typeof onJobsUpdated;
+      return () => {};
+    });
+    const nextStatus = { is_running: false, last_scrape: "2026-09-11T00:00:00Z", next_scrape: "2026-09-11T00:30:00Z" };
+    vi.mocked(cachedInvoke).mockImplementation(<T,>(command: string) =>
+      Promise.resolve((command === "get_scraping_status" ? nextStatus : []) as T));
+    const inputs = options();
+    renderHook(() => useDashboardDataLifecycle(inputs));
+    await waitFor(() => expect(onJobsUpdated).toBeDefined());
+    await waitFor(() => expect(inputs.setScrapingStatus).toHaveBeenCalled());
+    inputs.setScrapingStatus.mockClear();
+    inputs.setJobs.mockClear();
+
+    await act(async () => onJobsUpdated?.({ payload: { jobs_found: 0, jobs_new: 0 } }));
+
+    await waitFor(() => expect(inputs.setScrapingStatus).toHaveBeenCalledWith(nextStatus));
+    expect(inputs.setJobs).not.toHaveBeenCalled();
   });
 });

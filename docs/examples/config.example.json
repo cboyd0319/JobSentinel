@@ -55,7 +55,10 @@
   "immediate_alert_threshold": 0.85,
   "_threshold_help": "Jobs scoring above this (0.0-1.0) trigger immediate notifications. Lower = more alerts.",
 
-  "scraping_interval_hours": 2,
+  "auto_refresh": {
+    "enabled": false,
+    "interval_minutes": 30
+  },
 
   "alerts": {
     "_note": "Configure notification credentials in Settings; encrypted vault secrets stay out of config.",

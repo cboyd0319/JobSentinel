@@ -4,7 +4,6 @@ import { act, renderHook } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Job, ScrapingStatus, Statistics } from "../types";
-import { useDashboardAutoRefresh } from "./useDashboardAutoRefresh";
 import { useDashboardManualSearch } from "./useDashboardManualSearch";
 
 const mocks = vi.hoisted(() => ({
@@ -153,121 +152,6 @@ describe("dashboard notification orchestration", () => {
     });
 
     expect(setJobs).toHaveBeenCalledWith([previousJob, newJob]);
-    unmount();
-  });
-
-  it("checks saved alerts after auto-refresh when the aggregate count is unchanged", async () => {
-    mockDashboardCommands(unchangedStatistics);
-    const onDataUpdate = vi.fn();
-    const { result, unmount } = renderHook(() =>
-      useDashboardAutoRefresh({
-        searching: false,
-        showSettings: false,
-        jobs: [previousJob],
-        statistics: unchangedStatistics,
-        onDataUpdate,
-      }),
-    );
-
-    act(() => {
-      result.current.setAutoRefreshInterval(1);
-      result.current.setAutoRefreshEnabled(true);
-    });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(60_000);
-    });
-
-    expect(mocks.notifyScrapingComplete).toHaveBeenCalledWith([newJob]);
-    expect(mocks.safeInvoke.mock.calls.map(([command]) => command)).not.toContain("search_jobs");
-    unmount();
-  });
-
-  it("suppresses stale auto-refresh jobs and notifications after Settings opens", async () => {
-    const reload = createDeferred<Job[]>();
-    mockDashboardCommands(unchangedStatistics);
-    mocks.safeInvoke.mockImplementation((command: string) => {
-      if (command === "get_recent_jobs") return reload.promise;
-      if (command === "get_statistics") return Promise.resolve(unchangedStatistics);
-      if (command === "get_scraping_status") return Promise.resolve(status);
-      return Promise.resolve(undefined);
-    });
-    const onDataUpdate = vi.fn();
-    const { result, rerender, unmount } = renderHook(
-      ({ showSettings }) => useDashboardAutoRefresh({
-        searching: false,
-        showSettings,
-        jobs: [previousJob],
-        statistics: unchangedStatistics,
-        onDataUpdate,
-      }),
-      { initialProps: { showSettings: false } },
-    );
-
-    act(() => {
-      result.current.setAutoRefreshInterval(1);
-      result.current.setAutoRefreshEnabled(true);
-    });
-    act(() => {
-      vi.advanceTimersByTime(60_000);
-    });
-    expect(mocks.safeInvoke).toHaveBeenCalledWith("get_recent_jobs", { limit: 50 }, {
-      logContext: "Auto-refresh get jobs",
-      silent: true,
-    });
-    rerender({ showSettings: true });
-    await act(async () => {
-      reload.resolve([previousJob, newJob]);
-      await Promise.resolve();
-    });
-
-    expect(onDataUpdate).not.toHaveBeenCalled();
-    expect(mocks.notifyScrapingComplete).not.toHaveBeenCalled();
-    expect(mocks.toast.success).not.toHaveBeenCalled();
-    unmount();
-  });
-
-  it("keeps auto-refresh delivery when the toast context identity changes", async () => {
-    const reload = createDeferred<Job[]>();
-    mocks.safeInvoke.mockImplementation((command: string) => {
-      if (command === "get_recent_jobs") return reload.promise;
-      if (command === "get_statistics") return Promise.resolve(unchangedStatistics);
-      if (command === "get_scraping_status") return Promise.resolve(status);
-      return Promise.resolve(undefined);
-    });
-    const onDataUpdate = vi.fn();
-    const { result, rerender, unmount } = renderHook(
-      ({ toastVersion }) => {
-        void toastVersion;
-        return useDashboardAutoRefresh({
-          searching: false,
-          showSettings: false,
-          jobs: [previousJob],
-          statistics: unchangedStatistics,
-          onDataUpdate,
-        });
-      },
-      { initialProps: { toastVersion: 0 } },
-    );
-
-    act(() => {
-      result.current.setAutoRefreshInterval(1);
-      result.current.setAutoRefreshEnabled(true);
-    });
-    act(() => {
-      vi.advanceTimersByTime(60_000);
-    });
-    mocks.toast = { ...mocks.toast };
-    rerender({ toastVersion: 1 });
-    await act(async () => {
-      reload.resolve([previousJob, newJob]);
-      await Promise.resolve();
-    });
-
-    expect(onDataUpdate).toHaveBeenCalledWith({
-      jobs: [previousJob, newJob],
-      stats: unchangedStatistics,
-      status,
-    });
     unmount();
   });
 

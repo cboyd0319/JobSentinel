@@ -36,7 +36,6 @@ export function makeConfig() {
       desktop: {
         enabled: false,
         show_when_focused: false,
-        play_sound: false,
       },
     },
     linkedin: {

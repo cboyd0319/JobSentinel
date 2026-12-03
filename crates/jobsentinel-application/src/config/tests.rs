@@ -121,7 +121,6 @@ mod tests {
     fn test_default_values() {
         // Test that default functions return expected values
         assert_eq!(default_immediate_threshold(), 0.9);
-        assert_eq!(default_scraping_interval(), 2);
         assert_eq!(default_country(), "US");
         assert_eq!(default_auto_refresh_interval(), 30);
         assert_eq!(default_linkedin_limit(), 50);
@@ -233,7 +232,6 @@ mod tests {
         let desktop = DesktopConfig::default();
         // Note: Default::default() uses bool::default() (false), not the custom default functions
         // The custom enabled default applies during JSON deserialization.
-        // Sound still defaults to false for quiet privacy-preserving alerts.
         assert_eq!(
             desktop.enabled, false,
             "Desktop enabled defaults to false via Default trait"
@@ -242,10 +240,6 @@ mod tests {
             desktop.show_when_focused, false,
             "show_when_focused should default to false"
         );
-        assert_eq!(
-            desktop.play_sound, false,
-            "play_sound defaults to false via Default trait"
-        );
     }
 
     #[test]
@@ -253,7 +247,6 @@ mod tests {
         let mut config = create_valid_config();
         config.alerts.desktop.enabled = true;
         config.alerts.desktop.show_when_focused = true;
-        config.alerts.desktop.play_sound = true;
 
         assert!(
             validate_config(&config).is_ok(),
@@ -266,7 +259,6 @@ mod tests {
         let mut config = create_valid_config();
         config.alerts.desktop.enabled = false;
         config.alerts.desktop.show_when_focused = false;
-        config.alerts.desktop.play_sound = false;
 
         assert!(
             validate_config(&config).is_ok(),
@@ -295,10 +287,6 @@ mod tests {
         assert_eq!(
             deserialized.immediate_alert_threshold,
             config.immediate_alert_threshold
-        );
-        assert_eq!(
-            deserialized.scraping_interval_hours,
-            config.scraping_interval_hours
         );
         assert_eq!(deserialized.greenhouse_urls, config.greenhouse_urls);
         assert_eq!(deserialized.lever_urls, config.lever_urls);
@@ -335,10 +323,6 @@ mod tests {
             "immediate_alert_threshold should default to 0.9"
         );
         assert_eq!(
-            config.scraping_interval_hours, 2,
-            "scraping_interval_hours should default to 2"
-        );
-        assert_eq!(
             config.auto_refresh.enabled, false,
             "auto_refresh.enabled should default to false"
         );
@@ -346,6 +330,21 @@ mod tests {
             config.auto_refresh.interval_minutes, 30,
             "auto_refresh.interval_minutes defaults to 30 when field is missing"
         );
+    }
+
+    #[test]
+    fn saved_config_with_retired_scraping_interval_still_loads() {
+        let json = r#"{
+            "title_allowlist": ["Care Coordinator"],
+            "location_preferences": { "allow_remote": true },
+            "salary_floor_usd": 0,
+            "scraping_interval_hours": 2,
+            "alerts": {}
+        }"#;
+
+        let config: Config = serde_json::from_str(json).expect("old config should still load");
+        let saved = serde_json::to_value(&config).expect("Failed to serialize config");
+        assert!(saved.get("scraping_interval_hours").is_none());
     }
 
     #[test]
@@ -392,7 +391,6 @@ mod tests {
         // When alerts.desktop field is completely missing (alerts: {} in JSON),
         // serde uses Default::default() for DesktopConfig, which gives false for all bools
         assert_eq!(config.alerts.desktop.enabled, false); // Defaults to false via Default trait
-        assert_eq!(config.alerts.desktop.play_sound, false); // Defaults to false via Default trait
     }
 
     #[test]
@@ -418,7 +416,31 @@ mod tests {
 
         assert_eq!(config.alerts.desktop.enabled, true); // Field-level default works!
         assert_eq!(config.alerts.desktop.show_when_focused, false);
-        assert_eq!(config.alerts.desktop.play_sound, false); // Field-level default works!
+    }
+
+    #[test]
+    fn test_deserialize_ignores_retired_desktop_play_sound() {
+        let json = r#"{
+            "title_allowlist": ["Care Coordinator"],
+            "location_preferences": {
+                "allow_remote": true
+            },
+            "salary_floor_usd": 100000,
+            "alerts": {
+                "desktop": {
+                    "enabled": true,
+                    "show_when_focused": true,
+                    "play_sound": true
+                }
+            }
+        }"#;
+
+        let config: Config = serde_json::from_str(json).expect("Old config should still load");
+
+        assert!(config.alerts.desktop.enabled);
+        assert!(config.alerts.desktop.show_when_focused);
+        let saved = serde_json::to_value(&config).expect("Config should serialize");
+        assert!(saved["alerts"]["desktop"].get("play_sound").is_none());
     }
 
     #[test]

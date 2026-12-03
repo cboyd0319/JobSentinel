@@ -31,7 +31,6 @@ fn create_dashboard_test_config() -> Config {
         auto_refresh: AutoRefreshConfig::default(),
         bookmarklet_port: 4321,
         immediate_alert_threshold: 0.8,
-        scraping_interval_hours: 2,
         alerts: AlertConfig::default(),
         greenhouse_urls: vec![],
         lever_urls: vec![],

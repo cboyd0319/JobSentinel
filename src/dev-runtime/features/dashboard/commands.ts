@@ -138,13 +138,7 @@ export function handleMockDashboardCommand(
       );
 
     case "get_scraping_status":
-      return withoutSave(state, {
-        is_running: false,
-        current_source: null,
-        progress: 0,
-        last_run: new Date().toISOString(),
-        jobs_found: state.jobs.length,
-      });
+      return withoutSave(state, mockScrapingStatus(state));
 
     case "search_jobs":
       return withoutSave(state, {
@@ -171,6 +165,21 @@ function projectJob(job: MockJob | undefined, selectedCountry: string | null) {
     work_arrangement: deriveMockWorkArrangement(job),
     country_scope: classifyMockCountryScope(job, selectedCountry),
     search_country: selectedCountry,
+  };
+}
+
+// Mirrors the scheduler: a next run only while Auto-Search is on, on a stable interval grid.
+function mockScrapingStatus(state: MockDashboardCommandState) {
+  const autoRefresh = state.config?.auto_refresh;
+  if (!autoRefresh?.enabled) {
+    return { is_running: false, last_scrape: null, next_scrape: null };
+  }
+  const intervalMs = Math.max(autoRefresh.interval_minutes, 1) * 60_000;
+  const nextRun = Math.ceil((Date.now() + 1) / intervalMs) * intervalMs;
+  return {
+    is_running: false,
+    last_scrape: new Date(nextRun - intervalMs).toISOString(),
+    next_scrape: new Date(nextRun).toISOString(),
   };
 }
 

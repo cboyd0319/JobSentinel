@@ -25,7 +25,6 @@ describe("Setup Wizard preference helpers", () => {
     });
     expect(config.salary_floor_usd).toBe(0);
     expect(config.alerts.desktop.enabled).toBe(false);
-    expect(config.alerts.desktop.play_sound).toBe(false);
     expect(config.alerts.desktop.show_when_focused).toBe(false);
     expect(config.alerts.slack.webhook_url).toBe("");
     expect(config.remoteok.enabled).toBe(false);
@@ -97,7 +96,6 @@ describe("Setup Wizard preference helpers", () => {
         ...createDefaultSetupConfig().alerts,
         desktop: {
           enabled: true,
-          play_sound: false,
           show_when_focused: false,
         },
       },
@@ -112,7 +110,7 @@ describe("Setup Wizard preference helpers", () => {
       freshness: "Balanced",
       reviewVolume: "Broad discovery",
       jobSources: "No outside job sources selected; add reviewed sources in Settings.",
-      alerts: "Quiet desktop alerts; no sound",
+      alerts: "Desktop alerts on",
       pay: "At least $60,000/year",
     });
   });

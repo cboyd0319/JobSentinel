@@ -1,3 +1,5 @@
+/** Renders the final setup step for freshness, review volume, desktop alerts, and sources. */
+
 import { Button } from "../../ui/Button";
 import {
   FRESHNESS_OPTIONS,
@@ -27,7 +29,6 @@ interface SetupWizardNotificationsStepProps {
   isSaving: boolean;
   onDesktopAlertsChange: (enabled: boolean) => void;
   onFreshnessPreferenceChange: (preference: FreshnessPreference) => void;
-  onQuietAlertModeChange: (enabled: boolean) => void;
   onReviewVolumePreferenceChange: (preference: ReviewVolumePreference) => void;
   onToggleJobSource: (source: SetupJobSourceKey, enabled: boolean) => void;
 }
@@ -44,7 +45,6 @@ export function SetupWizardNotificationsStep({
   isSaving,
   onDesktopAlertsChange,
   onFreshnessPreferenceChange,
-  onQuietAlertModeChange,
   onReviewVolumePreferenceChange,
   onToggleJobSource,
 }: SetupWizardNotificationsStepProps) {
@@ -170,27 +170,6 @@ export function SetupWizardNotificationsStep({
           <p className="mt-3 text-sm text-surface-500">
             {searchSummary.alerts}
           </p>
-          <label
-            className="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-surface-200 bg-surface-50 p-3"
-            htmlFor="quiet-alert-mode"
-          >
-            <input
-              id="quiet-alert-mode"
-              type="checkbox"
-              checked={!config.alerts.desktop.play_sound}
-              disabled={!config.alerts.desktop.enabled}
-              onChange={(e) => onQuietAlertModeChange(e.target.checked)}
-              className="mt-1 h-4 w-4 rounded border-surface-300 text-sentinel-500 focus-visible:ring-sentinel-500"
-            />
-            <span>
-              <span className="block font-medium text-surface-800">
-                Quiet job-search mode
-              </span>
-              <span className="block text-sm text-surface-500">
-                No sound. Good for a private or quieter search.
-              </span>
-            </span>
-          </label>
         </div>
       </div>
 

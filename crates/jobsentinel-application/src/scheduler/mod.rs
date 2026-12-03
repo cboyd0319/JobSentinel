@@ -99,7 +99,7 @@ impl Scheduler {
     }
 
     /// Run the background source-check loop until shutdown, keeping `status` current and
-    /// calling `on_cycle` after each successful cycle.
+    /// calling `on_cycle` after each cycle once `status` shows the next run.
     pub async fn start(
         &self,
         status: &RwLock<SchedulerStatus>,
@@ -122,7 +122,7 @@ impl Scheduler {
             status.write().await.next_run = None;
             let wait = if schedule.enabled {
                 status.write().await.is_running = true;
-                match self.run_scraping_cycle().await {
+                let result = match self.run_scraping_cycle().await {
                     Ok(result) => {
                         tracing::info!(
                             "Scraping cycle complete: {} jobs found, {} new, {} high matches, {} alerts sent",
@@ -131,18 +131,24 @@ impl Scheduler {
                             result.high_matches,
                             result.alerts_sent
                         );
-                        on_cycle(&result);
+                        result
                     }
-                    Err(_e) => tracing::error!("Scraping cycle failed"),
-                }
+                    Err(_e) => {
+                        tracing::error!("Scraping cycle failed");
+                        ScrapingResult::default()
+                    }
+                };
                 let interval = Duration::from_mins(schedule.interval_minutes.max(1));
                 let now = Utc::now();
-                let mut status = status.write().await;
-                status.is_running = false;
-                status.last_run = Some(now);
-                status.next_run = chrono::Duration::from_std(interval)
-                    .ok()
-                    .and_then(|interval| now.checked_add_signed(interval));
+                {
+                    let mut status = status.write().await;
+                    status.is_running = false;
+                    status.last_run = Some(now);
+                    status.next_run = chrono::Duration::from_std(interval)
+                        .ok()
+                        .and_then(|interval| now.checked_add_signed(interval));
+                }
+                on_cycle(&result);
                 interval
             } else {
                 Duration::from_mins(1)

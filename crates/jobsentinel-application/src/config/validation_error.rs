@@ -174,12 +174,6 @@ impl fmt::Display for ValidationError {
                         }
                         _ => write!(f, "Invalid threshold value"),
                     }
-                } else if field.contains("scraping_interval") {
-                    if value.parse::<u64>().ok().is_some_and(|v| v < 1) {
-                        write!(f, "Scraping interval must be at least 1 hour")
-                    } else {
-                        write!(f, "Scraping interval cannot exceed 168 hours (1 week)")
-                    }
                 } else {
                     match (min, max) {
                         (Some(min), Some(max)) => {

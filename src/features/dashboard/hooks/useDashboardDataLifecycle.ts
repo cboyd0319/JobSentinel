@@ -1,4 +1,4 @@
-/** Loads dashboard jobs, status, and search-preference context, and alerts on background results. */
+/** Loads dashboard jobs, status, and search-preference context, and refreshes them after each background search. */
 
 import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import { useToast } from "../../../shared/toast/useToast";
@@ -19,7 +19,6 @@ interface DashboardDataLifecycleOptions {
   jobs: Job[];
   setAnyJobSourceEnabled: Dispatch<SetStateAction<boolean | null>>;
   setAutoRefreshEnabled: (enabled: boolean) => void;
-  setAutoRefreshInterval: (minutes: number) => void;
   setError: Dispatch<SetStateAction<string | null>>;
   setJobs: Dispatch<SetStateAction<Job[]>>;
   setLoading: Dispatch<SetStateAction<boolean>>;
@@ -34,7 +33,6 @@ export function useDashboardDataLifecycle({
   jobs,
   setAnyJobSourceEnabled,
   setAutoRefreshEnabled,
-  setAutoRefreshInterval,
   setError,
   setJobs,
   setLoading,
@@ -77,7 +75,6 @@ export function useDashboardDataLifecycle({
         if (generation !== loadGeneration.current) return null;
         if (preferences?.autoRefresh) {
           setAutoRefreshEnabled(preferences.autoRefresh.enabled);
-          setAutoRefreshInterval(preferences.autoRefresh.interval_minutes || 30);
         }
         if (typeof preferences?.salaryFloorUsd === "number") {
           setSalaryFloorUsd(preferences.salaryFloorUsd);
@@ -102,7 +99,6 @@ export function useDashboardDataLifecycle({
   }, [
     setAnyJobSourceEnabled,
     setAutoRefreshEnabled,
-    setAutoRefreshInterval,
     setError,
     setJobs,
     setLoading,
@@ -126,7 +122,12 @@ export function useDashboardDataLifecycle({
       "jobs-updated",
       (event) => {
         const { jobs_new: newJobCount } = event.payload;
-        if (newJobCount > 0) {
+        // The scheduler has moved its next run, so the countdown needs fresh status.
+        invalidateCacheByCommand("get_scraping_status");
+        if (newJobCount === 0) {
+          void cachedInvoke<ScrapingStatus>("get_scraping_status", undefined, 10_000)
+            .then(setScrapingStatus, (error: unknown) => logError("Failed to refresh search status:", error));
+        } else {
           toast.success(
             "New jobs found!",
             `${newJobCount} new job${newJobCount > 1 ? "s" : ""} added`,
@@ -145,7 +146,7 @@ export function useDashboardDataLifecycle({
     return () => {
       void unlisten.then((stopListening) => stopListening());
     };
-  }, [fetchData, toast]);
+  }, [fetchData, setScrapingStatus, toast]);
 
   useEffect(() => {
     if (autoRefreshEnabled) return;

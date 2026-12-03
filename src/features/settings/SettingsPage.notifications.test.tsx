@@ -389,14 +389,11 @@ describe("Settings: notification safeguards", () => {
     ).toBeInTheDocument();
   });
 
-  it("keeps missing desktop sound settings quiet in Settings", async () => {
+  it("drops the retired desktop sound setting from older Settings", async () => {
     const user = userEvent.setup();
     const legacyConfig = makeConfig();
     legacyConfig.alerts.desktop.enabled = true;
-    const legacyDesktop = legacyConfig.alerts.desktop as Partial<
-      typeof legacyConfig.alerts.desktop
-    >;
-    delete legacyDesktop.play_sound;
+    Object.assign(legacyConfig.alerts.desktop, { play_sound: true });
     let savedConfig: ReturnType<typeof makeConfig> | null = null;
 
     mockInvoke.mockImplementation(async (cmd: string, args?: unknown) => {
@@ -421,8 +418,8 @@ describe("Settings: notification safeguards", () => {
     await user.click(screen.getByRole("tab", { name: "Sources & Alerts" }));
 
     expect(
-      screen.getByRole("checkbox", { name: "Play sound" }),
-    ).not.toBeChecked();
+      screen.queryByRole("checkbox", { name: "Play sound" }),
+    ).not.toBeInTheDocument();
 
     await user.click(
       screen.getByRole("checkbox", {
@@ -432,7 +429,8 @@ describe("Settings: notification safeguards", () => {
     await user.click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() => {
-      expect(savedConfig?.alerts.desktop.play_sound).toBe(false);
+      expect(savedConfig?.alerts.desktop.show_when_focused).toBe(true);
     });
+    expect(savedConfig?.alerts.desktop).not.toHaveProperty("play_sound");
   });
 });

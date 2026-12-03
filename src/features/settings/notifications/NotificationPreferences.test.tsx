@@ -148,10 +148,10 @@ describe("NotificationPreferences Component", () => {
           }),
         ).toBeInTheDocument();
         expect(
-          screen.getByRole("checkbox", {
+          screen.queryByRole("checkbox", {
             name: "Turn Greenhouse alert sound on or off",
           }),
-        ).not.toBeChecked();
+        ).not.toBeInTheDocument();
       });
     });
 

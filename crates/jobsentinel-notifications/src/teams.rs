@@ -8,10 +8,14 @@ use anyhow::{anyhow, Result};
 use jobsentinel_security::{validate_webhook_target, WebhookTarget};
 use serde_json::json;
 
-/// Validate Teams webhook URL format
-fn validate_webhook_url(url: &str) -> Result<()> {
+/// Validate a Teams webhook URL and report whether it is a Power Automate Workflows trigger.
+fn validate_webhook_url(url: &str) -> Result<bool> {
     validate_webhook_target(url, WebhookTarget::Teams)
-        .map(|_| ())
+        .map(|parsed| {
+            parsed
+                .host_str()
+                .is_some_and(|host| host.ends_with(".logic.azure.com"))
+        })
         .map_err(|_| anyhow!("Paste the full Teams connection link copied from Teams."))
 }
 
@@ -73,6 +77,84 @@ fn build_teams_payload(notification: &Notification) -> serde_json::Value {
     payload
 }
 
+/// Builds the Adaptive Card message envelope that Teams Workflows triggers render.
+fn build_teams_workflow_payload(notification: &Notification) -> serde_json::Value {
+    let job = &notification.job;
+    let match_percent = (notification.score.total * 100.0).round();
+
+    let mut card = json!({
+        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+        "type": "AdaptiveCard",
+        "version": "1.4",
+        "body": [
+            {
+                "type": "TextBlock",
+                "text": format!("High Match Job Alert ({}% Match)", match_percent),
+                "size": "Medium",
+                "weight": "Bolder",
+                "wrap": true
+            },
+            {
+                "type": "TextBlock",
+                "text": format!("**{}**", job.title),
+                "wrap": true
+            },
+            {
+                "type": "TextBlock",
+                "text": format!("{} • {}", job.company, job.source),
+                "isSubtle": true,
+                "wrap": true
+            },
+            {
+                "type": "FactSet",
+                "facts": [
+                    {
+                        "title": "Location:",
+                        "value": job.location.as_deref().unwrap_or("N/A")
+                    },
+                    {
+                        "title": "Salary:",
+                        "value": format_salary_range(job)
+                    },
+                    {
+                        "title": "Remote:",
+                        "value": if job.remote.unwrap_or(false) { "Yes" } else { "No" }
+                    },
+                    {
+                        "title": "Match Score:",
+                        "value": format!("{}%", match_percent)
+                    }
+                ]
+            },
+            {
+                "type": "TextBlock",
+                "text": format!("**Why this matches:**\n\n{}", LOCAL_MATCH_DETAILS_MESSAGE),
+                "wrap": true
+            }
+        ]
+    });
+
+    if let Some(href) = notification_job_href(&job.url) {
+        card["actions"] = json!([
+            {
+                "type": "Action.OpenUrl",
+                "title": "View Full Job Posting",
+                "url": href
+            }
+        ]);
+    }
+
+    json!({
+        "type": "message",
+        "attachments": [
+            {
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": card
+            }
+        ]
+    })
+}
+
 fn teams_theme_color(score: f64) -> &'static str {
     if score >= 0.9 {
         "00FF00"
@@ -85,13 +167,14 @@ fn teams_theme_color(score: f64) -> &'static str {
 
 /// Send Teams notification via webhook
 ///
-/// Uses the MessageCard format for compatibility with most Teams setups.
-/// Newer Adaptive Cards format could be added in the future.
+/// Workflows triggers receive an Adaptive Card; Office 365 connector links keep the MessageCard.
 pub async fn send_teams_notification(webhook_url: &str, notification: &Notification) -> Result<()> {
     // Validate webhook URL before sending
-    validate_webhook_url(webhook_url)?;
-
-    let payload = build_teams_payload(notification);
+    let payload = if validate_webhook_url(webhook_url)? {
+        build_teams_workflow_payload(notification)
+    } else {
+        build_teams_payload(notification)
+    };
 
     // Send POST request to Teams webhook with DNS/IP validation and pinned resolution.
     let response = jobsentinel_network::post_external_https_json(

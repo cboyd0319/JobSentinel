@@ -1,3 +1,5 @@
+/** Verifies career-profile lookup and first-run setup configuration conversion. */
+
 import { describe, it, expect } from "vitest";
 import {
   buildSetupConfigFromCareerProfile,
@@ -80,7 +82,6 @@ describe("career profile setup", () => {
       expect(config.location_preferences.cities).toEqual([]);
       expect(config.salary_floor_usd).toBe(profile.salaryFloor);
       expect(config.alerts.desktop.enabled).toBe(false);
-      expect(config.alerts.desktop.play_sound).toBe(false);
       expect(config.alerts.desktop.show_when_focused).toBe(false);
       expect(config.remoteok.enabled).toBe(false);
       expect(config.hn_hiring.enabled).toBe(false);

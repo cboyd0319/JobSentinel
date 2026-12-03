@@ -98,16 +98,6 @@ export default function Dashboard({
     onImportHandled?.();
   }, [openImportOnMount, onImportHandled]);
 
-  // Stable callback for data updates
-  const handleDataUpdate = useCallback(
-    (data: { jobs: Job[]; stats: Statistics; status: ScrapingStatus }) => {
-      setJobs(data.jobs);
-      setStatistics(data.stats);
-      setScrapingStatus(data.status);
-    },
-    [],
-  );
-
   // Extracted hooks
   const filters = useDashboardFilters(jobs);
   const {
@@ -130,21 +120,14 @@ export default function Dashboard({
       setStatistics,
     });
 
-  // Auto-refresh hook
-  const autoRefresh = useDashboardAutoRefresh({
-    searching,
-    showSettings,
-    jobs,
-    statistics,
-    onDataUpdate: handleDataUpdate,
-  });
-  const { setAutoRefreshEnabled, setAutoRefreshInterval } = autoRefresh;
+  // Countdown to the scheduler's next Auto-Search run
+  const autoRefresh = useDashboardAutoRefresh(scrapingStatus.next_scrape);
+  const { setAutoRefreshEnabled } = autoRefresh;
   const { fetchData, fetchDataRef } = useDashboardDataLifecycle({
     autoRefreshEnabled: autoRefresh.autoRefreshEnabled,
     jobs,
     setAnyJobSourceEnabled,
     setAutoRefreshEnabled,
-    setAutoRefreshInterval,
     setError,
     setJobs,
     setLoading,

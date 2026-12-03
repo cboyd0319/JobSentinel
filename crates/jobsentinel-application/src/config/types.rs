@@ -59,10 +59,6 @@ pub struct Config {
     #[serde(default = "super::defaults::default_immediate_threshold")]
     pub immediate_alert_threshold: f64,
 
-    /// Scraping interval in hours
-    #[serde(default = "super::defaults::default_scraping_interval")]
-    pub scraping_interval_hours: u64,
-
     /// Alert configuration
     pub alerts: AlertConfig,
 
@@ -219,7 +215,6 @@ impl Config {
             auto_refresh: AutoRefreshConfig::default(),
             bookmarklet_port: 4321,
             immediate_alert_threshold: 0.9,
-            scraping_interval_hours: 2,
             alerts: AlertConfig::default(),
             greenhouse_urls: vec![],
             lever_urls: vec![],

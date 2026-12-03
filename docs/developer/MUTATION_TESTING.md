@@ -314,19 +314,20 @@ cargo mutants -p jobsentinel-application --file crates/jobsentinel-application/s
 ### 2. Review Missed Mutants
 
 ```text
-MISSED crates/jobsentinel-application/src/config/validation.rs:156: replaced 168 with 169
-  in function validate, line: if self.scraping_interval_hours > 168
+MISSED crates/jobsentinel-application/src/config/validation.rs:46: replaced == with !=
+  in function validate_core_settings, line: if config.auto_refresh.enabled && config.auto_refresh.interval_minutes == 0
 ```
 
 ### 3. Add Missing Test
 
 ```rust
 #[test]
-fn test_scraping_interval_exactly_169_fails() {
+fn test_auto_search_interval_zero_fails() {
     let mut config = create_valid_config();
-    config.scraping_interval_hours = 169;
+    config.auto_refresh.enabled = true;
+    config.auto_refresh.interval_minutes = 0;
 
-    assert!(config.validate().is_err());
+    assert!(validate_config(&config).is_err());
 }
 ```
 
@@ -337,8 +338,8 @@ cargo mutants -p jobsentinel-application --file crates/jobsentinel-application/s
 ```
 
 ```text
-CAUGHT crates/jobsentinel-application/src/config/validation.rs:156: replaced 168 with 169
-  by test_scraping_interval_exactly_169_fails
+CAUGHT crates/jobsentinel-application/src/config/validation.rs:46: replaced == with !=
+  by test_auto_search_interval_zero_fails
 ```
 
 ---

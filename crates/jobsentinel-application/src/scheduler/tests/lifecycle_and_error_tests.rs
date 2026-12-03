@@ -8,9 +8,7 @@ use super::*;
 
 #[tokio::test]
 async fn test_scheduler_start_to_shutdown_transition() {
-    let mut config = create_test_config();
-    config.scraping_interval_hours = 24;
-    let config = Arc::new(config);
+    let config = Arc::new(create_test_config());
     let db = Db::connect_memory().await.unwrap();
     db.migrate().await.unwrap();
     let database = Arc::new(db);
@@ -341,9 +339,7 @@ async fn test_scraping_cycle_handles_all_score_ranges() {
 
 #[tokio::test]
 async fn test_scheduler_runs_multiple_cycles_before_shutdown() {
-    let mut config = create_test_config();
-    config.scraping_interval_hours = 0; // Immediate re-run
-    let config = Arc::new(config);
+    let config = Arc::new(create_test_config());
     let db = Db::connect_memory().await.unwrap();
     db.migrate().await.unwrap();
     let database = Arc::new(db);
@@ -374,7 +370,6 @@ async fn test_scheduler_runs_multiple_cycles_before_shutdown() {
 async fn test_complete_workflow_with_all_error_paths() {
     // Comprehensive test hitting multiple error paths
     let mut config = create_test_config();
-    config.scraping_interval_hours = 6;
     config.greenhouse_urls = vec!["https://boards.greenhouse.io/test".to_string()];
     config.lever_urls = vec!["https://jobs.lever.co/test".to_string()];
     config.title_allowlist = vec!["Engineer".to_string()];

@@ -1,3 +1,5 @@
+/** Drives the first-run setup wizard in the browser across viewports and checks layout and errors. */
+
 import { expect, test, type Page } from "@playwright/test";
 
 const MOCK_INVOKE_CONTROLS_KEY = "jobsentinel.mockInvokeControls.v1";
@@ -173,8 +175,6 @@ test.describe("Setup Wizard first-run flow", () => {
       await page.getByRole("radio", { name: /Widest search/ }).check();
       await page.getByRole("radio", { name: /Broad discovery/ }).check();
       await page.getByRole("checkbox", { name: /Desktop alerts/ }).check();
-      await expect(page.getByRole("checkbox", { name: /Quiet job-search mode/ })).toBeEnabled();
-      await page.getByRole("checkbox", { name: /Quiet job-search mode/ }).check();
 
       await expectNoHorizontalOverflow(page);
 

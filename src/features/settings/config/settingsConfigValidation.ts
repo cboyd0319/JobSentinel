@@ -194,7 +194,6 @@ export function isSettingsBackupConfig(value: unknown): value is Config {
     !!desktop &&
     hasBooleanField(desktop, "enabled") &&
     hasBooleanField(desktop, "show_when_focused") &&
-    hasBooleanField(desktop, "play_sound") &&
     !!linkedin &&
     hasBooleanField(linkedin, "enabled") &&
     hasStringField(linkedin, "query") &&

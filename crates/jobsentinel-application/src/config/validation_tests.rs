@@ -276,7 +276,8 @@ mod validation_tests {
         // Create multiple errors
         config.salary_floor_usd = -1000; // Error 1: negative salary
         config.immediate_alert_threshold = 5.0; // Error 2: threshold > 1.0
-        config.scraping_interval_hours = 0; // Error 3: interval < 1
+        config.auto_refresh.enabled = true;
+        config.auto_refresh.interval_minutes = 0; // Error 3: Auto-Search interval < 1
         config.title_allowlist.push("".to_string()); // Error 4: empty title
 
         let result = validate_config(&config);

@@ -270,10 +270,8 @@ Scrapers send requests through `send_external_http_text_with_retry` in
 ### 2. Fallback Values
 
 ```rust
-fn get_scraping_interval(&self) -> u64 {
-    self.config
-        .scraping_interval_hours
-        .unwrap_or(2) // Fallback to 2 hours
+fn auto_search_interval_minutes(&self) -> u64 {
+    u64::from(self.config.auto_refresh.interval_minutes).max(1) // Never below 1 minute
 }
 ```
 

@@ -111,7 +111,6 @@ export interface Config {
     desktop: {
       enabled: boolean;
       show_when_focused: boolean;
-      play_sound: boolean;
     };
   };
   linkedin: {
@@ -308,7 +307,6 @@ export function normalizeSettingsConfig(configData: Config): Config {
       desktop: {
         enabled: alerts.desktop?.enabled ?? true,
         show_when_focused: alerts.desktop?.show_when_focused ?? false,
-        play_sound: alerts.desktop?.play_sound ?? false,
       },
     },
     jobswithgpt_endpoint: configData.jobswithgpt_endpoint ?? "",

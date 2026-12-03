@@ -155,9 +155,7 @@ async fn test_scheduler_multiple_concurrent_cycles() {
 
 #[tokio::test]
 async fn test_scheduler_shutdown_during_cycle() {
-    let mut config = create_test_config();
-    config.scraping_interval_hours = 24; // Long interval
-    let config = Arc::new(config);
+    let config = Arc::new(create_test_config());
     let db = Db::connect_memory().await.unwrap();
     db.migrate().await.unwrap();
     let database = Arc::new(db);

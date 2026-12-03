@@ -1,3 +1,5 @@
+/** Mocks the notification-preference commands for browser development without a native backend. */
+
 import { getArg } from "../../mocks/handlers/commandHelpers";
 import type {
   NotificationPreferences,
@@ -61,7 +63,6 @@ export function normalizeMockNotificationPreferences(
     linkedin: {
       ...normalizeSourceNotificationConfig(source.linkedin, defaults.linkedin),
       enabled: false,
-      soundEnabled: false,
     },
     indeed: normalizeSourceNotificationConfig(source.indeed, defaults.indeed),
     greenhouse: normalizeSourceNotificationConfig(
@@ -103,11 +104,11 @@ export function normalizeMockNotificationPreferences(
 
 function getDefaultNotificationPreferences(): NotificationPreferences {
   return {
-    linkedin: { enabled: false, minScoreThreshold: 70, soundEnabled: false },
-    indeed: { enabled: true, minScoreThreshold: 70, soundEnabled: true },
-    greenhouse: { enabled: true, minScoreThreshold: 80, soundEnabled: true },
-    lever: { enabled: true, minScoreThreshold: 80, soundEnabled: true },
-    jobswithgpt: { enabled: true, minScoreThreshold: 75, soundEnabled: true },
+    linkedin: { enabled: false, minScoreThreshold: 70 },
+    indeed: { enabled: true, minScoreThreshold: 70 },
+    greenhouse: { enabled: true, minScoreThreshold: 80 },
+    lever: { enabled: true, minScoreThreshold: 80 },
+    jobswithgpt: { enabled: true, minScoreThreshold: 75 },
     global: {
       enabled: true,
       quietHoursStart: "22:00",
@@ -136,9 +137,6 @@ function normalizeSourceNotificationConfig(
       source.minScoreThreshold,
       fallback.minScoreThreshold,
     ),
-    soundEnabled: typeof source.soundEnabled === "boolean"
-      ? source.soundEnabled
-      : fallback.soundEnabled,
   };
 }
 
