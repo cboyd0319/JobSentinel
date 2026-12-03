@@ -5,7 +5,7 @@ sessions resumable and reviewable.
 
 ## Location
 
-- Active plans: `docs/plans/active/`
+- Active plan: the one `docs/plans/index.json` selects
 - Completed plans: `docs/plans/completed/`
 - Templates: `docs/plans/templates/`
 - Debt tracker: `docs/plans/tech-debt-tracker.md`

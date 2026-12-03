@@ -46,6 +46,10 @@ Last updated: 2026-12-02
 - Final full phases remain Stability → Performance → Security, in order, before publication.
 - Existing M11 and retrospective audit records remain partial, not current passes.
 - No final release phase or native VM test has passed.
+- Every reviewed scheduled-source policy is past its review window (Greenhouse and Lever
+  2026-09-11; RemoteOK, WeWorkRemotely and the Workbench 2026-08-18; Hacker News 2026-10-17),
+  so scheduled checks stop; USAJobs and JobsWithGPT still need review. Refresh the reviews
+  in the candidate before R1.
 - Windows 11 and Linux are planned for local ARM64 UTM guests under x86_64 translation.
   Their toolchains, cross-builds and isolated launchers are not yet established.
 - Exact macOS 26 and enforced 8 GiB proof remain open.

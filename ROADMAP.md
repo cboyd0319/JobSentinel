@@ -1,3 +1,5 @@
+<!-- Tracks the public product roadmap across the six JobSentinel design pillars. -->
+
 # JobSentinel Roadmap
 
 JobSentinel is an open-source, local-first job-search assistant for finding real,
@@ -168,7 +170,6 @@ Evaluation ideas:
 Planned:
 
 - Clear per-feature data-flow labels.
-- Local export, delete, and recovery workflows for sensitive job-search data.
 - Reviewable permissions for every external channel.
 - Continued source-specific security review before new integrations.
 
@@ -177,6 +178,8 @@ In progress:
 - Local SQLite storage for search data, saved jobs, applications, notes, and
   settings.
 - OS credential-store usage for secrets.
+- Encrypted backup, staged restore, readable export, and an offline recovery
+  screen, added in 3.0.0.
 - No telemetry by default.
 - Safe support reports and privacy-preserving feedback paths.
 

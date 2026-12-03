@@ -1,3 +1,5 @@
+<!-- Explains how to write and run JobSentinel tests and verification commands. -->
+
 # Testing Guide
 
 Complete guide to testing in JobSentinel.
@@ -336,16 +338,6 @@ fn test_invalid_webhook_url_fails() {
 
 ## Test Coverage
 
-### Current Coverage Summary
-
-As of the latest test suite addition:
-
-- **Config validation**: 100% of validation rules tested
-- **Database operations**: All CRUD operations + edge cases
-- **Slack notifications**: Webhook validation + message formatting
-- **Tauri commands**: All RPC endpoints tested
-- **Scraper hashing**: Comprehensive hash computation tests
-
 ### Checking Coverage (Manual)
 
 Run tests with coverage flags:
@@ -360,16 +352,9 @@ cargo tarpaulin --out Html --output-dir coverage
 
 Open `coverage/index.html` to view detailed coverage.
 
-### Coverage Goals
-
-| Category            | Target | Status         |
-| ------------------- | ------ | -------------- |
-| Core business logic | 90%+   | Achieved       |
-| Database layer      | 85%+   | Achieved       |
-| Configuration       | 100%   | Achieved       |
-| Tauri commands      | 80%+   | Achieved       |
-| Scrapers            | 70%+   | In progress    |
-| Platform-specific   | 60%+   | Achieved       |
+Coverage percentages are diagnostic, not repository pass thresholds. No current
+coverage measurement is recorded, so don't claim a percentage without fresh
+command output.
 
 ---
 

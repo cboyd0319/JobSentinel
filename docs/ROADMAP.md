@@ -41,8 +41,8 @@ current maintained surface at the time of the latest docs sweep.
 | ---- | ------------- |
 | Desktop app | Tauri 2, React 19, TypeScript, Rust 2021 |
 | Storage | Local SQLite with SQLx offline mode |
-| Source monitoring | 12 scheduled source adapters plus user-opened search links |
-| Source status | 15 source-status checks with plain help output |
+| Source monitoring | 7 scheduled source adapters that stop when their source review is missing or expired, plus user-opened search links |
+| Source status | 14 source-status checks, 7 of them locally skipped for restricted sources, with plain help output |
 | Backend surface | 264 registered Tauri commands |
 | Privacy posture | Local-first, no telemetry, external channels user-configured |
 | External AI posture | Optional, disabled by default, routed through `src/shared/externalAi/` |
@@ -126,11 +126,11 @@ Current recurring themes:
 
 ## Optional local ML
 
-The `embedded-ml` Cargo feature is optional and local-only. It is not required
-for core workflows. When enabled by a developer build, it can use local model
-files for semantic matching experiments and should fall back to deterministic
-matching when unavailable. Settings includes **Local Match Check** so users can
-see the current local matching mode without sending resume or job text anywhere.
+The desktop build enables the local-only `embedded-ml` Cargo feature. Core
+workflows don't need a model: setup is optional, and matching falls back to
+deterministic local matching when governed model files are missing or fail
+verification. Settings includes **Local Match Check** so users can see the
+current local matching mode without sending resume or job text anywhere.
 
 Do not confuse embedded local ML with external AI. External AI remains disabled
 by default and gateway-bound.
