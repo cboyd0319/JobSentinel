@@ -243,7 +243,7 @@
     "Every reviewed scheduled-source policy is past its review window. A drafted review of current terms for all 12 sources awaits human sign-off; it recommends changes for Greenhouse, RemoteOK, USAJobs and SimplyHired and not renewing We Work Remotely, JobsWithGPT and Glassdoor until their terms can be read. No review date was changed.",
     "File-description backfill for about 1,258 unchanged files remains Milestone 13 work.",
     "The user_skills proficiency CHECK admits any text, and the manual skill form relies on that to save plain-language labels.",
-    "Teams card text and the MessageCard put scraped job titles into markdown without escaping; how Teams treats escapes in Adaptive Card text was not verified.",
-    "Migration 37 folds only ASCII case (SQLite NOCASE) while the form lowercases all letters; the old case-sensitive UNIQUE constraint remains alongside the new index."
+    "Teams card text and the MessageCard put scraped job titles into markdown without escaping. Microsoft documents markdown in both formats but no escape syntax or switch to disable it, so a fix needs a check against a real Teams workspace.",
+    "Migration 37 folds only ASCII case (SQLite NOCASE), and the form's duplicate check now folds the same way; the old case-sensitive UNIQUE constraint remains alongside the new index."
   ]
 }

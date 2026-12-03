@@ -38,6 +38,9 @@ import {
   type ScreeningAnswersFormProps,
 } from "./screeningAnswersModel";
 
+// Matches SQLite NOCASE, which the saved-answer unique index uses: only A-Z fold.
+const foldAsciiCase = (text: string) => text.replace(/[A-Z]/g, (c) => c.toLowerCase());
+
 export const ScreeningAnswersForm = memo(function ScreeningAnswersForm({ onSaved }: ScreeningAnswersFormProps) {
   const [answers, setAnswers] = useState<ScreeningAnswer[]>([]);
   const [loading, setLoading] = useState(true);
@@ -132,7 +135,7 @@ export const ScreeningAnswersForm = memo(function ScreeningAnswersForm({ onSaved
       answerType,
       notes: notes.trim() || null,
     };
-    if (editingId && answers.some((a) => a.id !== editingId && a.questionPattern.toLowerCase() === fields.questionPattern.toLowerCase())) {
+    if (editingId && answers.some((a) => a.id !== editingId && foldAsciiCase(a.questionPattern) === foldAsciiCase(fields.questionPattern))) {
       setFormErrors({ pattern: "An answer for that wording already exists." });
       return;
     }
