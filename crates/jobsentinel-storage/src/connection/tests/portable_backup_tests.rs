@@ -237,6 +237,44 @@ async fn cancelling_backup_does_not_publish_and_is_reconciled_on_startup() {
 }
 
 #[tokio::test]
+async fn destination_created_during_backup_is_kept_and_temporary_is_removed() {
+    let temp_dir = tempfile::tempdir().unwrap();
+    let database = database_with_private_rows(&temp_dir.path().join("jobs.db")).await;
+    let backup_path = temp_dir.path().join("raced.db");
+    let ready = std::sync::Arc::new(tokio::sync::Notify::new());
+    let resume = std::sync::Arc::new(tokio::sync::Notify::new());
+    let barrier = (
+        std::sync::Arc::clone(&ready),
+        std::sync::Arc::clone(&resume),
+    );
+    let backup = crate::connection::portable_backup::BACKUP_READY.scope(
+        barrier,
+        database.create_portable_backup(&backup_path, BACKUP_PASSPHRASE),
+    );
+    let race = async {
+        ready.notified().await;
+        std::fs::write(&backup_path, b"keep me").unwrap();
+        resume.notify_one();
+    };
+
+    let (result, ()) = tokio::join!(backup, race);
+
+    assert!(result.is_err());
+    assert_eq!(std::fs::read(&backup_path).unwrap(), b"keep me");
+    let leftovers: Vec<_> = std::fs::read_dir(temp_dir.path())
+        .unwrap()
+        .flatten()
+        .filter(|entry| {
+            entry
+                .file_name()
+                .to_string_lossy()
+                .starts_with(".jobsentinel_portable_backup_")
+        })
+        .collect();
+    assert!(leftovers.is_empty());
+}
+
+#[tokio::test]
 async fn portable_backup_refuses_newer_metadata_before_restore() {
     let temp_dir = tempfile::tempdir().unwrap();
     let database = database_with_private_rows(&temp_dir.path().join("jobs.db")).await;
