@@ -76,6 +76,22 @@ test("artifact checks reject unexpected root entries and local artifacts", () =>
   });
 });
 
+test("artifact checks skip gitignored generated output but not unignored bloat", () => {
+  withGitFixture((root) => {
+    writeFixtureFile(root, ".git/info/exclude", "/dist\n/storybook-static\n/test-results/\n");
+    writeFixtureFile(root, "package.json", "{}\n");
+    writeFixtureFile(root, "dist/bundle.js", "generated\n");
+    writeFixtureFile(root, "storybook-static/index.html", "generated\n");
+    writeFixtureFile(root, "test-results/run.log", "generated\n");
+    writeFixtureFile(root, "src/test-results/stray.js", "generated\n");
+
+    assert.deepEqual(collectUnexpectedRootEntries(root), []);
+    assert.deepEqual(collectFilesystemBloat(root), [
+      "src/test-results/ is a disposable local artifact",
+    ]);
+  });
+});
+
 test("artifact checks preserve local agent metadata directories", () => {
   withGitFixture((root) => {
     writeFixtureFile(root, "package.json", "{}\n");

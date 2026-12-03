@@ -1,3 +1,5 @@
+<!-- Explains how JobSentinel Rust code chooses error types, logs failures, and shows safe user-facing errors. -->
+
 # Error Handling Guide
 
 **Comprehensive error handling strategy for JobSentinel**
@@ -35,157 +37,37 @@ JobSentinel treats errors as first-class citizens:
 **Use for**: Module-specific errors with rich context, user-friendly messages,
 and safe display output for logs or stored health rows.
 
-**ScraperError Example:**
-
-```rust
-use crate::core::url_security::sanitize_url_for_logging;
-use std::fmt;
-
-#[derive(Debug)]
-pub enum ScraperError {
-    HttpRequest {
-        url: String,
-        source: reqwest::Error,
-    },
-
-    HttpStatus {
-        status: u16,
-        url: String,
-        message: String,
-    },
-
-    RateLimit { scraper: String, message: String },
-
-    ParseError {
-        format: String, // "HTML", "JSON", "XML"
-        url: String,
-        source: Box<dyn std::error::Error + Send + Sync>,
-    },
-
-    CaptchaDetected { url: String },
-}
-
-impl fmt::Display for ScraperError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::HttpRequest { url, source } => {
-                write!(
-                    f,
-                    "HTTP request failed for {}: {}",
-                    Self::sanitize_url(url),
-                    source
-                )
-            }
-            Self::HttpStatus { status, url, message } => {
-                write!(f, "HTTP {status} from {}: {message}", Self::sanitize_url(url))
-            }
-            Self::RateLimit { scraper, message } => {
-                write!(f, "Rate limit exceeded for {scraper}: {message}")
-            }
-            Self::ParseError { format, url, source } => {
-                write!(
-                    f,
-                    "Failed to parse {} from {}: {}",
-                    format,
-                    Self::sanitize_url(url),
-                    source
-                )
-            }
-            Self::CaptchaDetected { url } => {
-                write!(
-                    f,
-                    "CAPTCHA detected on {} - manual intervention required",
-                    Self::sanitize_url(url)
-                )
-            }
-        }
-    }
-}
-
-impl std::error::Error for ScraperError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        match self {
-            Self::HttpRequest { source, .. } => Some(source),
-            Self::ParseError { source, .. } => Some(source.as_ref()),
-            _ => None,
-        }
-    }
-}
-
-impl ScraperError {
-    /// Create an HTTP request error with context
-    pub fn http_request(url: impl Into<String>, source: reqwest::Error) -> Self {
-        Self::HttpRequest {
-            url: url.into(),
-            source,
-        }
-    }
-
-    /// Check if this is a transient error that can be retried
-    #[must_use]
-    pub fn is_retryable(&self) -> bool {
-        match self {
-            Self::HttpStatus { status, .. } => (*status >= 500 && *status < 600) || *status == 429,
-            Self::Timeout { .. } | Self::Network { .. } => true,
-            _ => false,
-        }
-    }
-
-    /// Get a user-friendly error message (safe to show in UI)
-    #[must_use]
-    pub fn user_message(&self) -> String {
-        match self {
-            Self::HttpRequest { url, .. } => {
-                format!("Failed to connect to {}", Self::sanitize_url(url))
-            }
-            Self::RateLimit { scraper, .. } => {
-                format!("Rate limit reached for {}. Please try again later.", scraper)
-            }
-            Self::CaptchaDetected { .. } => {
-                "CAPTCHA detected. Please complete the challenge in your browser.".to_string()
-            }
-            _ => self.to_string(),
-        }
-    }
-
-    /// Sanitize URL for display (remove sensitive URL parts)
-    fn sanitize_url(url: &str) -> String {
-        sanitize_url_for_logging(url)
-    }
-}
-```
+**Reference:** `ScraperError` in `crates/jobsentinel-sources/src/scrapers/error.rs`.
+Each variant carries context fields, `Display` routes URLs through
+`sanitize_url_for_logging`, and constructors such as `ScraperError::http_status`,
+`ScraperError::parse`, and `ScraperError::from_external` build it.
 
 **Benefits:**
 
 - Type-safe error handling with rich context
 - Explicit display and source chaining where sensitive fields need sanitizing
-- User-friendly messages with `.user_message()`
-- Retryability detection with `.is_retryable()`
 - URL sanitization to prevent information leakage
 - Pattern matching support
-
-**Other Domain-Specific Errors:**
-
-- `AutomationError` - Browser automation errors
-- `ConfigError` - Configuration validation errors
 
 ### 2. `thiserror` - Library Errors (Legacy Pattern)
 
 **Use for**: Simple library errors (being phased out in favor of domain-specific errors)
 
+From `crates/jobsentinel-sources/src/job_page/types.rs`:
+
 ```rust
 use thiserror::Error;
 
-#[derive(Error, Debug)]
-pub enum ScraperError {
-    #[error("HTTP request failed: {0}")]
-    HttpError(#[from] reqwest::Error),
+#[derive(Debug, Error)]
+pub enum JobPageParseError {
+    #[error("No Schema.org JobPosting data found at URL")]
+    NoSchemaOrgData,
 
-    #[error("Failed to parse HTML")]
-    ParseError,
+    #[error("Multiple JobPosting objects found")]
+    MultipleJobPostings(usize),
 
-    #[error("Rate limit exceeded: retry after {0}s")]
-    RateLimited(u64),
+    #[error("HTML parsing failed")]
+    HtmlParseError(String),
 }
 ```
 
@@ -252,7 +134,7 @@ impl Config {
 
 | Situation | Use | Example |
 |-----------|-----|---------|
-| Library with specific errors | Domain-specific error enum | `ScraperError`, `AutomationError` |
+| Library with specific errors | Domain-specific error enum | `ScraperError` |
 | Application logic | `anyhow` | Scheduler, command handlers |
 | Public API boundaries | `Box<dyn Error>` | Config loading, Tauri commands |
 | Cannot fail | Return value directly | Pure computation |
@@ -263,8 +145,7 @@ Use this sequence:
 
 1. Library code that others will use: define a domain-specific error enum.
 2. Domain error enum: include context fields, controlled `Display` output,
-   `.user_message()` for user-facing text, `.is_retryable()` when relevant, and URL or
-   sensitive-data sanitization.
+   and URL or sensitive-data sanitization.
 3. Application code: use `anyhow::Result` with `.context()`.
 4. Public API boundary: use `Box<dyn Error>` only where the caller needs a generic
    error type.
@@ -345,41 +226,12 @@ match dangerous_operation().await {
 
 ## User-Facing Errors
 
-### Converting Technical Errors to User-Friendly Messages
-
-```rust
-#[tauri::command]
-pub async fn search_jobs(state: State<'_, AppState>) -> Result<Value, String> {
-    match scheduler.run_scraping_cycle().await {
-        Ok(result) => {
-            Ok(serde_json::json!({
-                "success": true,
-                "jobs_found": result.jobs_found,
-            }))
-        }
-        Err(e) => {
-            tracing::error!("Search failed: {:#}", e);
-
-            // Use domain-specific error's user-friendly message
-            let user_msg = if let Some(scraper_err) = e.downcast_ref::<ScraperError>() {
-                scraper_err.user_message()
-            } else {
-                "JobSentinel ran into a problem. Please try again.".to_string()
-            };
-
-            Err(user_msg)
-        }
-    }
-}
-```
-
 **Security Considerations:**
 
 - URL sanitization removes credentials, query parameters, and fragments before
   error display or logging
 - Error messages never expose internal paths or secrets
 - Stack traces logged but not shown to users
-- `.user_message()` provides safe, user-friendly text
 
 ### Error Message Guidelines
 
@@ -410,57 +262,12 @@ pub async fn search_jobs(state: State<'_, AppState>) -> Result<Value, String> {
 
 ## Error Recovery Strategies
 
-### 1. Retry with Exponential Backoff
+### 1. Retry Transient Network Failures
 
-```rust
-use backoff::{ExponentialBackoff, retry};
+Scrapers send requests through `send_external_http_text_with_retry` in
+`crates/jobsentinel-network/src/external_request.rs`, which owns retry policy.
 
-let result = retry(ExponentialBackoff::default(), || async {
-    scrape_company(company)
-        .await
-        .map_err(|e| {
-            if is_rate_limit_error(&e) {
-                backoff::Error::transient(e) // Retry
-            } else {
-                backoff::Error::permanent(e) // Don't retry
-            }
-        })
-}).await?;
-```
-
-### 2. Circuit Breaker
-
-```rust
-struct CircuitBreaker {
-    failures: AtomicUsize,
-    threshold: usize,
-    open_until: Mutex<Option<Instant>>,
-}
-
-impl CircuitBreaker {
-    async fn call<F, T>(&self, f: F) -> Result<T>
-    where
-        F: Future<Output = Result<T>>,
-    {
-        if self.is_open() {
-            return Err(anyhow!("Circuit breaker is open"));
-        }
-
-        match f.await {
-            Ok(v) => {
-                self.on_success();
-                Ok(v)
-            }
-            Err(e) => {
-                self.on_failure();
-                Err(e)
-            }
-        }
-    }
-}
-```
-
-### 3. Fallback Values
+### 2. Fallback Values
 
 ```rust
 fn get_scraping_interval(&self) -> u64 {
@@ -470,7 +277,7 @@ fn get_scraping_interval(&self) -> u64 {
 }
 ```
 
-### 4. Partial Success
+### 3. Partial Success
 
 ```rust
 pub struct ScrapingResult {
@@ -530,8 +337,6 @@ fn test_error_message_quality() {
 
 - Use appropriate error types (domain-specific `thiserror` vs `anyhow`)
 - Add context to errors (`.context()` or structured fields)
-- Provide `.user_message()` methods for user-facing errors
-- Implement `.is_retryable()` for network errors
 - Sanitize URLs and sensitive data in error messages and logs
 - Log errors with structured fields
 - Provide user-friendly error messages

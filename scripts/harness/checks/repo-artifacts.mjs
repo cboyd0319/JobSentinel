@@ -131,6 +131,19 @@ function isForbiddenFileName(name) {
   return forbiddenFileExtensions.has(extname(name));
 }
 
+// Gitignored output, such as what verify:full builds, is local; tracked and unignored bloat is still judged.
+function listIgnoredPaths(root) {
+  return new Set(
+    execFileSync("git", ["ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory"], {
+      cwd: root,
+      encoding: "utf8",
+    })
+      .split("\0")
+      .filter(Boolean)
+      .map((path) => normalizeRepoPath(path).replace(/\/$/, "")),
+  );
+}
+
 function isForbiddenEmptyDirectory(path) {
   return /^(?:docs|examples|profiles|scripts|src|tests)\//.test(path) ||
     path.startsWith("src-tauri/src/");
@@ -149,10 +162,11 @@ export function collectUnexpectedRootEntries(root) {
     return ["scripts/harness/contracts/repository-structure.json does not provide the root allowlist"];
   }
 
+  const ignored = listIgnoredPaths(root);
   for (const entry of readdirSync(root, { withFileTypes: true })) {
     const rel = normalizeRepoPath(entry.name);
 
-    if (ignoredTraversalPaths.has(rel) || rel === ".git" || rel === "node_modules") {
+    if (ignoredTraversalPaths.has(rel) || ignored.has(rel) || rel === ".git" || rel === "node_modules") {
       continue;
     }
 
@@ -164,14 +178,14 @@ export function collectUnexpectedRootEntries(root) {
   return violations;
 }
 
-export function collectFilesystemBloat(root, dir = root) {
+export function collectFilesystemBloat(root, dir = root, ignored = listIgnoredPaths(root)) {
   const violations = [];
 
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const fullPath = join(dir, entry.name);
     const rel = normalizeRepoPath(relative(root, fullPath));
 
-    if (shouldSkipTraversal(rel)) {
+    if (shouldSkipTraversal(rel) || ignored.has(rel)) {
       continue;
     }
 
@@ -186,7 +200,7 @@ export function collectFilesystemBloat(root, dir = root) {
         continue;
       }
 
-      violations.push(...collectFilesystemBloat(root, fullPath));
+      violations.push(...collectFilesystemBloat(root, fullPath, ignored));
       continue;
     }
 

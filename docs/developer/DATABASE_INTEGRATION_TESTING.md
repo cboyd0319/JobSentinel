@@ -1,3 +1,5 @@
+<!-- Explains SQLite integration test setup, migration checks, and concurrent write coverage. -->
+
 # Database Integration Testing
 
 This guide owns SQLite integration setup, migrations, constraints, and
@@ -75,24 +77,6 @@ async fn test_migrations_are_idempotent() {
     db2.migrate().await.unwrap(); // Should not fail
 
     assert!(db2.get_statistics().await.is_ok());
-}
-```
-
-### Testing Schema Constraints
-
-Verify foreign keys, unique constraints work:
-
-```rust
-#[tokio::test]
-async fn test_foreign_key_constraint() {
-    let (db, _) = setup_test_db().await;
-
-    let job = create_test_job("hash1", "Test Job", "Company");
-    let job_id = db.upsert_job(&job).await.unwrap();
-
-    // Constraint should prevent orphaned records
-    let result = db.query_raw("DELETE FROM jobs WHERE id = ?").await;
-    assert!(result.is_ok());
 }
 ```
 

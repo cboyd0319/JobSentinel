@@ -49,7 +49,6 @@ or focused test for the owner.
 | Credential handling | Keyring behavior check and no plaintext path |
 | External network destination | Privacy docs update and explicit user configuration |
 | Browser automation | Human-in-the-loop submit behavior preserved |
-| Browser extension manifest | least-privilege manifest review and no broad host permissions |
 | Scraper behavior | Rate limit and error handling tests |
 
 ## Full Local Gate

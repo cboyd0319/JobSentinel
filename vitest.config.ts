@@ -1,3 +1,5 @@
+// Configures Vitest unit tests, the jsdom environment, and coverage reporting.
+
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import packageJson from "./package.json";
@@ -19,7 +21,6 @@ export default defineConfig({
         "node_modules/",
         "src/test-support/",
         "src-tauri/",
-        "e2e/",
       ],
     },
   },

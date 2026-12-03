@@ -70,7 +70,7 @@ export function classifyVerificationPath(inputPath) {
     "CLAUDE.md", "CODE_OF_CONDUCT.md", "LICENSE", "PRIVACY.md",
     "README.md", "RESPONSIBLE_AI.md", "ROADMAP.md", "SECURITY.md", "clippy.toml", "deny.toml",
     "eslint.config.js", "index.html", "init.ps1", "init.sh",
-    "package-lock.json", "package.json", "playwright.config.ts", "postcss.config.js",
+    "package-lock.json", "package.json", "playwright.config.ts",
     "rust-toolchain.toml", "tailwind.config.js", "tsconfig.json", "tsconfig.node.json",
     "vite.config.ts", "vitest.config.ts",
   ]).has(path);

@@ -24,7 +24,6 @@ export const requiredMatrixEntries = [
   ["credential handling", "Credential handling", "Keyring behavior check and no plaintext path"],
   ["external network destination", "External network destination", "Privacy docs update and explicit user configuration"],
   ["browser automation", "Browser automation", "Human-in-the-loop submit behavior preserved"],
-  ["browser extension manifest", "Browser extension manifest", "least-privilege manifest review", "no broad host permissions"],
   ["scraper behavior", "Scraper behavior", "Rate limit and error handling tests"],
 ].map(([label, ...phrases]) => ({ label, phrases }));
 

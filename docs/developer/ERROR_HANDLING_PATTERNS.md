@@ -1,3 +1,5 @@
+<!-- Shows Rust error handling patterns for validation, scraper requests, partial results, cleanup, and context. -->
+
 # Error Handling Patterns
 
 Use these implementation patterns after choosing the error type and boundary described in [Error Handling Guide](ERROR_HANDLING.md).
@@ -28,44 +30,39 @@ fn validate(&self) -> Result<(), Box<dyn std::error::Error>> {
 
 ### Pattern 2: Network Errors with Retry and Structured Errors
 
+From `crates/jobsentinel-sources/src/scrapers/remoteok.rs`:
+
 ```rust
-async fn scrape_company(&self, company: &Company) -> Result<Vec<Job>, ScraperError> {
-    let url = &company.url;
+async fn fetch_jobs(&self) -> ScraperResult {
+    self.rate_limiter
+        .acquire_paced("remoteok", self.request_limit_per_hour)
+        .await?;
 
-    // Make HTTP request with structured error handling
-    let response = self.client
-        .get(url)
-        .send()
+    let url = "https://remoteok.com/api";
+
+    let response = send_external_http_text_with_retry(Self::request(url))
         .await
-        .map_err(|e| ScraperError::http_request(url, e))?;
+        .map_err(|error| ScraperError::from_external("remoteok", error))?;
 
-    // Check status with structured error
-    if !response.status().is_success() {
+    if !(200..300).contains(&response.status) {
         return Err(ScraperError::http_status(
-            response.status().as_u16(),
+            response.status,
             url,
-            "Failed to fetch jobs"
+            format!("RemoteOK API failed: {}", response.status),
         ));
     }
 
-    // Parse response with error context
-    let html = response.text()
-        .await
-        .map_err(|e| ScraperError::http_request(url, e))?;
-
-    // Parse jobs with structured errors
-    parse_jobs(&html, url)
-        .map_err(|e| ScraperError::parse("HTML", url, e))
+    let json: serde_json::Value = ScraperError::parse_json(url, &response.body)?;
+    // ...
 }
 ```
 
 **Pattern:**
 
-- Use domain-specific errors with rich context
-- Retry transient errors (`.is_retryable()`)
-- Fail fast on permanent errors (404, 401)
-- Sanitize URLs in error messages
-- Log retry attempts
+- Wait for the source's paced request window before each request
+- Let the shared external transport retry transient failures
+- Map transport, status, and parse failures to `ScraperError` constructors
+- Rely on `ScraperError` display output to sanitize URLs
 
 ### Pattern 3: Graceful Degradation with Structured Errors
 
@@ -88,8 +85,6 @@ pub async fn scrape(&self) -> Result<Vec<Job>, ScraperError> {
                 tracing::warn!(
                     company = %company.name,
                     error = %e,
-                    user_message = %e.user_message(),
-                    retryable = e.is_retryable(),
                     "Failed to scrape company"
                 );
                 errors.push((company.name.clone(), e));
@@ -111,8 +106,6 @@ pub async fn scrape(&self) -> Result<Vec<Job>, ScraperError> {
 **Pattern:**
 
 - Log errors with structured fields
-- Use `.user_message()` for user-friendly logging
-- Check `.is_retryable()` for retry logic
 - Return partial results
 - Don't let one failure stop everything
 
