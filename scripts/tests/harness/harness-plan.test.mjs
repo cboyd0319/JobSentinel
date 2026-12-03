@@ -1,5 +1,8 @@
 // Verifies harness plan routing from changed paths to verification commands.
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 
 import { collectChangedFiles, formatHarnessPlan, summarizeHarnessPlan } from "../../harness/plan.mjs";
@@ -42,6 +45,21 @@ test("routes every previously bypassed harness and configuration path", () => {
   assert.equal(plan.workflowFlags.rust, true);
   assert.equal(plan.workflowFlags.security, true);
   assert.equal(plan.workflowFlags.e2e, true);
+});
+
+test("Rust sources with checked SQLx query macros select the SQLx metadata lint", () => {
+  const root = mkdtempSync(join(tmpdir(), "jobsentinel-plan-sqlx-"));
+  try {
+    mkdirSync(join(root, "crates/store/src"), { recursive: true });
+    writeFileSync(join(root, "crates/store/src/query.rs"), 'sqlx::query_as!(Row, "SELECT 1")\n', "utf8");
+    writeFileSync(join(root, "crates/store/src/plain.rs"), "fn main() {}\n", "utf8");
+    const routed = summarizeHarnessPlan(root, { changedFiles: ["crates/store/src/query.rs", "crates/store/src/deleted.rs"] });
+    assert.deepEqual(routed.commands.find((entry) => entry.command === "npm run lint:sqlx")?.paths, ["crates/store/src/query.rs"]);
+    const plain = summarizeHarnessPlan(root, { changedFiles: ["crates/store/src/plain.rs"] });
+    assert.ok(!commandsFor(plain).includes("npm run lint:sqlx"));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("unknown paths fail closed to the full lane", () => {

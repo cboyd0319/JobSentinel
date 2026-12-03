@@ -1,3 +1,4 @@
+// Detects drift in path-keyed source boundaries such as LinkedIn automation, deep links, and product copy.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -22,7 +23,6 @@ const linkedInAutomationBoundaryPaths = new Set([
 ]);
 
 const linkedInNotificationBoundaryPaths = new Set([
-  "src/features/settings/notifications/notificationPreferencesStore.ts",
   "src/features/settings/notifications/NotificationPreferences.tsx",
   "src/dev-runtime/mocks/handlers.ts",
   "src/dev-runtime/features/settings/notificationCommands.ts",

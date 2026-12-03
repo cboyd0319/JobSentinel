@@ -72,6 +72,12 @@ function mergeRepeatedCommands(commands) {
   return [...merged.values()];
 }
 
+// Checked query macros compile against offline metadata, so editing one can stale .sqlx/ without touching it.
+function hasSqlxQueryMacro(root, path) {
+  if (!/^(?:crates|src-tauri)\/.+\.rs$/.test(path) || !existsSync(resolve(root, path))) return false;
+  return /\bquery(?:_as|_scalar)?!\(/.test(readFileSync(resolve(root, path), "utf8"));
+}
+
 export function summarizeHarnessPlan(root = defaultRoot, options = {}) {
   const changedFiles = (options.changedFiles ?? collectChangedFiles(root, options)).map(normalizeRepoPath).filter(Boolean).sort();
   const classifications = changedFiles.map(classifyVerificationPath);
@@ -117,9 +123,8 @@ export function summarizeHarnessPlan(root = defaultRoot, options = {}) {
   }
   if (pathsWith("rust").length) {
     commands.push(command("npm run lint:architecture", "Workspace ownership or Rust source changed.", pathsWith("rust")));
-    if (pathsWith("rust").some((path) => path.startsWith(".sqlx/") || path.includes("/migrations/"))) {
-      commands.push(command("npm run lint:sqlx", "SQLx metadata or migrations changed.", pathsWith("rust")));
-    }
+    const sqlxPaths = pathsWith("rust").filter((path) => path.startsWith(".sqlx/") || path.includes("/migrations/") || hasSqlxQueryMacro(root, path));
+    if (sqlxPaths.length) commands.push(command("npm run lint:sqlx", "SQLx metadata, migrations, or checked query macros changed.", sqlxPaths));
     commands.push(command("npm run verify:rust", "Rust workspace behavior may have changed.", pathsWith("rust")));
   }
   if (pathsWith("security").length) commands.push(command("npm run lint:security", "Security-sensitive ownership changed.", pathsWith("security")));

@@ -15,26 +15,6 @@ function isProductionTypeScriptSource(path) {
   );
 }
 
-export function hasStaleNotificationPreferenceSyncWrapper(root, path) {
-  if (
-    path !==
-    "src/features/settings/notifications/notificationPreferencesStore.ts"
-  ) {
-    return false;
-  }
-
-  const text = readFileSync(join(root, path), "utf8");
-  return (
-    /export function loadNotificationPreferences\(\): NotificationPreferences/.test(
-      text,
-    ) ||
-    /export function saveNotificationPreferences\(_?prefs: NotificationPreferences\): boolean/.test(
-      text,
-    ) ||
-    /@deprecated Use saveNotificationPreferencesAsync instead/.test(text)
-  );
-}
-
 export function importSpecifiers(root, path) {
   const text = readFileSync(join(root, path), "utf8");
   const specifiers = [];

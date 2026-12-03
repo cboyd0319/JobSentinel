@@ -52,10 +52,7 @@ import {
   hasStaleXssSecurityDocs,
   hasUnsafeCredentialConfigCompatibility,
 } from "../../harness/checks/security-docs.mjs";
-import {
-  hasStaleNotificationPreferenceSyncWrapper,
-  hasUnreferencedBarrelModule,
-} from "../../harness/checks/source-structure.mjs";
+import { hasUnreferencedBarrelModule } from "../../harness/checks/source-structure.mjs";
 import {
   hasBackendScoringReasonGlyphMarkers,
   hasDatabaseLogEmojiMarkers,
@@ -79,10 +76,6 @@ import {
 } from "../../harness/checks/source-quality.mjs";
 
 const repositoryPolicies = [
-  [
-    hasStaleNotificationPreferenceSyncWrapper,
-    "remove stale notification preference sync wrapper",
-  ],
   [hasUnreferencedBarrelModule, "remove unreferenced barrel module"],
   [hasRawSalaryCommandLogging, "remove raw salary command logging"],
   [

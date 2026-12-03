@@ -74,6 +74,10 @@
         "b064f39"
       ],
       "result": "Windows npm spawning uses the existing cmd.exe helper; every lint script must be reachable from verify:full; stale sensor targets fail; the planner routes privacy, language, duplication, test-quality, invoke, action and dependency checks; passing features cannot be reopened against HEAD; lint:bloat sees untracked files; CI trigger detection parses YAML."
+    },
+    {
+      "area": "Harness follow-up",
+      "result": "Removed a sensor and boundary entry that targeted a deleted notification store, and the planner now routes lint:sqlx when a changed Rust file contains a checked query macro."
     }
   ],
   "corrected_claims": [
@@ -96,7 +100,7 @@
       "caveat": "Recorded per commit; not repeated here."
     }
   ],
-  "review": "Seven scoped adversarial reviewers (M0/M1, M2/M3 storage, M3 privacy, M4, M5, M6, state machines) and one harness reviewer; the architect re-ran focused tests for every batch and reverted one change that weakened a sensor-enforced security boundary.",
+  "review": "Seven scoped adversarial reviewers (M0/M1, M2/M3 storage, M3 privacy, M4, M5, M6, state machines) and one harness reviewer; the architect re-ran focused tests for every batch and reverted one change that weakened a sensor-enforced security boundary. JobsWithGPT's attempt-before-stop ordering was traced and is unreachable: its hard-coded Disabled policy blocks authorization before the attempt, and the stop check still runs before any request.",
   "unproven": [
     "Windows: new backup publication, Outside AI and init npm spawning changes were not compiled or run on Windows.",
     "macOS on this head.",
@@ -107,10 +111,8 @@
   "pending": [
     "Every reviewed scheduled-source policy is past its review window; a human review of each source's current terms is required before R1.",
     "pdf-extract and lopdf do not bound Flate decompression, so a small PDF can still exhaust memory within the 10 MiB input cap.",
-    "JobsWithGPT records a source-request attempt before the runtime stop check; it is disabled today.",
     "Workspace clippy with --all-targets fails on existing unwrap and expect lints in test code; verify:rust does not use that lane.",
     "File-description backfill for about 1,258 unchanged files remains Milestone 13 work.",
-    "A Rust change to a sqlx query! call is not routed to lint:sqlx by the planner.",
-    "Stale notification-preference sensors in source-structure.mjs and source-boundaries.mjs target a deleted file."
+    "pdf-extract follows Form XObjects without a cycle or depth guard, so a self-referencing PDF overflows the stack and aborts the app; process isolation or in-process guards need a user decision."
   ]
 }

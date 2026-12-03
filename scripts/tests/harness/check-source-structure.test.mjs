@@ -1,13 +1,11 @@
+// Verifies source-structure checks for unreferenced barrel modules.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
-import {
-  hasStaleNotificationPreferenceSyncWrapper,
-  hasUnreferencedBarrelModule,
-} from "../../harness/checks/source-structure.mjs";
+import { hasUnreferencedBarrelModule } from "../../harness/checks/source-structure.mjs";
 
 function writeFixtureFile(root, path, content = "") {
   const fullPath = join(root, path);
@@ -51,29 +49,6 @@ test("source-structure checks detect unreferenced local barrels", () => {
       hasUnreferencedBarrelModule(
         root,
         "src/features/application-assist/index.ts",
-      ),
-      true,
-    );
-  });
-});
-
-test("source-structure checks detect stale notification sync wrappers", () => {
-  withGitFixture((root) => {
-    writeFixtureFile(
-      root,
-      "src/features/settings/notifications/notificationPreferencesStore.ts",
-      [
-        "export function loadNotificationPreferences(): NotificationPreferences {",
-        "  throw new Error('deprecated');",
-        "}",
-        "",
-      ].join("\n"),
-    );
-
-    assert.equal(
-      hasStaleNotificationPreferenceSyncWrapper(
-        root,
-        "src/features/settings/notifications/notificationPreferencesStore.ts",
       ),
       true,
     );
