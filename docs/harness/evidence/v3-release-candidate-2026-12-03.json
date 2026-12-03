@@ -3,8 +3,8 @@
   "feature_id": "v3-release-candidate",
   "behavior": "Repository-wide completion audit of v3 Milestones 0-6 on the candidate, plus full state-machine and harness reviews, with confirmed defects corrected before R1.",
   "result": "partial",
-  "verified_at": "2026-12-03T04:39:46Z",
-  "revision": "b064f3945777b9beed8ce26a9b2a5208f81f1093",
+  "verified_at": "2026-12-03T10:09:52Z",
+  "revision": "5923e76b7ab8edbeeaaee72565181072fd70960b",
   "platform": "Ubuntu 24.04.5 LTS x86_64 cloud container, Linux 6.18.44, running as root; Rust 1.97.1; Node 24.18.0",
   "scope": "Completes the coverage.remaining items of v3-retrospective-audit-2026-10-28.json for Milestones 0-6, adds a review of every persisted status machine and of the whole harness. Development verification on Linux only; not an R1, R2 or R3 pass.",
   "decisions": [
@@ -169,6 +169,16 @@
         "5621d17"
       ],
       "result": "The Vale vocabulary loads and unused devDependencies and web-vitals are removed; the Gemini key moves from the URL to a header and skipped USAJobs checks are reported; corrupt market alert rows fail instead of vanishing; settings, dashboard and salary bugs are fixed and the frontend passphrase rule matches the backend; test-only storage APIs and the uncalled plain-text resume export are removed or compiled only for tests."
+    },
+    {
+      "area": "Full-gate repairs and last open findings",
+      "commits": [
+        "bc1067d",
+        "d0c3844",
+        "5923e76",
+        "5e17649"
+      ],
+      "result": "Restored sensor-required JobsWithGPT approval copy and two header wordings; removed duplicated test setup and no-op interval tests; dropped an unused import; JobsWithGPT uses the bounded pacing wait and the shortcut help lists Backspace."
     }
   ],
   "corrected_claims": [
@@ -178,6 +188,12 @@
     "Milestone 1 evaluation sets are schema and oracle checks; no product code produces their observations. Milestone 11 must run them against product output."
   ],
   "commands": [
+    {
+      "command": "npm run verify:full",
+      "exit_status": 0,
+      "relevant_result": "28 of 28 steps. Script tests 1010/1010, frontend 3279/3279 in 290 files, 10 e2e smoke journeys with 0 unexpected, Rust 38 suites 3347 passed 0 failed 14 ignored.",
+      "caveat": "Run at 5923e76 after all three fix waves, 640 s on Linux x86_64 only. Lower test counts than b064f394 reflect deleted tests that never called production code or covered removed APIs. Commit 5e17649 followed and is focused-tested only."
+    },
     {
       "command": "npm run verify:full",
       "exit_status": 0,
@@ -191,7 +207,7 @@
       "caveat": "Recorded per commit; not repeated here."
     }
   ],
-  "review": "Seven scoped adversarial reviewers (M0/M1, M2/M3 storage, M3 privacy, M4, M5, M6, state machines) and one harness reviewer; the architect re-ran focused tests for every batch and reverted one change that weakened a sensor-enforced security boundary. JobsWithGPT's attempt-before-stop ordering was traced and is unreachable: its hard-coded Disabled policy blocks authorization before the attempt, and the stop check still runs before any request. A file-by-file sweep then covered all 2,459 tracked files with eight reviewers, followed by a second wave of scoped fix agents; the architect reviewed each diff and re-ran its focused tests before committing. A third wave of fix agents closed the remaining sweep findings; each batch was diff-reviewed and focused-tested before commit.",
+  "review": "Seven scoped adversarial reviewers (M0/M1, M2/M3 storage, M3 privacy, M4, M5, M6, state machines) and one harness reviewer; the architect re-ran focused tests for every batch and reverted one change that weakened a sensor-enforced security boundary. JobsWithGPT's attempt-before-stop ordering was traced and is unreachable: its hard-coded Disabled policy blocks authorization before the attempt, and the stop check still runs before any request. A file-by-file sweep then covered all 2,459 tracked files with eight reviewers, followed by a second wave of scoped fix agents; the architect reviewed each diff and re-ran its focused tests before committing. A third wave of fix agents closed the remaining sweep findings; each batch was diff-reviewed and focused-tested before commit. A read-only reviewer then checked all 79 third-wave findings against the head: 76 fixed, 1 not a defect, and 2 left as recorded decisions (resume print sandbox, supportReports mock location). Of the 8 earlier open findings outside that wave, 7 are fixed or recorded decisions; the user_skills proficiency CHECK lists NULL so it admits any text, and the manual skill form relies on that to save its plain-language labels, so it is recorded rather than tightened.",
   "unproven": [
     "Windows: new backup publication, Outside AI and init npm spawning changes were not compiled or run on Windows.",
     "macOS on this head.",
