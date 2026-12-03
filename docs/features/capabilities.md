@@ -24,7 +24,7 @@ account, telemetry, cloud sync, or external AI provider.
 | Resume Match and Builder | Connects job requirements to concrete resume evidence, readability checks, and truthful draft improvements. |
 | Application Assist | Keeps repeated profile details, screening questions, attachments, and final submission under user review. |
 | Pay Protection | Keeps salary floors, listed ranges, written offers, verbal numbers, total compensation, commute, relocation, and deadline pressure visible. |
-| Local Qwen3 matching | Uses governed Qwen3 embeddings plus bounded Qwen3 reranking in embedded-ML builds, then blends exact skill, BM25, blocker, seniority, and evidence signals. |
+| Local Qwen3 matching | Uses governed Qwen3 embeddings plus bounded Qwen3 reranking in embedded-ML builds, then blends exact skill, blocker, seniority, and evidence signals. |
 | Agent Skills | Packages repeatable job-search, resume, outreach, interview, and offer workflows for agent-capable tools. |
 | Optional external AI gateway | Supports provider choice and request approval without making cloud AI required for core workflows. |
 
@@ -81,7 +81,7 @@ Use [current status](../harness/current-status.md) for current release gates and
 | Safe support and backups | Create sanitized support reports, local settings backups, and recovery guidance | Local by default; user reviews before sharing | [Local Job-Search Data](user-data-management.md), [Privacy](../../PRIVACY.md) |
 | Saved secrets | Store alert passwords, connection links, and source access codes in a local encrypted vault | Local vault protected by the operating system password store or passphrase mode | [Saved Secrets](saved-secrets.md), [Keyring](../security/KEYRING.md) |
 | External AI gateway | Let users configure OpenAI, Anthropic, Google Gemini, GitHub Copilot, or custom HTTPS providers for approved optional actions | Disabled by default; preview, edit, cancel, approval, redaction, and metadata-only logs | [Privacy-first AI Gateway](../security/privacy-first-ai-gateway.md), [Responsible AI](../../RESPONSIBLE_AI.md) |
-| Local semantic matching | Optional Qwen3-Embedding-0.6B retrieval, Qwen3-Reranker-0.6B bounded reranking, exact skill/BM25 scoring, blocker caps, evidence labels, governed model manifests, and deterministic fallback | Local only when enabled; no provider required | [Local Semantic Matching](../developer/LOCAL_SEMANTIC_MATCHING.md) |
+| Local semantic matching | Optional Qwen3-Embedding-0.6B retrieval, Qwen3-Reranker-0.6B bounded reranking, exact skill scoring, blocker caps, evidence labels, governed model manifests, and deterministic fallback | Local only when enabled; no provider required | [Local Semantic Matching](../developer/LOCAL_SEMANTIC_MATCHING.md) |
 | Agent Skills | Downloadable skill packages for job search planning, posting-risk review, resume tailoring, application review, tracking, outreach, interview prep, and offer/pay review | Skill files are static local content | [Agent Skills](../../skills/README.md) |
 
 ## Local Match Intelligence

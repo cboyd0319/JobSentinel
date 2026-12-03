@@ -1,3 +1,5 @@
+<!-- Explains how to run cargo-mutants against JobSentinel Rust crates. -->
+
 # Mutation Testing Guide
 
 **Using cargo-mutants to verify test effectiveness**
@@ -82,10 +84,10 @@ Warning: full mutation testing can take 30-60+ minutes.
 
 ```bash
 # Test only config module
-cargo mutants -- --file src/core/config/mod.rs
+cargo mutants -p jobsentinel-application --file crates/jobsentinel-application/src/config/validation.rs
 
 # Test only database module
-cargo mutants -- --file src/core/db/mod.rs
+cargo mutants -p jobsentinel-storage --file crates/jobsentinel-storage/src/crud.rs
 ```
 
 ### Run Mutations with Verbose Output
@@ -104,8 +106,9 @@ cargo mutants -j 8
 ### Quick Check (Incremental)
 
 ```bash
-# Only test mutants in files changed since last run
-cargo mutants --in-diff
+# Only test mutants in code touched by a saved diff
+git diff > changes.diff
+cargo mutants --in-diff changes.diff
 ```
 
 ---
@@ -117,10 +120,10 @@ cargo mutants --in-diff
 ```text
 Running mutation tests...
 
-src/core/config/mod.rs:138: replaced > with >= in validate
+crates/jobsentinel-application/src/config/validation.rs:138: replaced > with >= in validate
   Caught by test_negative_salary_floor_fails
 
-src/core/config/mod.rs:148: replaced < with <= in validate
+crates/jobsentinel-application/src/config/validation.rs:148: replaced < with <= in validate
   Missed: no test caught this mutation
 
 Summary:
@@ -189,8 +192,8 @@ Don't run all mutations at once. Start with:
 
 ```bash
 # Test critical modules first
-cargo mutants -- --file src/core/config/mod.rs
-cargo mutants -- --file src/core/db/mod.rs
+cargo mutants -p jobsentinel-application --file crates/jobsentinel-application/src/config/validation.rs
+cargo mutants -p jobsentinel-storage --file crates/jobsentinel-storage/src/crud.rs
 ```
 
 ### 2. Aim for 90%+ Caught Rate
@@ -229,8 +232,9 @@ exclude_functions = [
 Do not run all mutations in a routine local lane. Instead:
 
 ```bash
-# Only test files changed in this PR
-cargo mutants --in-diff
+# Only test code touched by the current change
+git diff > changes.diff
+cargo mutants --in-diff changes.diff
 ```
 
 ---
@@ -314,13 +318,13 @@ const MAX: i64 = 0;
 ### 1. Run Mutation Tests
 
 ```bash
-cargo mutants -p jobsentinel-application --file crates/jobsentinel-application/src/config/mod.rs
+cargo mutants -p jobsentinel-application --file crates/jobsentinel-application/src/config/validation.rs
 ```
 
 ### 2. Review Missed Mutants
 
 ```text
-MISSED src/core/config/mod.rs:156: replaced 168 with 169
+MISSED crates/jobsentinel-application/src/config/validation.rs:156: replaced 168 with 169
   in function validate, line: if self.scraping_interval_hours > 168
 ```
 
@@ -339,11 +343,11 @@ fn test_scraping_interval_exactly_169_fails() {
 ### 4. Re-run Mutations
 
 ```bash
-cargo mutants -- --file src/core/config/mod.rs
+cargo mutants -p jobsentinel-application --file crates/jobsentinel-application/src/config/validation.rs
 ```
 
 ```text
-CAUGHT src/core/config/mod.rs:156: replaced 168 with 169
+CAUGHT crates/jobsentinel-application/src/config/validation.rs:156: replaced 168 with 169
   by test_scraping_interval_exactly_169_fails
 ```
 
@@ -356,7 +360,8 @@ development. Run the changed-file mutation lane locally when `cargo-mutants` is
 already installed:
 
 ```bash
-cargo mutants --workspace --in-diff
+git diff > changes.diff
+cargo mutants --workspace --in-diff changes.diff
 ```
 
 ---
@@ -367,10 +372,10 @@ cargo mutants --workspace --in-diff
 
 | Module          | Mutations | Caught | Score | Status        |
 | --------------- | --------- | ------ | ----- | ------------- |
-| `core/config`   | 85        | 83     | 97.6% | Excellent     |
-| `core/db`       | 42        | 40     | 95.2% | Excellent     |
-| `core/scrapers` | 38        | 32     | 84.2% | Needs work    |
-| `core/notify`   | 15        | 15     | 100%  | Perfect       |
+| `config`        | 85        | 83     | 97.6% | Excellent     |
+| `storage`       | 42        | 40     | 95.2% | Excellent     |
+| `sources`       | 38        | 32     | 84.2% | Needs work    |
+| `notifications` | 15        | 15     | 100%  | Perfect       |
 
 ### When to Improve
 
@@ -400,8 +405,8 @@ This is normal. cargo-mutants tries many mutations; some won't compile.
 # Run in parallel
 cargo mutants -j 8
 
-# Test only changed files
-cargo mutants --in-diff
+# Test only code touched by a saved diff
+cargo mutants --in-diff changes.diff
 
 # Exclude slow test modules
 exclude_globs = ["src/slow_module/**"]

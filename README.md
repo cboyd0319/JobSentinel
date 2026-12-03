@@ -76,7 +76,7 @@ not need terminal commands or debugging skill to get value.
   pressure deadlines are treated as first-class job-search data.
 - **Local match intelligence goes beyond keywords.** Embedded builds can use
   governed Qwen3-Embedding-0.6B retrieval plus Qwen3-Reranker-0.6B reranking,
-  combined with exact skill, BM25, seniority, blocker, and evidence signals.
+  combined with exact skill, seniority, blocker, and evidence signals.
 - **Security is part of the product mechanics.** Safe support reports, local
   encrypted secrets, optional AI request previews, and release artifact
   checksums are built into normal flows instead of bolted on later.
@@ -201,7 +201,7 @@ Version 3.0.0 carries forward the user-facing product work introduced in the
 - Resume Builder, Resume Match, hard-requirement review, ATS/readability
   guidance, evidence-bounded bullet drafting, and JSON Resume import/export.
 - Local semantic matching architecture with governed Qwen3 embeddings,
-  bounded Qwen3 reranking, hybrid skill/BM25 scoring, deterministic fallback,
+  bounded Qwen3 reranking, hybrid skill scoring, deterministic fallback,
   and privacy-safe diagnostics.
 - Application Assist for review-first form guidance, screening-answer review,
   cover-letter checks, and manual final submission.
@@ -249,7 +249,7 @@ review. See [Job Sources](docs/features/job-sources.md).
 | Resumes | Resume library, builder, PDF/DOCX/JSON Resume export, ATS/readability review, and match review. |
 | Applications | Application board, notes, contacts, reminders, interviews, offers, no-response review, and Application Assist. |
 | Pay | Salary floors, listed-pay review, total compensation prompts, written-offer separation, and negotiation notes. |
-| Local matching | Optional Qwen3 embedding plus reranker pipeline with exact skill, BM25, blocker, seniority, and evidence signals. |
+| Local matching | Optional Qwen3 embedding plus reranker pipeline with exact skill, blocker, seniority, and evidence signals. |
 | Alerts | Desktop notifications plus optional email, Slack, Discord, Teams, and Telegram after setup. |
 | AI | Optional provider gateway with preview, approval, redaction, cancellation, and metadata-only local logs. |
 | Skills | Downloadable Agent Skills packages for job hunting and resume workflows. |
@@ -283,7 +283,7 @@ an embedded-ML build has verified model files, matching uses:
 | Layer | What it does |
 | --- | --- |
 | Qwen3-Embedding-0.6B | Retrieves resume and job passages that are meaningfully related, not only exact keyword matches. |
-| Exact skill and BM25 scoring | Keeps concrete tools, certifications, titles, and requirement words grounded. |
+| Exact skill scoring | Keeps concrete tools, certifications, titles, and requirement words grounded. |
 | Qwen3-Reranker-0.6B | Reranks a bounded top-K set so direct evidence beats keyword-only near misses. |
 | Blockers and evidence classes | Flags missing hard requirements, salary/location mismatch, seniority mismatch, and weak evidence. |
 | Model governance | `crates/jobsentinel-local-ai/models.lock.toml` pins model identity, revisions, hashes, sizes, licenses, and instruction profiles. |

@@ -1,3 +1,5 @@
+<!-- Explains how to write and run JobSentinel Playwright end-to-end tests. -->
+
 # End-to-End Testing with Playwright
 
 This guide owns browser-level workflow coverage. See
@@ -17,12 +19,15 @@ tests/e2e/playwright/
 - job-interactions.spec.ts: job card interactions
 - job-search-filtering.spec.ts: search and filter flows
 - keyboard-navigation.spec.ts: keyboard shortcuts and focus
+- military-inclusive-journey.spec.ts: military guidance, inclusive setup, and regional discovery
+- opportunity-case-states.spec.ts: Opportunity Case states at desktop and narrow widths
 - hiring-trends.spec.ts: hiring trends flows
 - application-assist.spec.ts: human-reviewed apply settings
 - resume-builder.spec.ts: Resume Builder wizard
 - resume-upload-matching.spec.ts: resume library and matching
 - screenshots.spec.ts: documentation screenshots only
 - settings-save-load.spec.ts: settings persistence
+- setup-wizard.spec.ts: first-run skip and reviewed setup
 - page-objects/: Page Object Model helpers
 ```
 
@@ -138,7 +143,7 @@ npm run docs:screenshots
 npm run test:e2e:headed -- --debug
 
 # Generate HTML report
-npm run test:e2e
+PLAYWRIGHT_HTML_REPORT=1 npm run test:e2e
 # Open: playwright-report/index.html
 ```
 

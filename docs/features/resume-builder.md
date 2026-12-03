@@ -149,7 +149,7 @@ specific job post.
 
 ### What You'll See
 
-**Overall Review** - Combined application readability and job-post alignment.
+**Overall fit** - Combined application readability and job-post alignment.
 
 **Job-Post Language** - Which important role terms and evidence are clear in
 your resume, and which ones need truthful support.
@@ -171,11 +171,11 @@ user can remove them.
 
 ### Review Labels
 
-- **Strong visible evidence** - The resume already shows relevant proof.
-- **Useful fit with places to improve** - The resume has useful evidence and a few unclear areas.
-- **Several gaps worth reviewing** - The resume needs careful review before tailoring.
-- **Not enough evidence for careful tailoring yet** - The resume needs more
-  relevant proof before this role is worth detailed tailoring.
+- **Strong evidence** or **Clear evidence** - The resume already shows relevant proof.
+- **Some evidence** or **Mixed evidence** - The resume has useful evidence and a few unclear areas.
+- **Needs review** - The resume needs careful review before tailoring.
+- **Low evidence** - The resume needs more relevant proof before this role is
+  worth detailed tailoring.
 
 ---
 

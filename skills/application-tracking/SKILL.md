@@ -5,6 +5,7 @@ license: MIT
 metadata:
   jobsentinel_version_target: "2.9.0"
 ---
+<!-- Guides agents through tracking applications, follow-ups, and next actions. -->
 
 # Application Tracking
 
@@ -46,11 +47,12 @@ tokens before storing links.
    - Withdrawn.
 3. Enforce status transitions with
    [Application Status Transition Rules](references/status-transition-rules.md):
-   - saved roles move to To Apply, Verify First, Skip, or Withdrawn;
+   - saved roles move to Researching, Networking, To Apply, Verify First,
+     Skip, or Withdrawn;
    - Applied roles move only after receipt, contact, rejection, interview, offer,
      no-response review, or user withdrawal;
    - unknown incoming statuses map to the nearest broad status and keep the
-     original text in notes;
+     original text in `original_status`;
    - terminal statuses keep a reason and no follow-up date.
 4. Add stale/no-response thresholds:
    - application with a real contact: review after 7-10 business days;

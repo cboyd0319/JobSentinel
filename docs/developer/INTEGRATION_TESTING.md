@@ -1,3 +1,5 @@
+<!-- Explains how to write and run Rust integration tests across JobSentinel crates. -->
+
 # Integration Testing Guide
 
 **Comprehensive guide to integration testing in JobSentinel's Rust backend**
@@ -77,7 +79,8 @@ Each integration test file follows this structure:
 ```rust
 //! Module documentation - explain what's being tested
 
-use jobsentinel_core::{Config, Database};
+use jobsentinel_application::config::Config;
+use jobsentinel_storage::Database;
 
 // ============================================================================
 // Setup Functions

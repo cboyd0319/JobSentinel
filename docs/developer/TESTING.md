@@ -64,7 +64,7 @@ cargo test -p jobsentinel-notifications slack
 ### Run a Specific Test
 
 ```bash
-cargo test -p jobsentinel-storage test_negative_salary_floor_fails
+cargo test -p jobsentinel-application test_negative_salary_floor_fails
 ```
 
 ### Run Tests with Output
@@ -508,6 +508,10 @@ loopback port if another process already owns that port.
 | Resume Builder  | `resume-builder.spec.ts` | Draft init, contact/summary validation, experience, education, skills/import, preview/template, PDF/DOCX/JSON export |
 | Keyboard        | `keyboard-navigation.spec.ts` | Page shortcuts, command palette, help modal, search focus, focus trap, skip link |
 | Application Assist | `application-assist.spec.ts` | Settings stats, profile validation/save/load, screening answers, human-review guardrails |
+| Job actions     | `job-interactions.spec.ts` | Bookmarks, notes, keyword search, location filters, persistence |
+| First run       | `setup-wizard.spec.ts` | Session-only skip and reviewed setup at each viewport |
+| Opportunity Case | `opportunity-case-states.spec.ts` | Empty, partial, duplicate, offline, failed-source, and restored states at desktop and narrow widths |
+| Military and inclusive journeys | `military-inclusive-journey.spec.ts` | Search country, optional guidance, early-career builder, military review, work arrangements |
 
 Documentation screenshots live in `screenshots.spec.ts` and run only through
 `npm run docs:screenshots`.

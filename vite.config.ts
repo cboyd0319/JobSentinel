@@ -1,3 +1,4 @@
+// Configures the Vite dev server and production bundle for the Tauri renderer.
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -32,7 +33,7 @@ export default defineConfig({
       output: {
         // Manual chunks for better caching and lazy loading
         // Note: recharts bundle is ~387KB due to d3 dependencies
-        // This is lazy-loaded via React.lazy() in Market.tsx and Applications.tsx
+        // React.lazy() loads it from MarketPanels, ApplicationsOverlays and DashboardWidgetsSection
         manualChunks(id) {
           // Group recharts and d3 dependencies into a single charts chunk
           // This chunk is lazy-loaded when users view chart components

@@ -1,3 +1,5 @@
+<!-- Orients new contributors to JobSentinel setup, layout, and first commands. -->
+
 # Getting Started with JobSentinel
 
 ## Project Status
@@ -114,7 +116,7 @@ JobSentinel/
 - src-tauri/: thin Tauri desktop shell
   - src/main.rs: minimal app entry
   - src/lib.rs: private shell composition and public run function
-  - src/commands/: private Tauri RPC command handlers
+  - src/ipc/: private Tauri command handlers and the command registry
   - Cargo.toml: app-only dependencies
 - Cargo.toml: explicit workspace members, metadata, dependencies, and lints
 - Cargo.lock, .cargo/, .sqlx/, clippy.toml, deny.toml: root Cargo policy
@@ -338,5 +340,5 @@ ownership checks instead of copying fixed size snapshots into setup docs.
    [developer roadmap](../ROADMAP.md) for active implementation routing
 2. Read [Quick Start Guide](../user/QUICK_START.md) for user documentation
 3. Check [GitHub Issues](https://github.com/cboyd0319/JobSentinel/issues) for tasks
-4. Review [Feature Documentation](../README.md#features) for implementation details
+4. Review [Feature Documentation](../README.md#feature-docs) for implementation details
 5. Join [Discussions](https://github.com/cboyd0319/JobSentinel/discussions) for questions

@@ -1,3 +1,5 @@
+<!-- Describes ghost job detection signals, labels, and settings. -->
+
 # Ghost Job Detection
 
 **Protect your time before you tailor.**
@@ -33,9 +35,9 @@ or save your tailoring energy.
 
 | Label | What it means |
 | ----- | ------------- |
-| **Lower risk** | Available evidence does not show strong warning signs |
-| **Needs light review** | Open the original job page before spending much time |
-| **Multiple warning signs** | Verify the role before tailoring |
+| **Lower Risk** | Available evidence does not show strong warning signs |
+| **Check posting evidence** | Stale or repost evidence is worth checking on the original job page |
+| **Review before tailoring** | Multiple warning signs; verify the role before tailoring |
 | **Verify before tailoring** | Do not spend serious time until the posting is confirmed |
 
 ## What JobSentinel Looks For
@@ -84,9 +86,9 @@ source before tailoring.
 
 Jobs with posting-risk signals show a badge:
 
-- **Yellow** - Needs light review.
-- **Orange** - Multiple warning signs.
-- **Red** - Verify before tailoring.
+- **Yellow** - Low warning; check the posting evidence.
+- **Orange** - Medium warning; review before tailoring.
+- **Red** - High warning; verify before tailoring.
 
 Screen-reader labels use low, medium, or high warning levels instead of raw
 confidence percentages.

@@ -386,7 +386,7 @@ mod tests;
 cargo test --workspace
 
 # Specific test
-cargo test -p jobsentinel-sources test_scrape_greenhouse
+cargo test -p jobsentinel-sources test_greenhouse_scraper_construction
 
 # With output
 cargo test --workspace -- --nocapture
@@ -531,7 +531,7 @@ as supported.
 
 1. Search existing [issues](https://github.com/cboyd0319/JobSentinel/issues)
 2. Try latest version
-3. Check [FAQ](../../README.md#frequently-asked-questions)
+3. Check [Support](../../README.md#support)
 4. Keep private job-search details out of public issues.
 
 Use the in-app safe support report when app state matters. It redacts known

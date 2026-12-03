@@ -1,3 +1,5 @@
+<!-- States JobSentinel's vulnerability reporting process and security controls. -->
+
 # Security Policy
 
 ## Reporting a Vulnerability
@@ -63,7 +65,7 @@ JobSentinel is built with privacy and security as core principles:
   uses scoped unsafe code where OS APIs require it.
 - **SQL injection prevention:** All database queries use SQLx parameterized queries
 - **Input validation:** User input validated before use
-- **Dependency auditing:** Regular `cargo audit` checks
+- **Dependency auditing:** `cargo deny` advisory, license, and source checks in release builds
 
 ### XSS Prevention
 

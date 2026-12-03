@@ -1,3 +1,5 @@
+<!-- Walks new users through installing JobSentinel and finishing first setup. -->
+
 # Getting Started with JobSentinel
 
 **A private job-search assistant that keeps your data on your computer.**
@@ -222,10 +224,12 @@ now and add it later if you want.
 
 Before job checks start, JobSentinel shows the answers it will use to rank jobs:
 
-- Jobs to look for
-- Work to show more often
-- Work to rank lower
+- Look for
+- Show more
+- Saved resume skills, when you added any
+- Rank lower
 - Location
+- Search country
 - Freshness
 - Review list
 - Job sources

@@ -304,7 +304,7 @@ provenance and a sanitized error category.
 
 | Problem | Plain next step |
 | --- | --- |
-| Older templates did not appear | Make a safe support report first, then close and reopen JobSentinel and check Settings for a migration prompt. |
+| Older templates did not appear | Make a safe support report first, then restore a Settings backup that includes your cover letter templates. |
 | A saved search is missing | Open Saved Searches, then check recent search history. |
 | Alerts feel too noisy | Raise alert selectivity or narrow the saved search. |
 | Alerts miss expected jobs | Lower alert selectivity or check whether the source is enabled. |
