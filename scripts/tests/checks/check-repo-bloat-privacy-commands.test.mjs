@@ -1,3 +1,5 @@
+// Tests that the repo-bloat check rejects private data in command logging and errors.
+
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -214,18 +216,6 @@ test("checkRepoBloat rejects raw URL error display", () => {
     writeFixtureFile(root, "package.json", "{}\n");
     writeFixtureFile(
       root,
-      "crates/jobsentinel-assistance/src/automation/error.rs",
-      [
-        "#[derive(thiserror::Error, Debug)]",
-        "pub enum AutomationError {",
-        '    #[error("Failed to navigate to {url}: {reason}")]',
-        "    Navigation { url: String, reason: String },",
-        "}",
-        "",
-      ].join("\n"),
-    );
-    writeFixtureFile(
-      root,
       "crates/jobsentinel-sources/src/scrapers/error.rs",
       [
         "impl std::fmt::Display for ScraperError {",
@@ -274,7 +264,6 @@ test("checkRepoBloat rejects raw URL error display", () => {
       [
         "add",
         "package.json",
-        "crates/jobsentinel-assistance/src/automation/error.rs",
         "crates/jobsentinel-network/src/body.rs",
         "crates/jobsentinel-sources/src/scrapers/error.rs",
       ],
@@ -285,12 +274,6 @@ test("checkRepoBloat rejects raw URL error display", () => {
 
     const violations = checkRepoBloat(root);
 
-    assert.ok(
-      violations.includes(
-        "replace raw URL error display: crates/jobsentinel-assistance/src/automation/error.rs",
-      ),
-      violations.join("\n"),
-    );
     assert.ok(
       violations.includes("replace raw URL error display: crates/jobsentinel-sources/src/scrapers/error.rs"),
       violations.join("\n"),

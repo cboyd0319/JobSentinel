@@ -3,7 +3,6 @@
 #![cfg(feature = "embedded-ml")]
 
 mod cancellation;
-mod contracts;
 mod embeddings;
 mod evaluation;
 mod hybrid;
@@ -18,12 +17,6 @@ mod runtime;
 mod tests;
 
 pub use cancellation::{InferenceCancellation, InferenceCancelled};
-pub use contracts::{
-    EvidenceItem, EvidenceMatch, EvidenceMatcher, ExtractedResume, Gap, GapAnalyzer, JobExtractor,
-    JobPostingRiskSignals, JobRequirement, MatchExplanation, RawJobPosting, RecommendationKind,
-    RequirementClassifier, RequirementStrength, ResumeDocument, ResumeExtractor, RoleFamily,
-    RoleFamilyFitSignals, ScoreConfidence, SkillMention, SkillRelation, StructuredJob, TextSpan,
-};
 pub use embeddings::EmbeddingGenerator;
 pub use evaluation::{
     EvalDatasetKind, EvalFixtureSet, EvidenceLabel, EvidenceLabelEvent, EvidenceLabelExample,

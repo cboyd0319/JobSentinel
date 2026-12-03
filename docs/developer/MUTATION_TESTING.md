@@ -146,22 +146,12 @@ Summary:
 
 ## Configuration
 
-### Project Configuration (`.cargo-mutants.toml`)
+### Project Configuration
 
-Located at: `.cargo-mutants.toml`
-
-```toml
-# Key settings
-timeout_multiplier = 5.0     # Allow 5x normal test time
-show_caught = false          # Hide caught mutants
-show_missed = true           # Show escaped mutants
-exclude_globs = ["tests/**"] # Skip test files
-
-exclude_functions = [
-    "::new",     # Skip simple constructors
-    "::clone",   # Skip derived traits
-]
-```
+JobSentinel does not check in a cargo-mutants configuration file, so runs use
+the tool defaults. To change them, pass flags such as `--timeout-multiplier 5`
+or `--jobs 4`, or put the settings below in a local `.cargo/mutants.toml`,
+which cargo-mutants reads from the source tree.
 
 ### Timeout Issues
 

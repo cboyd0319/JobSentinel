@@ -1,10 +1,7 @@
+/** Tests browser-development application-assist previews, form filling and saved answers. */
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockInvoke, resetMockData } from "../../mocks/handlers";
-
-type AnswerSuggestion = {
-  answer: string;
-  source: { type: "manual"; answerId: number };
-};
 
 type ScreeningAnswerPreview = {
   questionPattern: string;
@@ -33,40 +30,7 @@ describe("application assist mock runtime commands", () => {
     resetMockData();
   });
 
-  it("treats saved screening-answer symbols as literal text", async () => {
-    await mockInvoke<void>("upsert_screening_answer", {
-      questionPattern: "Security+",
-      answer: "Yes",
-      answerType: "yes_no",
-      notes: null,
-    });
-
-    await expect(mockInvoke<AnswerSuggestion[]>("get_suggested_answers", {
-      question: "Do you have a Security+ certification?",
-      limit: 3,
-    })).resolves.toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          answer: "Yes",
-          source: expect.objectContaining({ type: "manual" }),
-        }),
-      ]),
-    );
-
-    await expect(mockInvoke<AnswerSuggestion[]>("get_suggested_answers", {
-      question: "Do you have a security clearance?",
-      limit: 3,
-    })).resolves.not.toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          answer: "Yes",
-          source: expect.objectContaining({ type: "manual" }),
-        }),
-      ]),
-    );
-  });
-
-  it("keeps user-controlled personal answers out of application previews and suggestions", async () => {
+  it("keeps user-controlled personal answers out of application previews", async () => {
     await mockInvoke<void>("upsert_screening_answer", {
       questionPattern: "protected veteran status",
       answer: "Decline to answer",
@@ -91,12 +55,6 @@ describe("application assist mock runtime commands", () => {
         expect.objectContaining({ questionPattern: "protected veteran status" }),
       ]),
     );
-    await expect(
-      mockInvoke<AnswerSuggestion[]>("get_suggested_answers", {
-        question: "What is your protected veteran status?",
-        limit: 3,
-      }),
-    ).resolves.toEqual([]);
     const fill = await mockInvoke<FillResult>("fill_application_form", {
       jobUrl: "https://boards.greenhouse.io/example/jobs/123",
       jobHash: "job-123",

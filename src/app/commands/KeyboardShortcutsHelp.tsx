@@ -1,3 +1,5 @@
+/** Shows the keyboard help dialog with dashboard and app-wide shortcuts. */
+
 import { memo } from 'react';
 import { Modal } from '../../ui/Modal';
 import { useOnboarding } from '../onboarding/useOnboarding';
@@ -34,7 +36,7 @@ const SHORTCUTS = {
     shortcuts: [
       { keys: ['Cmd/Ctrl+K'], description: 'Open quick actions' },
       { keys: ['Cmd/Ctrl+,'], description: 'Open settings' },
-      { keys: ['Cmd/Ctrl+1-8'], description: 'Switch pages' },
+      { keys: ['Cmd/Ctrl+1-9'], description: 'Switch pages' },
       { keys: ['Cmd/Ctrl+Z'], description: 'Undo last action' },
       { keys: ['Cmd/Ctrl+Shift+Z'], description: 'Redo' },
       { keys: ['?'], description: 'Show this help' },

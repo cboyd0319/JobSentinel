@@ -341,26 +341,6 @@ pub(crate) async fn set_job_notes(
     }
 }
 
-/// Get notes for a job
-#[tauri::command]
-pub(crate) async fn get_job_notes(
-    id: i64,
-    state: State<'_, AppState>,
-) -> Result<Option<String>, String> {
-    tracing::info!("Command: get_job_notes (id: {})", id);
-
-    match state.database.get_job_notes(id).await {
-        Ok(notes) => Ok(notes),
-        Err(e) => {
-            tracing::error!(
-                error = %user_friendly_error("Failed to get notes", &e),
-                "Failed to get notes"
-            );
-            Err(user_friendly_error("Database operation failed", e))
-        }
-    }
-}
-
 /// Get application statistics
 #[tauri::command]
 pub(crate) async fn get_statistics(state: State<'_, AppState>) -> Result<Value, String> {

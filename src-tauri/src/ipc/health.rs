@@ -3,12 +3,10 @@
 use crate::application::config::Config;
 use crate::application::health::{
     get_all_scraper_health, get_health_summary as health_summary,
-    get_latest_source_request as latest_source_request, get_scraper_configs as scraper_configs,
-    get_scraper_runs as scraper_runs, is_known_scraper_name,
-    run_all_smoke_tests_with_credentials as all_smoke_tests,
+    get_latest_source_request as latest_source_request, get_scraper_runs as scraper_runs,
+    is_known_scraper_name, run_all_smoke_tests_with_credentials as all_smoke_tests,
     run_smoke_test_with_credentials as run_smoke_test, set_scraper_enabled as scraper_enabled,
-    HealthSummary, ScraperConfig, ScraperHealthMetrics, ScraperRun, SmokeTestResult,
-    SourceRequestSummary,
+    HealthSummary, ScraperHealthMetrics, ScraperRun, SmokeTestResult, SourceRequestSummary,
 };
 use crate::bootstrap::operation::State;
 use crate::bootstrap::AppState;
@@ -136,16 +134,6 @@ pub(crate) async fn get_health_summary(
     health_summary(&state.database)
         .await
         .map_err(|e| health_command_error("Failed to load health summary", e))
-}
-
-/// Get scraper configuration
-#[tauri::command]
-pub(crate) async fn get_scraper_configs(
-    state: State<'_, AppState>,
-) -> Result<Vec<ScraperConfig>, String> {
-    scraper_configs(&state.database)
-        .await
-        .map_err(|e| health_command_error("Failed to load scraper configuration", e))
 }
 
 /// Enable or disable a scraper

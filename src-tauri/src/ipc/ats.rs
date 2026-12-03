@@ -8,22 +8,6 @@ use crate::bootstrap::operation::State;
 use crate::bootstrap::AppState;
 use crate::ipc::errors::user_friendly_error;
 
-/// Create a new application from a job
-#[tauri::command]
-pub(crate) async fn create_application(
-    job_hash: String,
-    state: State<'_, AppState>,
-) -> Result<i64, String> {
-    let job_hash_chars = job_hash.chars().count();
-    tracing::info!(job_hash_chars, "Command: create_application");
-
-    let tracker = state.database.application_tracker();
-    tracker
-        .create_application(&job_hash)
-        .await
-        .map_err(|e| user_friendly_error("Failed to create application", e))
-}
-
 /// Get applications grouped by status (for Kanban board)
 #[tauri::command]
 pub(crate) async fn get_applications_kanban(

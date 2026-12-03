@@ -114,12 +114,6 @@ export function handleMockDashboardCommand(
         ),
       );
 
-    case "get_job_notes":
-      return withoutSave(
-        state,
-        state.jobs.find((job) => job.id === getJobId(args))?.notes || null,
-      );
-
     case "get_statistics":
       return withoutSave(state, {
         ...mockStatistics,

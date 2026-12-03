@@ -1,7 +1,9 @@
+/** Tests browser-development resume previews, saved matches and evidence commands. */
+
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockInvoke, resetMockData } from "../../mocks/handlers";
 import { loadMockState, mockRuntimeState } from "../../mocks/runtimeState";
-import { setupResumeRuntimeMocks } from "./resumeRuntimeTestSupport";
+import { seedMockResumeMatch, setupResumeRuntimeMocks } from "./resumeRuntimeTestSupport";
 
 type MockJobSummary = {
   hash: string;
@@ -49,13 +51,10 @@ type ResumeTextPreview = {
 describe("mock resume runtime output commands", () => {
   beforeEach(setupResumeRuntimeMocks);
 
-  it("returns match scores as backend-compatible fractions", async () => {
+  it("saves match scores as backend-compatible fractions", async () => {
     const [job] = await mockInvoke<MockJobSummary[]>("get_jobs", {});
     const resumeId = await mockInvoke<number>("select_and_upload_resume");
-    const match = await mockInvoke<MockMatchResult>("match_resume_to_job", {
-      resumeId,
-      jobHash: job.hash,
-    });
+    const match = seedMockResumeMatch<MockMatchResult>(resumeId, job.hash);
 
     expect(match.overall_match_score).toBe(job.score);
     expect(match.skills_match_score).toBe(job.score);
@@ -90,10 +89,7 @@ describe("mock resume runtime output commands", () => {
   it("stores and clears only a closed local match label", async () => {
     const [job] = await mockInvoke<MockJobSummary[]>("get_jobs", {});
     const resumeId = await mockInvoke<number>("select_and_upload_resume");
-    const match = await mockInvoke<MockMatchResult>("match_resume_to_job", {
-      resumeId,
-      jobHash: job.hash,
-    });
+    const match = seedMockResumeMatch<MockMatchResult>(resumeId, job.hash);
 
     const feedback = await mockInvoke<MockMatchFeedback>("set_resume_match_feedback", {
       matchId: match.id,
@@ -126,7 +122,7 @@ describe("mock resume runtime output commands", () => {
       resumeId,
       skill: { skill_name: "Patient scheduling" },
     });
-    const match = await mockInvoke<MockMatchResult>("match_resume_to_job", { resumeId, jobHash: job.hash });
+    const match = seedMockResumeMatch<MockMatchResult>(resumeId, job.hash);
 
     const debuggerView = await mockInvoke<MockSavedMatchDebugger>("get_saved_match_debugger", {
       jobHash: job.hash,
@@ -227,7 +223,7 @@ describe("mock resume runtime output commands", () => {
     const [job] = await mockInvoke<MockJobSummary[]>("get_jobs", {});
     const resumeId = await mockInvoke<number>("select_and_upload_resume");
     await mockInvoke("add_user_skill", { resumeId, skill: { skill_name: "Patient scheduling" } });
-    await mockInvoke("match_resume_to_job", { resumeId, jobHash: job.hash });
+    seedMockResumeMatch(resumeId, job.hash);
     const debuggerView = await mockInvoke<MockSavedMatchDebugger>("get_saved_match_debugger", {
       jobHash: job.hash,
       resumeId,

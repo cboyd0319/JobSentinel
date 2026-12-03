@@ -1,3 +1,5 @@
+// Runs every privacy-logging sensor and maps each finding to a repair message.
+
 import * as commands from "./privacy-logging/commands.mjs";
 import * as core from "./privacy-logging/core.mjs";
 import * as credentials from "./privacy-logging/credentials-feedback-notifications.mjs";
@@ -23,7 +25,6 @@ const privacyLoggingViolationChecks = [
   [core.hasMlRawLocalPathDoc, "remove ML raw local path doc claim"],
   [core.hasRawJobsWithGptDebug, "sanitize JobsWithGPT debug output"],
   [core.hasRawLinkedInDebug, "sanitize legacy LinkedIn source debug output"],
-  [credentials.hasLinkedInLoginCookieReturn, "keep LinkedIn login cookie out of renderer response"],
   [credentials.hasRawEmailTestErrorReturn, "sanitize test email command errors"],
   [credentials.hasRawSlackWebhookValidationErrorReturn, "sanitize Slack webhook validation command errors"],
   [credentials.hasSecretBearingDebugDerive, "sanitize secret-bearing debug derive"],

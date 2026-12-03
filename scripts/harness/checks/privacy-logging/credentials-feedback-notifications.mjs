@@ -3,7 +3,6 @@ import {
   existsSync,
   readFileSync,
   join,
-  linkedInAuthPrivacyPaths,
   emailCommandPrivacyPaths,
   credentialCommandPrivacyPaths,
   credentialStorageErrorPrivacyPaths,
@@ -63,23 +62,6 @@ export function hasStaleActiveSecretStorageWording(root, path) {
     /credential storage through (?:the )?OS keyring/i.test(text) ||
     /validated in keyring/i.test(text) ||
     /credential is in keyring/i.test(text)
-  );
-}
-
-export function hasLinkedInLoginCookieReturn(root, path) {
-  if (!linkedInAuthPrivacyPaths.has(path)) {
-    return false;
-  }
-
-  const productionText = stripRustTestModules(
-    readFileSync(join(root, path), "utf8"),
-  );
-  return (
-    /cookie_result\.map\(\s*\|\(\s*cookie\b/.test(productionText) ||
-    /tx\.send\(\s*cookie_result\.map\(\s*\|\([^)]*\)\|\s*cookie\s*\)\s*\)/.test(
-      productionText,
-    ) ||
-    /Send result back\s*\([^)]*cookie value/.test(productionText)
   );
 }
 

@@ -1,3 +1,5 @@
+/** Tests the keyboard help dialog sections, hints and guided tour button. */
+
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { KeyboardShortcutsHelp, ShortcutKey } from "./KeyboardShortcutsHelp";
@@ -153,6 +155,12 @@ describe("KeyboardShortcutsHelp", () => {
       render(<KeyboardShortcutsHelp isOpen={true} onClose={vi.fn()} />);
 
       expect(screen.getByText("Open settings")).toBeInTheDocument();
+    });
+
+    it("lists every page shortcut from Cmd/Ctrl+1 to 9", () => {
+      render(<KeyboardShortcutsHelp isOpen={true} onClose={vi.fn()} />);
+
+      expect(screen.getByText("Cmd/Ctrl+1-9")).toBeInTheDocument();
     });
 
     it("shows undo shortcut", () => {

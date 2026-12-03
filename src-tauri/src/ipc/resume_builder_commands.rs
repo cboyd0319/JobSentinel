@@ -153,18 +153,3 @@ pub(crate) async fn set_resume_skills(
         .await
         .map_err(|e| user_friendly_error("Failed to set skills", e))
 }
-
-/// Delete a resume draft
-#[tauri::command]
-pub(crate) async fn delete_resume_draft(
-    resume_id: i64,
-    state: State<'_, AppState>,
-) -> Result<(), String> {
-    tracing::info!("Command: delete_resume_draft (id: {})", resume_id);
-
-    let builder = state.database.resume_builder();
-    builder
-        .delete_resume(resume_id)
-        .await
-        .map_err(|e| user_friendly_error("Failed to delete resume draft", e))
-}

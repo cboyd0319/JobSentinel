@@ -1,3 +1,5 @@
+/** Routes browser-development salary benchmark and negotiation commands. */
+
 import {
   generateMockNegotiationScript,
   getMockSalaryBenchmark,
@@ -13,11 +15,6 @@ export function handleMockSalaryCommand(
   args?: Record<string, unknown>,
 ): MockSalaryCommandResult {
   switch (command) {
-    case "predict_salary":
-      return {
-        handled: true,
-        value: { min: 55000, max: 76000, median: 65000 },
-      };
     case "get_salary_benchmark":
       return { handled: true, value: getMockSalaryBenchmark(args) };
     case "generate_negotiation_script":

@@ -8,13 +8,11 @@ import {
   createMockResume,
   createMockResumeDraft,
   deleteResume,
-  deleteResumeDraft,
   deleteResumeEducation,
   deleteResumeExperience,
   getMockActiveResume,
   getResumeDraft,
   getResumeTextPreview,
-  matchResumeToJob,
   setActiveResume,
   setResumeSkills,
   updateResumeDraft,
@@ -35,7 +33,6 @@ import {
   analyzeMockResumeFormat,
 } from "./resumeAnalysisRunner";
 import {
-  exportMockResumeText,
   getResumeTemplates,
   normalizeBuilderContact,
   renderMockResumeHtml,
@@ -91,11 +88,6 @@ export function handleMockResumeCommand(
         "app-owned://resume-uploads/mock-resume.pdf",
         state,
       );
-
-    case "import_json_resume": {
-      const name = getStringArg(args, "name") ?? "Imported Resume";
-      return createMockResume(`${name}.json`, `${name}.json`, state);
-    }
 
     case "select_and_import_json_resume":
       return createMockResume(
@@ -258,9 +250,6 @@ export function handleMockResumeCommand(
       );
     }
 
-    case "match_resume_to_job":
-      return matchResumeToJob(args, state);
-
     case "create_resume_draft":
       return createMockResumeDraft(state);
 
@@ -301,9 +290,6 @@ export function handleMockResumeCommand(
 
     case "set_resume_skills":
       return setResumeSkills(args, state);
-
-    case "delete_resume_draft":
-      return deleteResumeDraft(args, state);
 
     case "list_resume_templates":
       return withoutSave(state, getResumeTemplates());
@@ -351,12 +337,6 @@ export function handleMockResumeCommand(
 
     case "export_resume_docx":
       return withoutSave(state, [80, 75, 3, 4, 20, 0, 0, 0]);
-
-    case "export_resume_html":
-      return withoutSave(state, renderMockResumeHtml(getArg(args, "resume")));
-
-    case "export_resume_text":
-      return withoutSave(state, exportMockResumeText(getArg(args, "resume")));
 
     default:
       return {

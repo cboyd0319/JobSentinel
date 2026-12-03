@@ -1,3 +1,5 @@
+// Tests privacy-logging sensors for storage, scraper and legacy source output.
+
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -5,7 +7,6 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import {
   hasBookmarkletCodeWithoutPairingBoundary,
-  hasLinkedInLoginCookieReturn,
   hasManualBookmarkletJsonErrorResponses,
   hasMlRawErrorDisplay,
   hasMlRawLocalPathDoc,
@@ -355,20 +356,5 @@ test("privacy logging rejects sensitive Debug derives", () => {
       hasRawLinkedInDebug(root, "crates/jobsentinel-sources/src/scrapers/dice.rs"),
       false,
     );
-  });
-});
-
-test("privacy logging rejects LinkedIn cookie return", () => {
-  withFixture((root) => {
-    writeFixtureFile(
-      root,
-      "src-tauri/src/ipc/linkedin_auth.rs",
-      "tx.send(cookie_result.map(|(cookie, expires)| cookie))?;",
-    );
-    assert.equal(
-      hasLinkedInLoginCookieReturn(root, "src-tauri/src/ipc/linkedin_auth.rs"),
-      true,
-    );
-    assert.equal(hasLinkedInLoginCookieReturn(root, "src-tauri/src/ipc/config.rs"), false);
   });
 });

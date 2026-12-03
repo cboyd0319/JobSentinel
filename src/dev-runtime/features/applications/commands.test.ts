@@ -1,4 +1,6 @@
 // @vitest-environment node
+/** Tests browser-development application, source total and interview commands. */
+
 import { describe, expect, it } from "vitest";
 import {
   mockApplications,
@@ -36,27 +38,14 @@ describe("Applications mock commands", () => {
     ]);
   });
 
-  it("creates and moves an application through owned state", () => {
+  it("moves an application through owned state", () => {
     const initial = createState();
-    const job = initial.jobs[0];
-    const created = handleMockApplicationsCommand(
-      "create_application",
-      { jobHash: job.hash },
-      initial,
-    );
-    const applicationId = created.value as number;
-
-    expect(created).toMatchObject({ handled: true, shouldSave: true });
-    expect(created.state.applications.to_apply).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ id: applicationId, job_hash: job.hash }),
-      ]),
-    );
+    const applicationId = initial.applications.to_apply[0].id;
 
     const moved = handleMockApplicationsCommand(
       "update_application_status",
       { applicationId, status: "applied" },
-      created.state,
+      initial,
     );
     expect(moved.state.applications.to_apply).not.toEqual(
       expect.arrayContaining([expect.objectContaining({ id: applicationId })]),

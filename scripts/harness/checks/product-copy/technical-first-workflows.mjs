@@ -1,3 +1,5 @@
+// Detects technical-first copy in workflow, error and application-assist surfaces.
+
 export function getTechnicalFirstWorkflowResult(path, text) {
   if (path === "src/features/dashboard/components/JobImportModal.tsx") {
     const importPatterns = [
@@ -114,10 +116,7 @@ export function getTechnicalFirstWorkflowResult(path, text) {
     return false;
   }
 
-  if (
-    path === "crates/jobsentinel-assistance/src/automation/error.rs" ||
-    path === "crates/jobsentinel-sources/src/scrapers/error.rs"
-  ) {
+  if (path === "crates/jobsentinel-sources/src/scrapers/error.rs") {
     const start = text.indexOf("pub fn user_message");
     const end = text.indexOf("/// Sanitize", start);
     const userMessageBody =

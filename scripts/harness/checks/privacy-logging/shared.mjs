@@ -77,9 +77,6 @@ export const jobsWithGptPrivacyPaths = new Set([
 export const linkedInPrivacyPaths = new Set([
   "crates/jobsentinel-sources/src/scrapers/linkedin.rs",
 ]);
-export const linkedInAuthPrivacyPaths = new Set([
-  "src-tauri/src/ipc/linkedin_auth.rs",
-]);
 export const emailCommandPrivacyPaths = new Set([
   "src-tauri/src/ipc/config.rs",
 ]);
@@ -156,12 +153,10 @@ export const healthSmokePrivacyPaths = new Set([
 ]);
 
 export const rawUrlLoggingPaths = new Set([
-  "src-tauri/src/ipc/linkedin_auth.rs",
   "crates/jobsentinel-assistance/src/automation/browser/manager.rs",
 ]);
 
 export const rawUrlErrorDisplayPaths = new Set([
-  "crates/jobsentinel-assistance/src/automation/error.rs",
   "crates/jobsentinel-network/src/body.rs",
   "crates/jobsentinel-sources/src/scrapers/error.rs",
 ]);
@@ -207,7 +202,6 @@ export const utilityCommandErrorPrivacyPaths = new Set([
   "src-tauri/src/ipc/deeplinks.rs",
   "src-tauri/src/ipc/geo.rs",
   "src-tauri/src/ipc/config.rs",
-  "src-tauri/src/ipc/linkedin_auth.rs",
 ]);
 
 export const rawCommandSetupErrorDisplayPaths = new Set([

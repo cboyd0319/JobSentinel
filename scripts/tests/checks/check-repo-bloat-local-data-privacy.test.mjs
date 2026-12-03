@@ -1,3 +1,5 @@
+// Tests that the repo-bloat check rejects local-data privacy regressions.
+
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -294,40 +296,6 @@ test("checkRepoBloat rejects raw legacy LinkedIn source Debug derive", () => {
     assert.ok(
       violations.includes(
         "sanitize legacy LinkedIn source debug output: crates/jobsentinel-sources/src/scrapers/linkedin.rs",
-      ),
-      violations.join("\n"),
-    );
-  });
-});
-
-test("checkRepoBloat rejects LinkedIn login cookie return", () => {
-  withGitFixture((root) => {
-    writeFixtureFile(root, "package.json", "{}\n");
-    writeFixtureFile(
-      root,
-      "src-tauri/src/ipc/linkedin_auth.rs",
-      [
-        "pub async fn linkedin_login() -> Result<String, String> {",
-        "    let tx = get_sender();",
-        "    // Send result back (just the cookie value, not expiry)",
-        "    let _ = tx.send(cookie_result.map(|(cookie, _)| cookie));",
-        "    Ok(String::new())",
-        "}",
-        "",
-      ].join("\n"),
-    );
-
-    execFileSync(
-      "git",
-      ["add", "package.json", "src-tauri/src/ipc/linkedin_auth.rs"],
-      { cwd: root },
-    );
-
-    const violations = checkRepoBloat(root);
-
-    assert.ok(
-      violations.includes(
-        "keep LinkedIn login cookie out of renderer response: src-tauri/src/ipc/linkedin_auth.rs",
       ),
       violations.join("\n"),
     );

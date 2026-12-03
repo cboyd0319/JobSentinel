@@ -1,5 +1,6 @@
+//! Tests application form targeting, URL logging and reviewed fill preparation.
+
 use super::*;
-use crate::application::automation::ApplicationAttempt;
 
 fn valid_application_profile_input() -> ApplicationProfileInput {
     ApplicationProfileInput {
@@ -117,31 +118,93 @@ fn application_page_match_rejects_unknown_or_lookalike_url() {
     ));
 }
 
-#[test]
-fn attempt_response_exposes_screenshot_presence_not_paths() {
-    let attempt = ApplicationAttempt {
-        id: 1,
-        job_hash: "job_hash".to_string(),
-        application_id: None,
-        status: AutomationStatus::Pending,
-        ats_platform: AtsPlatform::Greenhouse,
-        error_message: None,
-        screenshot_path: Some("private/apply.png".to_string()),
-        confirmation_screenshot_path: None,
-        automation_duration_ms: Some(1200),
-        user_approved: false,
-        submitted_at: None,
-        created_at: chrono::Utc::now(),
+async fn fill_test_database(
+    max_applications_per_day: i32,
+    resume_file_path: Option<&str>,
+) -> (crate::desktop::Database, String) {
+    let database = crate::desktop::Database::connect_memory()
+        .await
+        .expect("test database");
+    database.migrate().await.expect("migrations");
+    let job = crate::application::Job::newly_discovered(
+        "Role",
+        "Co",
+        "https://jobs.lever.co/co/1",
+        None,
+        "manual",
+        chrono::Utc::now(),
+    );
+    database.upsert_job(&job).await.unwrap();
+    database
+        .profile_manager()
+        .upsert_profile(&ApplicationProfileInput {
+            max_applications_per_day,
+            resume_file_path: resume_file_path.map(str::to_string),
+            ..valid_application_profile_input()
+        })
+        .await
+        .unwrap();
+    (database, job.hash)
+}
+
+async fn fill_attempt_count(database: &crate::desktop::Database, job_hash: &str) -> usize {
+    database
+        .automation_manager()
+        .get_attempts_for_job(job_hash, 100)
+        .await
+        .unwrap()
+        .len()
+}
+
+#[tokio::test]
+async fn prepare_fill_attempt_records_no_attempt_when_checks_fail() {
+    let managed_dir = tempfile::tempdir().unwrap();
+    let empty = crate::desktop::Database::connect_memory().await.unwrap();
+    empty.migrate().await.unwrap();
+    let no_profile =
+        prepare_fill_attempt(&empty, Some("job"), &AtsPlatform::Lever, managed_dir.path()).await;
+    assert!(no_profile.is_err());
+
+    let (database, hash) = fill_test_database(10, Some("/outside/managed/resume.pdf")).await;
+    let untrusted_resume = prepare_fill_attempt(
+        &database,
+        Some(&hash),
+        &AtsPlatform::Lever,
+        managed_dir.path(),
+    )
+    .await;
+
+    assert!(untrusted_resume.is_err());
+    assert_eq!(fill_attempt_count(&database, &hash).await, 0);
+}
+
+#[tokio::test]
+async fn prepare_fill_attempt_enforces_daily_review_pace() {
+    let managed_dir = tempfile::tempdir().unwrap();
+    let (database, hash) = fill_test_database(1, None).await;
+
+    let first = prepare_fill_attempt(
+        &database,
+        Some(&hash),
+        &AtsPlatform::Lever,
+        managed_dir.path(),
+    )
+    .await
+    .expect("first form is within the pace");
+    assert!(first.1.is_some());
+
+    let Err(error) = prepare_fill_attempt(
+        &database,
+        Some(&hash),
+        &AtsPlatform::Lever,
+        managed_dir.path(),
+    )
+    .await
+    else {
+        panic!("second form should exceed the daily pace");
     };
-
-    let response = AttemptResponse::from(attempt);
-    let json = serde_json::to_string(&response).unwrap();
-
-    assert!(response.has_screenshot);
-    assert!(!response.has_confirmation_screenshot);
-    assert!(json.contains("hasScreenshot"));
-    assert!(!json.contains("private/apply.png"));
-    assert!(!json.contains("screenshotPath"));
+    assert!(error.contains("daily review pace"));
+    assert_eq!(fill_attempt_count(&database, &hash).await, 1);
 }
 
 #[tokio::test]

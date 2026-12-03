@@ -1,3 +1,5 @@
+/** Normalizes and renders browser-development resume builder drafts. */
+
 export interface MockBuilderContact {
   name: string;
   email: string;
@@ -318,11 +320,6 @@ export function renderMockResumeHtml(value: unknown): string {
       </section>
     </article>
   `;
-}
-
-export function exportMockResumeText(value: unknown): string {
-  const draft = normalizeResumeDraft(value);
-  return `${draft.contact.name}\n${draft.contact.email}\n\n${draft.summary}`;
 }
 
 function isBuilderProficiency(value: unknown): value is MockBuilderSkill["proficiency"] {

@@ -32,12 +32,6 @@ type FillResultWithAttempt = {
   durationMs: number;
   atsPlatform: string;
 };
-type AnswerSuggestion = {
-  answer: string;
-  source: { type: "manual"; answerId: number };
-  timesUsed: number;
-  lastUsedDaysAgo: number | null;
-};
 
 const MOCK_INVOKE_CONTROLS_KEY = "jobsentinel.mockInvokeControls.v1";
 const MOCK_STATE_KEY = "jobsentinel.mockState.v1";
@@ -469,20 +463,6 @@ describe("mock Tauri command facade", () => {
     await expect(mockInvoke<boolean>("is_browser_running")).resolves.toBe(
       false,
     );
-
-    const suggestions = await mockInvoke<AnswerSuggestion[]>(
-      "get_suggested_answers",
-      {
-        question: "Are you authorized to work in the United States?",
-        limit: 3,
-      },
-    );
-    expect(suggestions[0]).toMatchObject({
-      answer: "Yes",
-      source: { type: "manual", answerId: 1 },
-      timesUsed: expect.any(Number),
-      lastUsedDaysAgo: expect.any(Number),
-    });
 
     await expect(
       mockInvoke<void>("complete_setup", { config: {} }),

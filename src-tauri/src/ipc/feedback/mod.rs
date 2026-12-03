@@ -5,7 +5,7 @@ mod report;
 mod sanitizer;
 mod system_info;
 
-use debug_log::{clear_debug_log, format_debug_log, get_debug_log, TimestampedEvent};
+use debug_log::{get_debug_log, TimestampedEvent};
 use sanitizer::{ConfigSummary, Sanitizer};
 use system_info::SystemInfo;
 
@@ -249,15 +249,6 @@ pub(crate) async fn save_feedback_file(
 // Debug Log Commands
 // ============================================================================
 
-/// Get the debug log as a formatted string (sanitized)
-///
-/// Returns the last 100 debug events, fully anonymized.
-/// Safe to include in bug reports and feedback submissions.
-#[tauri::command]
-pub(crate) async fn get_debug_log_formatted(_state: State<'_, AppState>) -> Result<String, String> {
-    Ok(format_debug_log())
-}
-
 /// Get the raw debug log events (sanitized)
 ///
 /// Returns structured event data. Frontend can format as needed.
@@ -266,15 +257,6 @@ pub(crate) async fn get_debug_log_events(
     _state: State<'_, AppState>,
 ) -> Result<Vec<TimestampedEvent>, String> {
     Ok(get_debug_log())
-}
-
-/// Clear the debug log
-///
-/// Useful for testing or resetting diagnostic state.
-#[tauri::command]
-pub(crate) async fn clear_debug_log_cmd(_state: State<'_, AppState>) -> Result<(), String> {
-    clear_debug_log();
-    Ok(())
 }
 
 #[cfg(test)]

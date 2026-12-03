@@ -1,3 +1,5 @@
+/** Implements browser-development application-assist profile, answer and form-fill commands. */
+
 import { isSafeExternalHttpsUrl } from "../../mocks/externalUrlSafety";
 import {
   getArg,
@@ -13,7 +15,6 @@ import {
   buildMockApplicationProfileFromInput,
   getMockApplicationProfileEdit,
   getMockApplicationProfilePreview,
-  getMockSuggestedAnswers,
   upsertMockScreeningAnswer,
 } from "../../../features/application-assist/mockProfile";
 import { getMockAtsPlatform, getMockAtsPlatformDetection } from "./atsPlatform";
@@ -147,8 +148,6 @@ export function handleMockApplicationAssistCommand(
       return result(undefined, { ...state, automationBrowserRunning: false });
     case "mark_attempt_submitted":
       return result(undefined, state);
-    case "get_suggested_answers":
-      return result(getMockSuggestedAnswers(args, state.screeningAnswers), state);
     default:
       return { handled: false, value: undefined, state, shouldSave: false };
   }

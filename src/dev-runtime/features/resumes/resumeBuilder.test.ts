@@ -1,3 +1,5 @@
+/** Tests browser-development resume builder drafts and rendering. */
+
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockInvoke, resetMockData } from "../../mocks/handlers";
 
@@ -98,7 +100,7 @@ describe("mock resume builder commands", () => {
     ]);
   });
 
-  it("renders and exports normalized resume content", async () => {
+  it("renders normalized resume content", async () => {
     const html = await mockInvoke<string>("render_resume_html", {
       resume: {
         personal: {
@@ -111,17 +113,5 @@ describe("mock resume builder commands", () => {
 
     expect(html).toContain("Jordan &lt;Lee&gt;");
     expect(html).toContain("Care &amp; support");
-
-    const text = await mockInvoke<string>("export_resume_text", {
-      resume: {
-        personal: {
-          name: "Jordan Lee",
-          email: "jordan@example.com",
-        },
-        summary: "Support leader",
-      },
-    });
-
-    expect(text).toBe("Jordan Lee\njordan@example.com\n\nSupport leader");
   });
 });

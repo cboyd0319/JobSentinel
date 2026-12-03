@@ -6,8 +6,8 @@ mod deeplinks;
 
 pub use automation::{
     screening_question_matches, ApplicationAttempt, ApplicationProfile, ApplicationProfileInput,
-    AtsDetector, AtsPlatform, AutomationError, AutomationPage, AutomationResult, AutomationStats,
-    AutomationStatus, BrowserManager, FillResult, FormFiller, ScreeningAnswer,
+    AtsDetector, AtsPlatform, AutomationPage, AutomationStats, AutomationStatus, BrowserManager,
+    FillResult, FormFiller, ScreeningAnswer,
 };
 
 pub use bookmarklet::{

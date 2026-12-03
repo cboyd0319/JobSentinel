@@ -41,9 +41,6 @@ export function handleMockApplicationsCommand(
     case "get_applications_kanban":
       return withoutSave(state, state.applications);
 
-    case "create_application":
-      return createApplication(args, state);
-
     case "update_application_status":
       return updateApplicationStatus(args, state);
 
@@ -188,43 +185,6 @@ function withoutSave(
   return { handled: true, shouldSave: false, state, value };
 }
 
-function createApplication(
-  args: Record<string, unknown> | undefined,
-  state: MockApplicationsCommandState,
-): MockApplicationsCommandResult {
-  const jobHash = getArg(args, "jobHash") ?? getArg(args, "job_hash");
-  const job = state.jobs.find((candidate) => candidate.hash === jobHash);
-  const nextId =
-    Math.max(
-      0,
-      ...APPLICATION_STATUS_KEYS.flatMap((status) =>
-        state.applications[status].map((application) => application.id),
-      ),
-    ) + 1;
-  const applications = {
-    ...state.applications,
-    to_apply: [
-      ...state.applications.to_apply,
-      {
-        id: nextId,
-        job_hash: typeof jobHash === "string" ? jobHash : `mock-${nextId}`,
-        job_title: job?.title ?? "Tracked Job",
-        company: job?.company ?? "Mock Company",
-        status: "to_apply",
-        applied_at: null,
-        notes: null,
-        last_contact: null,
-      },
-    ],
-  };
-
-  return {
-    handled: true,
-    shouldSave: true,
-    state: { ...state, applications },
-    value: nextId,
-  };
-}
 
 function updateApplicationStatus(
   args: Record<string, unknown> | undefined,

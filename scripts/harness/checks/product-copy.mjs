@@ -1,3 +1,5 @@
+// Flags technical-first, unclear or outdated user-facing copy in maintained product files.
+
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { hasTechnicalFirstFallbackCopy } from "./product-copy/technical-first-fallback.mjs";
@@ -88,7 +90,6 @@ const technicalFirstUserCopyPaths = new Set([
   "src/app/keyboard/KeyboardShortcutsProvider.tsx",
   "src-tauri/src/ipc/errors.rs",
   "src-tauri/src/ipc/bookmarklet.rs",
-  "crates/jobsentinel-assistance/src/automation/error.rs",
   "crates/jobsentinel-documents/src/ats_analyzer.rs",
   "crates/jobsentinel-documents/src/ats_analyzer/bullet_prompts.rs",
   "crates/jobsentinel-storage/src/resume/matcher.rs",

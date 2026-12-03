@@ -3,14 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockInvoke } from "../../mocks/handlers";
 import { atsResume } from "./resumeAnalysisTestData";
 import type { AtsAnalysisResult } from "./resumeAnalysisTestData";
-import { setupResumeRuntimeMocks } from "./resumeRuntimeTestSupport";
+import { seedMockResumeMatch, setupResumeRuntimeMocks } from "./resumeRuntimeTestSupport";
 describe("mock resume runtime commands", () => {
   beforeEach(setupResumeRuntimeMocks);
   it("returns no semantic assessment through the registered browser route without saving", async () => {
     const resumeId = await mockInvoke<number>("select_and_upload_resume");
     const jobs = await mockInvoke<{ hash: string }[]>("get_jobs");
     const jobHash = jobs[0]?.hash;
-    await mockInvoke("match_resume_to_job", { resumeId, jobHash });
+    seedMockResumeMatch(resumeId, jobHash);
     const saved = await mockInvoke("get_recent_matches", { resumeId });
     expect(saved).toEqual([expect.objectContaining({ resume_id: resumeId, job_hash: jobHash, overall_match_score: expect.any(Number) })]);
     const writes = vi.mocked(localStorage.setItem).mock.calls.length;

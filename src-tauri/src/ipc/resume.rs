@@ -205,23 +205,6 @@ pub(crate) async fn get_user_skills(
         .map_err(|e| user_friendly_error("Failed to get skills", e))
 }
 
-/// Match resume to a job
-#[tauri::command]
-pub(crate) async fn match_resume_to_job(
-    resume_id: i64,
-    job_hash: String,
-    state: State<'_, AppState>,
-) -> Result<MatchResult, String> {
-    let job_hash_chars = job_hash.chars().count();
-    tracing::info!(resume_id, job_hash_chars, "Command: match_resume_to_job");
-
-    let matcher = state.database.resume_matcher();
-    matcher
-        .match_resume_to_job(resume_id, &job_hash)
-        .await
-        .map_err(|e| user_friendly_error("Failed to match resume", e))
-}
-
 /// Get existing match result
 #[tauri::command]
 pub(crate) async fn get_match_result(
@@ -370,13 +353,6 @@ pub(crate) fn render_resume_html(resume: StructuredResume, template_id: Template
     TemplateRenderer::render_html(&resume, template_id)
 }
 
-/// Render resume to plain text
-#[tauri::command]
-pub(crate) fn render_resume_text(resume: StructuredResume) -> String {
-    tracing::info!("Command: render_resume_text");
-    TemplateRenderer::render_plain_text(&resume)
-}
-
 // ============================================================================
 // Export Commands
 // ============================================================================
@@ -392,20 +368,6 @@ pub(crate) fn export_resume_docx(
         .map_err(|e| user_friendly_error("Failed to export resume", e))
 }
 
-/// Export resume to HTML format for browser-based PDF generation
-#[tauri::command]
-pub(crate) fn export_resume_html(resume: StructuredResume, template: TemplateId) -> String {
-    tracing::info!("Command: export_resume_html (template: {:?})", template);
-    ResumeExporter::export_html(&resume, template)
-}
-
-/// Export resume to plain text
-#[tauri::command]
-pub(crate) fn export_resume_text(resume: StructuredResume) -> String {
-    tracing::info!("Command: export_resume_text");
-    ResumeExporter::export_text(&resume)
-}
-
 // ============================================================================
 // Resume Analysis Commands
 // ============================================================================
@@ -415,15 +377,6 @@ pub(crate) fn export_resume_text(resume: StructuredResume) -> String {
 pub(crate) fn analyze_resume_format(resume: ResumeAnalysisInput) -> AtsAnalysisResult {
     tracing::info!("Command: analyze_resume_format");
     AtsAnalyzer::analyze_format(&resume)
-}
-
-/// Extract keywords from a job description
-#[tauri::command]
-pub(crate) fn extract_job_keywords(
-    job_description: String,
-) -> Vec<(String, crate::application::resume::KeywordImportance)> {
-    tracing::info!("Command: extract_job_keywords");
-    AtsAnalyzer::extract_job_keywords(&job_description)
 }
 
 /// Get ATS power words for bullet points

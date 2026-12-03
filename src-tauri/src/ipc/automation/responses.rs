@@ -1,7 +1,7 @@
-use super::{has_stored_path, resume_file_display_name};
-use crate::application::automation::{
-    requires_user_answer, ApplicationAttempt, ApplicationProfile, ScreeningAnswer,
-};
+//! Shapes application profile, screening answer and ATS detection responses for the renderer.
+
+use super::resume_file_display_name;
+use crate::application::automation::{requires_user_answer, ApplicationProfile, ScreeningAnswer};
 use serde::{Deserialize, Serialize};
 
 /// Response type for application profile (frontend-friendly)
@@ -134,47 +134,6 @@ pub(crate) fn application_screening_answer_previews(
             answer: answer.answer,
         })
         .collect()
-}
-
-/// Response type for automation attempts (frontend-friendly)
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct AttemptResponse {
-    pub id: i64,
-    pub job_hash: String,
-    pub application_id: Option<i64>,
-    pub status: String,
-    pub ats_platform: String,
-    pub error_message: Option<String>,
-    pub has_screenshot: bool,
-    pub has_confirmation_screenshot: bool,
-    pub automation_duration_ms: Option<i64>,
-    pub user_approved: bool,
-    pub submitted_at: Option<String>,
-    pub created_at: String,
-}
-
-impl From<ApplicationAttempt> for AttemptResponse {
-    fn from(a: ApplicationAttempt) -> Self {
-        let has_screenshot = has_stored_path(a.screenshot_path.as_deref());
-        let has_confirmation_screenshot =
-            has_stored_path(a.confirmation_screenshot_path.as_deref());
-
-        Self {
-            id: a.id,
-            job_hash: a.job_hash,
-            application_id: a.application_id,
-            status: a.status.as_str().to_string(),
-            ats_platform: a.ats_platform.as_str().to_string(),
-            error_message: a.error_message,
-            has_screenshot,
-            has_confirmation_screenshot,
-            automation_duration_ms: a.automation_duration_ms,
-            user_approved: a.user_approved,
-            submitted_at: a.submitted_at.map(|dt| dt.to_rfc3339()),
-            created_at: a.created_at.to_rfc3339(),
-        }
-    }
 }
 
 /// ATS detection response
