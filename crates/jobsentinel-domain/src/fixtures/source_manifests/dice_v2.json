@@ -7,7 +7,7 @@
   "documentation_url": "https://www.dice.com/about/terms-and-conditions",
   "auth_requirement": "none",
   "policy_ref": "jobsentinel.source-policy.dice.scheduled",
-  "policy_revision": 2,
+  "policy_revision": 3,
   "actions": [
     {
       "operation": "scheduled_check",
@@ -17,12 +17,12 @@
   "terms_review": {
     "status": "reviewed",
     "reference": "source-review.dice.terms",
-    "reviewed_on": "2026-07-19"
+    "reviewed_on": "2026-12-03"
   },
   "robots_review": {
     "status": "reviewed",
     "reference": "source-review.dice.robots",
-    "reviewed_on": "2026-07-19"
+    "reviewed_on": "2026-12-03"
   },
   "parser_id": "dice-html-retired-v2",
   "fixtures": [
@@ -30,7 +30,7 @@
       "fixture_id": "restricted-scheduled-retirement-v2",
       "kind": "policy",
       "path": "crates/jobsentinel-domain/src/fixtures/source_reviews/restricted_scheduled_retirement_v2.json",
-      "payload_sha256": "f88c6c4606286b70e3feef82845fea5424b31da13f1703e5a984b86f443ebbcc"
+      "payload_sha256": "045c0950c36beb096a97d1adb5ecc43e4c16cb7b13eee7d4add57d99c35aa490"
     }
   ],
   "supported_fields": [
@@ -41,7 +41,7 @@
     "application_url"
   ],
   "salary_coverage": "none",
-  "verified_on": "2026-07-19",
+  "verified_on": "2026-12-03",
   "max_age_days": 30,
   "confidence_percent": 100,
   "lineage": [

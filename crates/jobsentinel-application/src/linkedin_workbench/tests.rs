@@ -2,7 +2,7 @@
 use super::*;
 
 fn reviewed_date() -> NaiveDate {
-    NaiveDate::from_ymd_opt(2026, 7, 19).unwrap()
+    NaiveDate::from_ymd_opt(2026, 12, 3).unwrap()
 }
 
 async fn record_reviewed_event(
@@ -97,7 +97,7 @@ async fn review_status_distinguishes_consent_from_stale_policy_evidence() {
     assert_eq!(
         workbench_review_status_on(
             &reviewed,
-            chrono::NaiveDate::from_ymd_opt(2026, 8, 18).unwrap()
+            chrono::NaiveDate::from_ymd_opt(2027, 1, 2).unwrap()
         )
         .await
         .unwrap(),
@@ -106,14 +106,14 @@ async fn review_status_distinguishes_consent_from_stale_policy_evidence() {
     assert_eq!(
         workbench_review_status_on(
             &reviewed,
-            chrono::NaiveDate::from_ymd_opt(2026, 8, 19).unwrap()
+            chrono::NaiveDate::from_ymd_opt(2027, 1, 3).unwrap()
         )
         .await
         .unwrap(),
         LinkedInWorkbenchReviewStatus::PolicyRefreshRequired
     );
 
-    let stale_day = NaiveDate::from_ymd_opt(2026, 8, 19).unwrap();
+    let stale_day = NaiveDate::from_ymd_opt(2027, 1, 3).unwrap();
     let error = record_event_on(
         &reviewed,
         LinkedInWorkbenchEventInput {
@@ -133,7 +133,7 @@ async fn review_status_distinguishes_consent_from_stale_policy_evidence() {
     let unreviewed = unreviewed_db().await;
     assert!(remember_workbench_review_on(
         &unreviewed,
-        chrono::NaiveDate::from_ymd_opt(2026, 8, 19).unwrap()
+        chrono::NaiveDate::from_ymd_opt(2027, 1, 3).unwrap()
     )
     .await
     .is_err());

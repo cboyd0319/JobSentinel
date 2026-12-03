@@ -20,12 +20,18 @@ use jobsentinel_storage::Database;
 use crate::foundation::{map_error, set_source_policy, FoundationError};
 
 const POLICY_REVIEWED_AT: &str = "2026-07-19T00:00:00Z";
+/// Revision for policies whose source review was renewed on 2026-12-03, so stored
+/// revision-1 manifests are replaced instead of conflicting.
+const RENEWED_POLICY_REVISION: u32 = 2;
+/// Revision for We Work Remotely, whose 2026-12-03 review was not renewed.
+const UNRENEWED_POLICY_REVISION: u32 = 1;
 
 fn reviewed_policy(
     source_id: &str,
     source_class: SourceClass,
     policy_ref: &str,
     request_limit_per_hour: u16,
+    revision: u32,
 ) -> Result<SourcePolicy, FoundationError> {
     Ok(SourcePolicy {
         source_id: source_id.to_string(),
@@ -34,7 +40,7 @@ fn reviewed_policy(
         request_limit_per_hour,
         user_review_required: false,
         policy_ref: policy_ref.to_string(),
-        revision: 1,
+        revision,
         restriction_reason_code: None,
         reviewed_at: POLICY_REVIEWED_AT
             .parse::<DateTime<Utc>>()
@@ -48,6 +54,7 @@ pub(crate) fn usajobs_policy() -> Result<SourcePolicy, FoundationError> {
         SourceClass::OfficialPublicApi,
         "jobsentinel.source-policy.usajobs.api",
         USAJOBS_REQUEST_LIMIT_PER_HOUR,
+        RENEWED_POLICY_REVISION,
     )
 }
 
@@ -57,6 +64,7 @@ pub(crate) fn remoteok_policy() -> Result<SourcePolicy, FoundationError> {
         SourceClass::OfficialPublicApi,
         "jobsentinel.source-policy.remoteok.api",
         REMOTEOK_REQUEST_LIMIT_PER_HOUR,
+        RENEWED_POLICY_REVISION,
     )
 }
 
@@ -66,6 +74,7 @@ pub(crate) fn weworkremotely_policy() -> Result<SourcePolicy, FoundationError> {
         SourceClass::OfficialPublicApi,
         "jobsentinel.source-policy.weworkremotely.rss",
         WEWORKREMOTELY_REQUEST_LIMIT_PER_HOUR,
+        UNRENEWED_POLICY_REVISION,
     )
 }
 
@@ -75,6 +84,7 @@ pub(crate) fn hn_hiring_policy() -> Result<SourcePolicy, FoundationError> {
         SourceClass::OfficialPublicApi,
         "jobsentinel.source-policy.hn-hiring.algolia",
         HN_HIRING_REQUEST_LIMIT_PER_HOUR,
+        RENEWED_POLICY_REVISION,
     )
 }
 
@@ -84,6 +94,7 @@ pub(crate) fn greenhouse_policy() -> Result<SourcePolicy, FoundationError> {
         SourceClass::PublicAts,
         "jobsentinel.source-policy.greenhouse.public-job-board-api",
         GREENHOUSE_REQUEST_LIMIT_PER_HOUR,
+        RENEWED_POLICY_REVISION,
     )
 }
 
@@ -93,6 +104,7 @@ pub(crate) fn lever_policy() -> Result<SourcePolicy, FoundationError> {
         SourceClass::PublicAts,
         "jobsentinel.source-policy.lever.public-postings-api",
         LEVER_REQUEST_LIMIT_PER_HOUR,
+        RENEWED_POLICY_REVISION,
     )
 }
 
@@ -120,7 +132,7 @@ pub(crate) fn linkedin_workbench_policy() -> Result<SourcePolicy, FoundationErro
         request_limit_per_hour: 0,
         user_review_required: true,
         policy_ref: "jobsentinel.source-policy.linkedin-workbench".to_string(),
-        revision: 1,
+        revision: RENEWED_POLICY_REVISION,
         restriction_reason_code: Some("account-backed-source".to_string()),
         reviewed_at: POLICY_REVIEWED_AT
             .parse::<DateTime<Utc>>()

@@ -5,15 +5,18 @@ use jobsentinel_domain::{
     source_authorization::{SourceActionDecision, SourceGrantState},
     source_manifest::{
         parse_source_manifest, SourceOperation, SourceStopCondition,
-        GREENHOUSE_REQUEST_LIMIT_PER_HOUR, JOBSWITHGPT_SOURCE_MANIFEST_V1,
-        LEVER_REQUEST_LIMIT_PER_HOUR,
+        GREENHOUSE_REQUEST_LIMIT_PER_HOUR, GREENHOUSE_SOURCE_MANIFEST_V1,
+        JOBSWITHGPT_SOURCE_MANIFEST_V1, LEVER_REQUEST_LIMIT_PER_HOUR,
     },
 };
 use jobsentinel_storage::Database;
 
-use crate::source_governance::{
-    authorize_greenhouse, authorize_jobswithgpt, authorize_lever, install_greenhouse,
-    install_jobswithgpt, install_lever, jobswithgpt_policy,
+use crate::{
+    foundation::set_source_policy,
+    source_governance::{
+        authorize_greenhouse, authorize_jobswithgpt, authorize_lever, greenhouse_policy,
+        install_greenhouse, install_jobswithgpt, install_lever, jobswithgpt_policy,
+    },
 };
 
 #[tokio::test]
@@ -21,7 +24,7 @@ async fn reviewed_public_ats_manifests_authorize_only_their_policy_rates() {
     let database = Database::connect_migrated_memory_fixture().await.unwrap();
     install_greenhouse(&database).await.unwrap();
     install_lever(&database).await.unwrap();
-    let today = NaiveDate::from_ymd_opt(2026, 8, 12).unwrap();
+    let today = NaiveDate::from_ymd_opt(2026, 12, 3).unwrap();
 
     assert_eq!(
         authorize_greenhouse(&database, SourceOperation::ScheduledCheck, today)
@@ -38,6 +41,37 @@ async fn reviewed_public_ats_manifests_authorize_only_their_policy_rates() {
             .unwrap(),
         SourceActionDecision::Allowed {
             request_limit_per_hour: LEVER_REQUEST_LIMIT_PER_HOUR,
+            connectivity_required: true,
+        }
+    );
+}
+
+#[tokio::test]
+async fn renewed_review_replaces_a_stored_revision_one_manifest() {
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
+    let mut previous_policy = greenhouse_policy().unwrap();
+    previous_policy.revision = 1;
+    set_source_policy(&database, &previous_policy)
+        .await
+        .unwrap();
+    let mut previous: serde_json::Value =
+        serde_json::from_str(GREENHOUSE_SOURCE_MANIFEST_V1).unwrap();
+    previous["policy_revision"] = serde_json::json!(1);
+    previous["verified_on"] = serde_json::json!("2026-08-12");
+    let previous = parse_source_manifest(&previous.to_string(), &previous_policy).unwrap();
+    database.store_source_manifest(&previous).await.unwrap();
+
+    install_greenhouse(&database).await.unwrap();
+    assert_eq!(
+        authorize_greenhouse(
+            &database,
+            SourceOperation::ScheduledCheck,
+            NaiveDate::from_ymd_opt(2026, 12, 3).unwrap(),
+        )
+        .await
+        .unwrap(),
+        SourceActionDecision::Allowed {
+            request_limit_per_hour: GREENHOUSE_REQUEST_LIMIT_PER_HOUR,
             connectivity_required: true,
         }
     );

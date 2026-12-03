@@ -10,7 +10,7 @@
   "documentation_url": "https://hn.algolia.com/api",
   "auth_requirement": "none",
   "policy_ref": "jobsentinel.source-policy.hn-hiring.algolia",
-  "policy_revision": 1,
+  "policy_revision": 2,
   "actions": [
     {
       "operation": "scheduled_check",
@@ -24,7 +24,7 @@
   "terms_review": {
     "status": "reviewed",
     "reference": "source-review.hn-hiring.algolia-api",
-    "reviewed_on": "2026-07-19"
+    "reviewed_on": "2026-12-03"
   },
   "robots_review": {
     "status": "not_applicable",
@@ -49,7 +49,7 @@
       "fixture_id": "hn-hiring-policy-review-v1",
       "kind": "policy",
       "path": "crates/jobsentinel-domain/src/fixtures/source_reviews/hn_hiring_v1.json",
-      "payload_sha256": "5e43e6881e62caee1e7576e50395b3eb152e9cb4d6f11d503c06c7bc5392c30b"
+      "payload_sha256": "8c680314216374358f5eb346d6244ba93fb27034d71ae8bc66f91b225ba7e8f5"
     }
   ],
   "supported_fields": [
@@ -60,7 +60,7 @@
     "application_url"
   ],
   "salary_coverage": "none",
-  "verified_on": "2026-07-19",
+  "verified_on": "2026-12-03",
   "max_age_days": 90,
   "confidence_percent": 80,
   "lineage": [

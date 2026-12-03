@@ -1,6 +1,6 @@
 {
   "source_id": "usajobs",
-  "reviewed_on": "2026-07-19",
+  "reviewed_on": "2026-12-03",
   "reference_ids": [
     "source-review.usajobs.terms"
   ],
@@ -10,15 +10,15 @@
       "observed": "Job Search GET requests require the user's registered email and API key headers."
     },
     {
-      "url": "https://developer.usajobs.gov/guides/terms-of-use",
-      "observed": "API data is limited to the registered consumer's approved use and may not be rented, leased, loaned, sold, traded, or made into derivative works."
+      "url": "https://developer.usajobs.gov/guides/terms-of-service",
+      "observed": "The terms of service, which replace the former terms-of-use page, allow Public Data to be copied, stored, reformatted, adapted, analyzed, published, and redistributed for lawful use without prior OPM approval. Registration and credentials govern API access, not downstream reuse. Credentials must not be shared, rate limits and safeguards must not be circumvented, and modified data must not be presented as official or unaltered."
     },
     {
       "url": "https://developer.usajobs.gov/guides/rate-limiting",
       "observed": "The Search API documents row and page-size ceilings but no hourly request allowance."
     }
   ],
-  "review_result": "Automation remains blocked until registration-specific approved use covers JobSentinel's normalized local records and the derivative-work boundary is resolved.",
+  "review_result": "Current terms no longer require registration-specific approval for downstream reuse and contain no derivative-work ban. Automation remains disabled until a separate policy decision enables it.",
   "local_policy": {
     "operation": "candidate authenticated GET job-search checks only",
     "request_limit_per_hour": 60,

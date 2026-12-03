@@ -45,10 +45,9 @@ Last updated: 2026-12-03
 - Final full phases remain Stability → Performance → Security, in order, before publication.
 - Existing M11 and retrospective audit records remain partial, not current passes.
 - No final release phase or native VM test has passed.
-- Every reviewed scheduled-source policy is past its review window (Greenhouse and Lever
-  2026-09-11; RemoteOK, WeWorkRemotely and the Workbench 2026-08-18; Hacker News 2026-10-17),
-  so scheduled checks stop; USAJobs and JobsWithGPT still need review. Refresh the reviews
-  in the candidate before R1.
+- Source reviews were renewed on 2026-12-03 (Greenhouse, Lever, RemoteOK and the Workbench
+  until 2027-01-02; Hacker News until 2027-03-03). WeWorkRemotely stays expired because its feed
+  terms could not be read; USAJobs enablement is a separate decision; JobsWithGPT stays disabled.
 - Windows 11 and Linux are planned for local ARM64 UTM guests under x86_64 translation.
   Their toolchains, cross-builds and isolated launchers are not yet established.
 - PDF text extraction now runs in a limited child process; its Windows Job Object and
@@ -57,4 +56,4 @@ Last updated: 2026-12-03
 - Qualification signatures, OS signing/notarization, Region artifacts and public-download proof remain open.
 - The local release route is unexecuted; tag push, draft upload and publication need explicit authority.
 - Hosted general CI remains absent under `pre-alpha-private-no-ci`; its release decision remains open.
-- Keep governed Qwen and numeric thresholds unchanged. Workbench policy remains expired and fail-closed.
+- Keep governed Qwen and numeric thresholds unchanged.

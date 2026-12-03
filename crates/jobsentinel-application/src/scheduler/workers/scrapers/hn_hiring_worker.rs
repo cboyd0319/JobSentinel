@@ -101,7 +101,7 @@ mod tests {
             crate::source_governance::authorize_hn_hiring(
                 &database,
                 SourceOperation::ScheduledCheck,
-                chrono::NaiveDate::from_ymd_opt(2026, 7, 19).unwrap(),
+                chrono::NaiveDate::from_ymd_opt(2026, 12, 3).unwrap(),
             )
             .await
             .unwrap(),

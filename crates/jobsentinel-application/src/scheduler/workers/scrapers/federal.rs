@@ -156,7 +156,7 @@ mod tests {
     #[tokio::test]
     async fn installed_usajobs_governance_requires_approved_use_review() {
         let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
-        let today = chrono::NaiveDate::from_ymd_opt(2026, 7, 19).unwrap();
+        let today = chrono::NaiveDate::from_ymd_opt(2026, 12, 3).unwrap();
 
         crate::source_governance::install_usajobs(&database)
             .await
@@ -211,7 +211,7 @@ mod tests {
                 .simulate(
                     &policy,
                     SourceOperation::ScheduledCheck,
-                    chrono::NaiveDate::from_ymd_opt(2026, 7, 19).unwrap(),
+                    chrono::NaiveDate::from_ymd_opt(2026, 12, 3).unwrap(),
                     SourceGrantState::NotRequired,
                     &fixtures,
                 )

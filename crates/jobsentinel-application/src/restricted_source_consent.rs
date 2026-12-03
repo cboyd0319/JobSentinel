@@ -23,7 +23,7 @@ use crate::{
 };
 
 const RESTRICTED_SOURCE_IDS: [&str; 4] = ["builtin", "dice", "simplyhired", "glassdoor"];
-const POLICY_REVISION: u32 = 2;
+const POLICY_REVISION: u32 = 3;
 const WARNING_VERSION: u32 = 1;
 const BEHAVIOR_REVISION: u32 = 1;
 const POLICY_REVIEWED_AT: &str = "2026-07-19T00:00:00Z";
@@ -343,7 +343,7 @@ mod tests {
                 .unwrap()
                 .unwrap();
             assert_eq!(policy.access, SourceAccess::Disabled);
-            assert_eq!(policy.revision, 2);
+            assert_eq!(policy.revision, super::POLICY_REVISION);
             assert!(database
                 .get_source_manifest(source_id)
                 .await

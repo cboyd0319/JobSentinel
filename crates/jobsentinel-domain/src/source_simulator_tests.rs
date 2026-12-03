@@ -162,7 +162,7 @@ fn retired_restricted_scrapers_bind_policy_evidence_and_ignore_user_grants() {
             request_limit_per_hour: 0,
             user_review_required: true,
             policy_ref: policy_ref.to_string(),
-            revision: 2,
+            revision: 3,
             restriction_reason_code: Some("provider-automation-prohibited".to_string()),
             reviewed_at,
         };
@@ -183,7 +183,7 @@ fn retired_restricted_scrapers_bind_policy_evidence_and_ignore_user_grants() {
                         policy_ref: policy_ref.to_string(),
                         permission: SourcePermission::UserReview,
                         operation: SourceOperation::ScheduledCheck,
-                        policy_revision: 2,
+                        policy_revision: 3,
                     },
                 )
                 .unwrap(),

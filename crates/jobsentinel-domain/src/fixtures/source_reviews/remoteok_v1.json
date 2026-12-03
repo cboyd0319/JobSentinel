@@ -1,6 +1,6 @@
 {
   "source_id": "remoteok",
-  "reviewed_on": "2026-07-19",
+  "reviewed_on": "2026-12-03",
   "reference_ids": [
     "source-review.remoteok.api-terms",
     "source-review.remoteok.robots"
@@ -12,11 +12,11 @@
     },
     {
       "url": "https://remoteok.com/legal",
-      "observed": "The published terms repeat the API and site attribution requirement."
+      "observed": "The terms updated October 26, 2026 require a web or in-app hyperlink to Remote OK on the same page or app screen where the data is used."
     },
     {
       "url": "https://remoteok.com/robots.txt",
-      "observed": "The wildcard robots policy allows ordinary public paths with a one-second crawl delay, restricts query paths, and reserves model-training use; named AI crawler groups also exclude profile paths."
+      "observed": "The wildcard robots policy allows ordinary public paths and the API with a one-second crawl delay and restricts query paths. Its content signal is search=yes, ai-train=no, use=reference; ai-input is unset, so text sent to an enabled external AI is neither granted nor restricted. Named AI crawler groups also exclude profile paths."
     }
   ],
   "local_policy": {

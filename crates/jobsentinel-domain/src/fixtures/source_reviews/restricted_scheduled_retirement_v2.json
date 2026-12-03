@@ -1,5 +1,5 @@
 {
-  "reviewed_on": "2026-07-19",
+  "reviewed_on": "2026-12-03",
   "sources": [
     {
       "source_id": "builtin",
@@ -19,15 +19,18 @@
       "source_id": "simplyhired",
       "terms_url": "https://www.indeed.com/legal?hl=en_US",
       "robots_url": "https://www.simplyhired.com/robots.txt",
-      "observed": "SimplyHired identifies itself as part of the Indeed Site. Current Indeed terms apply to simplyhired.com and prohibit automated access or extraction without express written permission.",
-      "disposition": "Legacy scheduled search-page access is disabled."
+      "observed": "SimplyHired identifies itself as part of the Indeed Site. Indeed terms last updated September 29, 2026 apply to simplyhired.com, prohibit automated systems including bots, scrapers, spiders, AI, or agentic AI without Indeed's express written permission, and conditionally permit crawling only as outlined in robots.txt. The 2026-12-03 review could not read the SimplyHired robots file (HTTP 403 challenge).",
+      "disposition": "Legacy scheduled search-page access is disabled.",
+      "robots_reviewed_on": "2026-07-19"
     },
     {
       "source_id": "glassdoor",
       "terms_url": "https://www.glassdoor.com/about/terms/",
       "robots_url": "https://www.glassdoor.com/robots.txt",
       "observed": "Glassdoor terms prohibit automated agents and scraping, stripping, or mining without express written permission. The legacy uncredentialed HTML path is not an approved API integration.",
-      "disposition": "Legacy scheduled HTML access is disabled."
+      "disposition": "Legacy scheduled HTML access is disabled.",
+      "reviewed_on": "2026-07-19",
+      "review_note": "Not renewed: the 2026-12-03 review could not read the terms page (HTTP 403), so the 2026-07-19 observation is not re-confirmed."
     }
   ],
   "local_policy": {

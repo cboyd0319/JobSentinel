@@ -7,7 +7,7 @@
   "documentation_url": "https://github.com/lever/postings-api",
   "auth_requirement": "none",
   "policy_ref": "jobsentinel.source-policy.lever.public-postings-api",
-  "policy_revision": 1,
+  "policy_revision": 2,
   "actions": [
     {
       "operation": "scheduled_check",
@@ -21,12 +21,12 @@
   "terms_review": {
     "status": "reviewed",
     "reference": "source-review.lever.public-postings-api",
-    "reviewed_on": "2026-08-12"
+    "reviewed_on": "2026-12-03"
   },
   "robots_review": {
     "status": "reviewed",
     "reference": "source-review.lever.api-robots",
-    "reviewed_on": "2026-08-12"
+    "reviewed_on": "2026-12-03"
   },
   "parser_id": "lever-postings-api-v0",
   "fixtures": [
@@ -40,7 +40,7 @@
       "fixture_id": "lever-policy-review-v1",
       "kind": "policy",
       "path": "crates/jobsentinel-domain/src/fixtures/source_reviews/lever_v1.json",
-      "payload_sha256": "4e3d9c2d5e3eba6a330b8d1fe7641969665cf918c8efad1546e641c5ee3f796c"
+      "payload_sha256": "463863e42b4c13c93d32db8e95bbcd10206f85d8bd069afad4384939deebcde7"
     }
   ],
   "supported_fields": [
@@ -51,7 +51,7 @@
     "application_url"
   ],
   "salary_coverage": "none",
-  "verified_on": "2026-08-12",
+  "verified_on": "2026-12-03",
   "max_age_days": 30,
   "confidence_percent": 95,
   "lineage": [

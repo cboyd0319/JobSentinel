@@ -4,10 +4,10 @@
   "display_name": "Greenhouse",
   "source_class": "public_ats",
   "endpoint_patterns": ["https://boards-api.greenhouse.io/v1/boards/"],
-  "documentation_url": "https://developers.greenhouse.io/job-board",
+  "documentation_url": "https://docs.greenhouse.io/job-board.html",
   "auth_requirement": "none",
   "policy_ref": "jobsentinel.source-policy.greenhouse.public-job-board-api",
-  "policy_revision": 1,
+  "policy_revision": 2,
   "actions": [
     {
       "operation": "scheduled_check",
@@ -21,12 +21,12 @@
   "terms_review": {
     "status": "reviewed",
     "reference": "source-review.greenhouse.public-get-api",
-    "reviewed_on": "2026-08-12"
+    "reviewed_on": "2026-12-03"
   },
   "robots_review": {
     "status": "reviewed",
     "reference": "source-review.greenhouse.api-robots",
-    "reviewed_on": "2026-08-12"
+    "reviewed_on": "2026-12-03"
   },
   "parser_id": "greenhouse-job-board-api-v1",
   "fixtures": [
@@ -40,7 +40,7 @@
       "fixture_id": "greenhouse-policy-review-v1",
       "kind": "policy",
       "path": "crates/jobsentinel-domain/src/fixtures/source_reviews/greenhouse_v1.json",
-      "payload_sha256": "0e1ce506f875e0aea1559ad6d7acbb20d0bdce42f3aaa1eee9cc21d3077ccbc8"
+      "payload_sha256": "82123e5340405f6fbc02de485cbef4eb60d2a3103a85cee602f619714fb7dff3"
     }
   ],
   "supported_fields": [
@@ -50,7 +50,7 @@
     "application_url"
   ],
   "salary_coverage": "none",
-  "verified_on": "2026-08-12",
+  "verified_on": "2026-12-03",
   "max_age_days": 30,
   "confidence_percent": 95,
   "lineage": [

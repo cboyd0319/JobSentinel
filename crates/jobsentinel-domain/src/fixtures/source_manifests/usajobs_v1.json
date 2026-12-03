@@ -7,7 +7,7 @@
   "documentation_url": "https://developer.usajobs.gov/guides/authentication",
   "auth_requirement": "local_credential",
   "policy_ref": "jobsentinel.source-policy.usajobs.api",
-  "policy_revision": 1,
+  "policy_revision": 2,
   "actions": [
     {
       "operation": "scheduled_check",
@@ -46,7 +46,7 @@
       "fixture_id": "usajobs-policy-review-v1",
       "kind": "policy",
       "path": "crates/jobsentinel-domain/src/fixtures/source_reviews/usajobs_v1.json",
-      "payload_sha256": "c717362fb36ee684332bdaf65f111192de18d2dffb7c98b1b4af71a457f5175c"
+      "payload_sha256": "beacc6c9101637470e8fdb83a630c55d04ce167f3d18672db15628dd8c7f1ef9"
     }
   ],
   "supported_fields": [
@@ -58,7 +58,7 @@
     "application_url"
   ],
   "salary_coverage": "partial",
-  "verified_on": "2026-07-19",
+  "verified_on": "2026-12-03",
   "max_age_days": 90,
   "confidence_percent": 95,
   "lineage": [

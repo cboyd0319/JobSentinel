@@ -7,7 +7,7 @@
   "documentation_url": "https://www.glassdoor.com/about/terms/",
   "auth_requirement": "none",
   "policy_ref": "jobsentinel.source-policy.glassdoor.scheduled",
-  "policy_revision": 2,
+  "policy_revision": 3,
   "actions": [
     {
       "operation": "scheduled_check",
@@ -30,7 +30,7 @@
       "fixture_id": "restricted-scheduled-retirement-v2",
       "kind": "policy",
       "path": "crates/jobsentinel-domain/src/fixtures/source_reviews/restricted_scheduled_retirement_v2.json",
-      "payload_sha256": "f88c6c4606286b70e3feef82845fea5424b31da13f1703e5a984b86f443ebbcc"
+      "payload_sha256": "045c0950c36beb096a97d1adb5ecc43e4c16cb7b13eee7d4add57d99c35aa490"
     }
   ],
   "supported_fields": [

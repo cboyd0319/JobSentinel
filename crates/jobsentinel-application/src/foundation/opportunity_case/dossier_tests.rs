@@ -72,7 +72,7 @@ async fn dossier_separates_current_public_ats_evidence_from_unverified_employer_
         &database,
         &job.hash,
         60,
-        NaiveDate::from_ymd_opt(2026, 8, 12).unwrap(),
+        NaiveDate::from_ymd_opt(2026, 12, 3).unwrap(),
     )
     .await
     .unwrap();
@@ -95,11 +95,11 @@ async fn dossier_separates_current_public_ats_evidence_from_unverified_employer_
     assert_eq!(dossier.source.source_class, Some(SourceClass::PublicAts));
     assert_eq!(
         dossier.source.verified_on,
-        Some(NaiveDate::from_ymd_opt(2026, 8, 12).unwrap())
+        Some(NaiveDate::from_ymd_opt(2026, 12, 3).unwrap())
     );
     assert_eq!(
         dossier.source.expires_on,
-        Some(NaiveDate::from_ymd_opt(2026, 9, 11).unwrap())
+        Some(NaiveDate::from_ymd_opt(2027, 1, 2).unwrap())
     );
     assert_eq!(dossier.source.salary_coverage, Some(SalaryCoverage::None));
     assert_eq!(dossier.pay.clarity, EmployerPayClarity::RangeListed);
@@ -161,7 +161,7 @@ async fn dossier_preserves_uncertainty_with_mixed_evidence() {
         &database,
         &stale.hash,
         60,
-        NaiveDate::from_ymd_opt(2026, 9, 12).unwrap(),
+        NaiveDate::from_ymd_opt(2027, 1, 3).unwrap(),
     )
     .await
     .unwrap();
@@ -221,7 +221,7 @@ async fn dossier_preserves_uncertainty_with_mixed_evidence() {
         &missing_database,
         &missing.hash,
         60,
-        NaiveDate::from_ymd_opt(2026, 8, 12).unwrap(),
+        NaiveDate::from_ymd_opt(2026, 12, 3).unwrap(),
     )
     .await
     .unwrap();
@@ -253,7 +253,7 @@ async fn dossier_emits_only_the_canonical_ats_link_without_query_or_fragment_dat
         &database,
         &job.hash,
         60,
-        NaiveDate::from_ymd_opt(2026, 8, 12).unwrap(),
+        NaiveDate::from_ymd_opt(2026, 12, 3).unwrap(),
     )
     .await
     .unwrap();
@@ -288,7 +288,7 @@ async fn dossier_rejects_an_unreviewed_public_host_with_a_greenhouse_shaped_job_
         &database,
         &job.hash,
         60,
-        NaiveDate::from_ymd_opt(2026, 8, 12).unwrap(),
+        NaiveDate::from_ymd_opt(2026, 12, 3).unwrap(),
     )
     .await
     .unwrap();
@@ -328,7 +328,7 @@ async fn dossier_rejects_reviewed_ats_hosts_on_unreviewed_ports() {
             &database,
             &job.hash,
             60,
-            NaiveDate::from_ymd_opt(2026, 8, 12).unwrap(),
+            NaiveDate::from_ymd_opt(2026, 12, 3).unwrap(),
         )
         .await
         .unwrap();

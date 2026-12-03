@@ -7,7 +7,7 @@
   "documentation_url": "https://remoteok.com/api",
   "auth_requirement": "none",
   "policy_ref": "jobsentinel.source-policy.remoteok.api",
-  "policy_revision": 1,
+  "policy_revision": 2,
   "actions": [
     {
       "operation": "scheduled_check",
@@ -21,12 +21,12 @@
   "terms_review": {
     "status": "reviewed",
     "reference": "source-review.remoteok.api-terms",
-    "reviewed_on": "2026-07-19"
+    "reviewed_on": "2026-12-03"
   },
   "robots_review": {
     "status": "reviewed",
     "reference": "source-review.remoteok.robots",
-    "reviewed_on": "2026-07-19"
+    "reviewed_on": "2026-12-03"
   },
   "parser_id": "remoteok-api-v1",
   "fixtures": [
@@ -46,7 +46,7 @@
       "fixture_id": "remoteok-policy-review-v1",
       "kind": "policy",
       "path": "crates/jobsentinel-domain/src/fixtures/source_reviews/remoteok_v1.json",
-      "payload_sha256": "b9502f719caa83088ab7b2dddb9dca645213bc7f848092b195972e09e6677b94"
+      "payload_sha256": "4bb85d7086329dd253560a738bca712a321303b823b05f20f069c8492e9db959"
     }
   ],
   "supported_fields": [
@@ -58,7 +58,7 @@
     "application_url"
   ],
   "salary_coverage": "partial",
-  "verified_on": "2026-07-19",
+  "verified_on": "2026-12-03",
   "max_age_days": 30,
   "confidence_percent": 90,
   "lineage": [
