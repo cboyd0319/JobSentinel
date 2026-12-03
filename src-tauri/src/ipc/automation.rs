@@ -168,6 +168,66 @@ pub(crate) async fn upsert_screening_answer(
         .map_err(|e| user_friendly_error("Failed to save screening answer", e))
 }
 
+/// Edit a saved screening answer in place, including its question wording
+#[tauri::command]
+pub(crate) async fn update_screening_answer(
+    id: i64,
+    question_pattern: String,
+    answer: String,
+    answer_type: String,
+    notes: Option<String>,
+    state: State<'_, AppState>,
+) -> Result<(), String> {
+    tracing::info!(
+        question_pattern_chars = question_pattern.chars().count(),
+        answer_type,
+        has_notes = notes.is_some(),
+        "Command: update_screening_answer"
+    );
+
+    let manager = state.database.profile_manager();
+    let result = manager
+        .update_screening_answer(
+            id,
+            &question_pattern,
+            &answer,
+            &answer_type,
+            notes.as_deref(),
+        )
+        .await;
+    screening_answer_change_result("Failed to save screening answer", result)
+}
+
+/// Delete a saved screening answer
+#[tauri::command]
+pub(crate) async fn delete_screening_answer(
+    id: i64,
+    state: State<'_, AppState>,
+) -> Result<(), String> {
+    tracing::info!("Command: delete_screening_answer");
+
+    let result = state
+        .database
+        .profile_manager()
+        .delete_screening_answer(id)
+        .await;
+    screening_answer_change_result("Failed to delete screening answer", result)
+}
+
+fn screening_answer_change_result(
+    context: &str,
+    result: anyhow::Result<bool>,
+) -> Result<(), String> {
+    match result {
+        Ok(true) => Ok(()),
+        Ok(false) => Err(user_friendly_error(context, "saved answer not found")),
+        Err(e) if e.to_string().contains("UNIQUE constraint failed") => {
+            Err("An answer for that wording already exists.".to_string())
+        }
+        Err(e) => Err(user_friendly_error(context, e)),
+    }
+}
+
 /// Get all screening answers
 #[tauri::command]
 pub(crate) async fn get_screening_answers(

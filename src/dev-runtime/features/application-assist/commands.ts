@@ -1,4 +1,4 @@
-/** Implements browser-development application-assist profile, answer and form-fill commands. */
+/** Implements browser-development application-assist profile, saved answer and form-fill commands. */
 
 import { isSafeExternalHttpsUrl } from "../../mocks/externalUrlSafety";
 import {
@@ -125,6 +125,23 @@ export function handleMockApplicationAssistCommand(
         },
         true,
       );
+    case "update_screening_answer": {
+      const index = findMockScreeningAnswerIndex(args, state.screeningAnswers);
+      const questionPattern = getStringArg(args, "questionPattern") ?? "";
+      if (state.screeningAnswers.some((saved, i) => i !== index && saved.questionPattern === questionPattern)) {
+        throw new Error("An answer for that wording already exists.");
+      }
+      const renamed = state.screeningAnswers.map((saved, i) => (i === index ? { ...saved, questionPattern } : saved));
+      return result(undefined, { ...state, screeningAnswers: upsertMockScreeningAnswer(args, renamed) }, true);
+    }
+    case "delete_screening_answer": {
+      const index = findMockScreeningAnswerIndex(args, state.screeningAnswers);
+      return result(
+        undefined,
+        { ...state, screeningAnswers: state.screeningAnswers.filter((_, i) => i !== index) },
+        true,
+      );
+    }
     case "get_automation_stats":
       return result(
         {
@@ -151,6 +168,17 @@ export function handleMockApplicationAssistCommand(
     default:
       return { handled: false, value: undefined, state, shouldSave: false };
   }
+}
+
+function findMockScreeningAnswerIndex(
+  args: Record<string, unknown> | undefined,
+  screeningAnswers: MockScreeningAnswer[],
+): number {
+  const index = screeningAnswers.findIndex((saved) => saved.id === getArg(args, "id"));
+  if (index < 0) {
+    throw new Error("Saved answer not found");
+  }
+  return index;
 }
 
 function result(

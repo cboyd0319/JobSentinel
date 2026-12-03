@@ -1,3 +1,5 @@
+// Tests saving, editing and deleting screening answers from the screening answers form.
+
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -254,4 +256,60 @@ describe("ScreeningAnswersForm", () => {
     });
   });
 
+  describe("saved answer changes", () => {
+    async function openFirstAnswerForEdit(user: ReturnType<typeof userEvent.setup>) {
+      mockInvoke.mockResolvedValue([]);
+      mockInvoke.mockResolvedValueOnce(mockAnswers);
+      render(<ScreeningAnswersForm />);
+      await user.click(await screen.findByLabelText(/edit answer: years of experience/i));
+    }
+
+    it("edits the same saved answer when its wording changes", async () => {
+      const user = userEvent.setup();
+      await openFirstAnswerForEdit(user);
+      fireEvent.change(screen.getByLabelText(/question wording to look for/i), {
+        target: { value: "years in role" },
+      });
+      await user.click(screen.getByRole("button", { name: /update answer/i }));
+
+      await waitFor(() => {
+        expect(mockInvoke).toHaveBeenCalledWith("update_screening_answer", {
+          id: 1,
+          questionPattern: "years in role",
+          answer: "5 years",
+          answerType: "text",
+          notes: "Professional experience",
+        });
+      });
+      expect(mockInvoke).not.toHaveBeenCalledWith("upsert_screening_answer", expect.anything());
+    });
+
+    it("keeps a wording change from replacing another saved answer", async () => {
+      const user = userEvent.setup();
+      await openFirstAnswerForEdit(user);
+      fireEvent.change(screen.getByLabelText(/question wording to look for/i), {
+        target: { value: "relocate" },
+      });
+      await user.click(screen.getByRole("button", { name: /update answer/i }));
+
+      expect(await screen.findByText("An answer for that wording already exists.")).toBeInTheDocument();
+      expect(mockInvoke).not.toHaveBeenCalledWith("update_screening_answer", expect.anything());
+    });
+
+    it("deletes a saved answer from the edit dialog after confirmation", async () => {
+      const user = userEvent.setup();
+      await openFirstAnswerForEdit(user);
+      await user.click(screen.getByRole("button", { name: /delete answer/i }));
+      expect(mockInvoke).not.toHaveBeenCalledWith("delete_screening_answer", expect.anything());
+      await user.click(screen.getByRole("button", { name: /confirm delete/i }));
+
+      await waitFor(() => {
+        expect(mockInvoke).toHaveBeenCalledWith("delete_screening_answer", { id: 1 });
+      });
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      });
+      expect(mockToast.success).toHaveBeenCalledWith("Answer deleted", expect.any(String));
+    });
+  });
 });

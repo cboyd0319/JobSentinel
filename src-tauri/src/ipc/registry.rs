@@ -176,6 +176,8 @@ macro_rules! jobsentinel_command_handlers {
             jobsentinel::ipc::automation::has_application_profile,
             jobsentinel::ipc::automation::get_application_profile_preview,
             jobsentinel::ipc::automation::upsert_screening_answer,
+            jobsentinel::ipc::automation::update_screening_answer,
+            jobsentinel::ipc::automation::delete_screening_answer,
             jobsentinel::ipc::automation::get_screening_answers,
             jobsentinel::ipc::automation::get_application_screening_answer_previews,
             jobsentinel::ipc::automation::get_automation_stats,

@@ -1,3 +1,5 @@
+//! Tests application profile and saved screening answer storage.
+
 use super::*;
 use crate::test_support::migrated_pool;
 
@@ -289,4 +291,99 @@ async fn test_screening_answer_invalid_type_is_rejected() {
 
     assert!(result.is_err());
     assert!(result.unwrap_err().to_string().contains("checkbox"));
+}
+
+async fn saved_answer_id(manager: &ProfileManager, question_pattern: &str) -> Option<i64> {
+    manager
+        .get_screening_answers()
+        .await
+        .unwrap()
+        .into_iter()
+        .find(|answer| answer.question_pattern == question_pattern)
+        .map(|answer| answer.id)
+}
+
+#[tokio::test]
+async fn update_screening_answer_edits_wording_in_place() {
+    let manager = ProfileManager::new(migrated_pool().await);
+    manager
+        .upsert_screening_answer("notice period", "Two weeks", "text", None)
+        .await
+        .unwrap();
+    let id = saved_answer_id(&manager, "notice period").await.unwrap();
+
+    let updated = manager
+        .update_screening_answer(id, "start date", "One month", "boolean", Some("note"))
+        .await
+        .unwrap();
+
+    assert!(updated);
+    assert_eq!(saved_answer_id(&manager, "notice period").await, None);
+    let answers = manager.get_screening_answers().await.unwrap();
+    let edited = answers.iter().find(|answer| answer.id == id).unwrap();
+    assert_eq!(edited.question_pattern, "start date");
+    assert_eq!(edited.answer, "One month");
+    assert_eq!(edited.answer_type.as_deref(), Some("yes_no"));
+    assert_eq!(edited.notes.as_deref(), Some("note"));
+}
+
+#[tokio::test]
+async fn update_screening_answer_rejects_wording_used_by_another_answer() {
+    let manager = ProfileManager::new(migrated_pool().await);
+    for pattern in ["notice period", "start date"] {
+        manager
+            .upsert_screening_answer(pattern, "Soon", "text", None)
+            .await
+            .unwrap();
+    }
+    let id = saved_answer_id(&manager, "notice period").await.unwrap();
+
+    let error = manager
+        .update_screening_answer(id, "start date", "Now", "text", None)
+        .await
+        .unwrap_err();
+
+    assert!(error.to_string().contains("UNIQUE constraint failed"));
+    assert_eq!(saved_answer_id(&manager, "notice period").await, Some(id));
+}
+
+#[tokio::test]
+async fn update_and_delete_screening_answer_report_missing_answers() {
+    let manager = ProfileManager::new(migrated_pool().await);
+
+    assert!(!manager
+        .update_screening_answer(i64::MAX, "gone", "Yes", "text", None)
+        .await
+        .unwrap());
+    assert!(!manager.delete_screening_answer(i64::MAX).await.unwrap());
+}
+
+#[tokio::test]
+async fn delete_screening_answer_removes_answer_and_keeps_usage_history() {
+    let pool = migrated_pool().await;
+    let manager = ProfileManager::new(pool.clone());
+    manager
+        .upsert_screening_answer("notice period", "Two weeks", "text", None)
+        .await
+        .unwrap();
+    let id = saved_answer_id(&manager, "notice period").await.unwrap();
+    sqlx::query(
+        "INSERT INTO screening_answer_history
+         (screening_answer_id, question_text, question_normalized, answer_filled)
+         VALUES (?, 'Notice period?', 'notice period', 'Two weeks')",
+    )
+    .bind(id)
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    assert!(manager.delete_screening_answer(id).await.unwrap());
+
+    assert_eq!(saved_answer_id(&manager, "notice period").await, None);
+    let history_answer_id: Option<i64> =
+        sqlx::query_scalar("SELECT screening_answer_id FROM screening_answer_history")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(history_answer_id, None);
 }

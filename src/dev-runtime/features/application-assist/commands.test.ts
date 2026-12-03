@@ -73,4 +73,31 @@ describe("application assist mock runtime commands", () => {
       "voluntary or sensitive personal questions",
     ]);
   });
+
+  it("edits saved answer wording in place and deletes saved answers", async () => {
+    type SavedAnswer = { id: number; questionPattern: string; answer: string };
+    const savedAnswers = () => mockInvoke<SavedAnswer[]>("get_screening_answers");
+    for (const questionPattern of ["notice period", "start date"]) {
+      await mockInvoke<void>("upsert_screening_answer", { questionPattern, answer: "Soon", answerType: "text" });
+    }
+    const { id } = (await savedAnswers()).find((saved) => saved.questionPattern === "notice period")!;
+
+    await expect(
+      mockInvoke("update_screening_answer", { id, questionPattern: "start date", answer: "Now", answerType: "text" }),
+    ).rejects.toThrow("An answer for that wording already exists.");
+    await mockInvoke<void>("update_screening_answer", {
+      id,
+      questionPattern: "availability",
+      answer: "Two weeks",
+      answerType: "text",
+      notes: null,
+    });
+    const edited = await savedAnswers();
+    expect(edited.filter((saved) => saved.questionPattern === "notice period")).toEqual([]);
+    expect(edited.find((saved) => saved.id === id)).toMatchObject({ questionPattern: "availability", answer: "Two weeks" });
+
+    await mockInvoke<void>("delete_screening_answer", { id });
+    expect((await savedAnswers()).some((saved) => saved.id === id)).toBe(false);
+    await expect(mockInvoke("delete_screening_answer", { id })).rejects.toThrow();
+  });
 });

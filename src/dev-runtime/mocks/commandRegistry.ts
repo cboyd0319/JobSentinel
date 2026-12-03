@@ -296,6 +296,8 @@ const commandGroups: readonly MockCommandGroup[] = [
       "get_screening_answers",
       "get_application_screening_answer_previews",
       "upsert_screening_answer",
+      "update_screening_answer",
+      "delete_screening_answer",
       "get_automation_stats",
       "detect_ats_platform",
       "fill_application_form",

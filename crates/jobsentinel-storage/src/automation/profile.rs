@@ -1,6 +1,4 @@
-//! Application Profile Management
-//!
-//! Manages user profile information for candidate-controlled application help.
+//! Stores the application profile and saved screening answers for candidate-controlled help.
 
 use crate::sqlite_time::parse_sqlite_datetime;
 use anyhow::Result;
@@ -199,6 +197,50 @@ impl ProfileManager {
         .await?;
 
         Ok(())
+    }
+
+    /// Edit one saved screening answer in place, including its question wording.
+    /// Returns false when the answer is gone; reusing another answer's wording fails.
+    pub async fn update_screening_answer(
+        &self,
+        id: i64,
+        question_pattern: &str,
+        answer: &str,
+        answer_type: &str,
+        notes: Option<&str>,
+    ) -> Result<bool> {
+        let answer_type = normalize_screening_answer_type(answer_type)?;
+
+        let result = sqlx::query(
+            r#"
+            UPDATE screening_answers
+            SET question_pattern = ?, answer = ?, answer_type = ?, notes = ?,
+                times_modified = times_modified + 1,
+                confidence_score = 1.0,
+                updated_at = datetime('now')
+            WHERE id = ?
+            "#,
+        )
+        .bind(question_pattern)
+        .bind(answer)
+        .bind(answer_type)
+        .bind(notes)
+        .bind(id)
+        .execute(&self.db)
+        .await?;
+
+        Ok(result.rows_affected() > 0)
+    }
+
+    /// Delete one saved screening answer; usage history keeps its rows with a NULL link.
+    /// Returns false when the answer is already gone.
+    pub async fn delete_screening_answer(&self, id: i64) -> Result<bool> {
+        let result = sqlx::query("DELETE FROM screening_answers WHERE id = ?")
+            .bind(id)
+            .execute(&self.db)
+            .await?;
+
+        Ok(result.rows_affected() > 0)
     }
 
     /// Get all screening answers

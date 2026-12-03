@@ -1,4 +1,4 @@
-//! Tests application form targeting, URL logging and reviewed fill preparation.
+//! Tests application form targeting, URL logging, reviewed fill preparation and saved answer changes.
 
 use super::*;
 
@@ -274,5 +274,42 @@ async fn upsert_application_profile_cleans_replaced_and_cleared_managed_resume_f
             .unwrap()
             .resume_file_path,
         None
+    );
+}
+
+#[tokio::test]
+async fn screening_answer_changes_explain_wording_collisions_and_missing_answers() {
+    let database = crate::desktop::Database::connect_memory()
+        .await
+        .expect("test database");
+    database.migrate().await.expect("migrations");
+    let manager = database.profile_manager();
+    for pattern in ["notice period", "start date"] {
+        manager
+            .upsert_screening_answer(pattern, "Soon", "text", None)
+            .await
+            .unwrap();
+    }
+    let id = manager
+        .get_screening_answers()
+        .await
+        .unwrap()
+        .into_iter()
+        .find(|answer| answer.question_pattern == "notice period")
+        .unwrap()
+        .id;
+
+    let collision = manager
+        .update_screening_answer(id, "start date", "Now", "text", None)
+        .await;
+    assert_eq!(
+        screening_answer_change_result("Failed to save screening answer", collision),
+        Err("An answer for that wording already exists.".to_string())
+    );
+    let missing = manager.delete_screening_answer(i64::MAX).await;
+    assert!(
+        screening_answer_change_result("Failed to delete screening answer", missing)
+            .unwrap_err()
+            .contains("not found")
     );
 }

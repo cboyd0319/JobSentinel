@@ -1,3 +1,5 @@
+// Lists, adds, edits and deletes saved screening answers for Application Assist.
+
 import { memo, useState, useEffect, useCallback, type ReactElement } from "react";
 import { Badge } from "../../ui/Badge";
 import { Button } from "../../ui/Button";
@@ -50,6 +52,7 @@ export const ScreeningAnswersForm = memo(function ScreeningAnswersForm({ onSaved
   const [answerType, setAnswerType] = useState("text");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   // Validation errors
   const [formErrors, setFormErrors] = useState<{
@@ -89,6 +92,23 @@ export const ScreeningAnswersForm = memo(function ScreeningAnswersForm({ onSaved
     setAnswerType("text");
     setNotes("");
     setFormErrors({});
+    setConfirmDeleteId(null);
+  };
+
+  const saveChange = async (change: () => Promise<unknown>, title: string, message: string) => {
+    try {
+      setSaving(true);
+      await change();
+      toast.success(title, message);
+      setShowAddModal(false);
+      resetForm();
+      await loadAnswers();
+      onSaved?.();
+    } catch {
+      // Error already logged and shown to user
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleSave = async () => {
@@ -106,28 +126,31 @@ export const ScreeningAnswersForm = memo(function ScreeningAnswersForm({ onSaved
       return;
     }
 
-    try {
-      setSaving(true);
-      await safeInvokeWithToast("upsert_screening_answer", {
-        questionPattern: getPersistedQuestionPattern(questionPattern, editingOriginalQuestionPattern),
-        answer: answer.trim(),
-        answerType,
-        notes: notes.trim() || null,
-      }, toast, {
-        logContext: "Upsert screening answer"
-      });
-
-      toast.success("Answer saved", "Your screening answer has been saved");
-      setShowAddModal(false);
-      resetForm();
-      await loadAnswers();
-      onSaved?.();
-    } catch {
-      // Error already logged and shown to user
-    } finally {
-      setSaving(false);
+    const fields = {
+      questionPattern: getPersistedQuestionPattern(questionPattern, editingOriginalQuestionPattern),
+      answer: answer.trim(),
+      answerType,
+      notes: notes.trim() || null,
+    };
+    if (editingId && answers.some((a) => a.id !== editingId && a.questionPattern === fields.questionPattern)) {
+      setFormErrors({ pattern: "An answer for that wording already exists." });
+      return;
     }
+
+    await saveChange(
+      () => editingId
+        ? safeInvokeWithToast("update_screening_answer", { id: editingId, ...fields }, toast, { logContext: "Update screening answer" })
+        : safeInvokeWithToast("upsert_screening_answer", fields, toast, { logContext: "Upsert screening answer" }),
+      "Answer saved",
+      "Your screening answer has been saved",
+    );
   };
+
+  const handleDelete = () => confirmDeleteId !== editingId ? setConfirmDeleteId(editingId) : saveChange(
+    () => safeInvokeWithToast("delete_screening_answer", { id: editingId }, toast, { logContext: "Delete screening answer" }),
+    "Answer deleted",
+    "This saved answer will no longer be used.",
+  );
 
   const handleEdit = (a: ScreeningAnswer) => {
     setEditingId(a.id);
@@ -386,6 +409,11 @@ export const ScreeningAnswersForm = memo(function ScreeningAnswersForm({ onSaved
           />
         </div>
         <ModalFooter>
+          {editingId && (
+            <Button variant="danger" onClick={handleDelete} disabled={saving} className="mr-auto">
+              {confirmDeleteId === editingId ? "Confirm Delete" : "Delete Answer"}
+            </Button>
+          )}
           <Button
             variant="secondary"
             onClick={() => {

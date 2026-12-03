@@ -1,3 +1,5 @@
+// Tests opening, editing and interacting with saved screening answers in the form.
+
 import { describe, it, expect, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -321,8 +323,9 @@ describe("ScreeningAnswersForm", () => {
 
       await waitFor(() => {
         expect(mockInvoke).toHaveBeenCalledWith(
-          "upsert_screening_answer",
+          "update_screening_answer",
           expect.objectContaining({
+            id: 6,
             questionPattern: "work authorized",
             answer: "No",
           }),
