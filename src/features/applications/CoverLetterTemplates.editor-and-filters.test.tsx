@@ -5,18 +5,14 @@ import {
   mockInvoke,
   mockTemplate,
   mockToast,
+  privateFailure,
   renderWithProviders,
   setupCoverLetterTemplateMocks,
+  toastErrorText,
 } from "./CoverLetterTemplates.testSupport";
 import { CoverLetterTemplates } from "./CoverLetterTemplates";
 
 describe("CoverLetterTemplates", () => {
-  const privateFailure = new Error(
-    "token=raw-secret private@example.test resume=private-file"
-  );
-
-  const toastErrorText = () => mockToast.error.mock.calls.flat().join(" ");
-
   beforeEach(setupCoverLetterTemplateMocks);
 
   describe("create functionality", () => {
