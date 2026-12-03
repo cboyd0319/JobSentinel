@@ -10,7 +10,8 @@
   "decisions": [
     "User chose panic = \"unwind\" for release builds so a panicking PDF parser fails its own import instead of aborting the app.",
     "Architect decisions taken to protect user data: Browser Import and LinkedIn Workbench signals only advance an application; restart quarantines only staged pack releases; closed applications, ghosted included, have no pending reminders; plain veteran-status questions are protected; offline network errors never pause a source.",
-    "The IPC-level LinkedIn credential refusal is kept as defense in depth because a security sensor requires it."
+    "The IPC-level LinkedIn credential refusal is kept as defense in depth because a security sensor requires it.",
+    "User chose child-process isolation for PDF text extraction over in-process guards, which could not bound lopdf's cross-reference stream and compressed-object decompression."
   ],
   "changes": [
     {
@@ -78,6 +79,10 @@
     {
       "area": "Harness follow-up",
       "result": "Removed a sensor and boundary entry that targeted a deleted notification store, and the planner now routes lint:sqlx when a changed Rust file contains a checked query macro."
+    },
+    {
+      "area": "PDF isolation",
+      "result": "PDF text extraction runs in a child run of the app binary over standard input and output, with a 30 second wall-clock limit and an 8 MiB text cap in the app, 30 seconds of child CPU time, and 512 MiB of data memory on Linux and Windows. A self-referencing form that aborted the whole app with a stack overflow now fails only its own import; the built Linux binary served a normal PDF and contained the abort."
     }
   ],
   "corrected_claims": [
@@ -106,13 +111,13 @@
     "macOS on this head.",
     "FAT32/exFAT removable-media backups on any platform.",
     "Installed-app behavior of the new source pauses and Settings skipped checks.",
-    "E2E journeys beyond the smoke set on this head."
+    "E2E journeys beyond the smoke set on this head.",
+    "PDF child Windows Job Object limits type-check against the pinned windows-sys but were not run on Windows.",
+    "PDF child macOS CPU limit was not run on macOS, and macOS has no enforced data limit."
   ],
   "pending": [
     "Every reviewed scheduled-source policy is past its review window; a human review of each source's current terms is required before R1.",
-    "pdf-extract and lopdf do not bound Flate decompression, so a small PDF can still exhaust memory within the 10 MiB input cap.",
     "Workspace clippy with --all-targets fails on existing unwrap and expect lints in test code; verify:rust does not use that lane.",
-    "File-description backfill for about 1,258 unchanged files remains Milestone 13 work.",
-    "pdf-extract follows Form XObjects without a cycle or depth guard, so a self-referencing PDF overflows the stack and aborts the app; process isolation or in-process guards need a user decision."
+    "File-description backfill for about 1,258 unchanged files remains Milestone 13 work."
   ]
 }

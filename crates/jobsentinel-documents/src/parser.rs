@@ -1,7 +1,4 @@
-//! Local resume parser
-//!
-//! Extracts text content from PDF, DOCX, TXT, Markdown, and HTML resumes.
-//! Supports OCR fallback for scanned PDFs when the `ocr` feature is enabled.
+//! Extracts resume text from PDF, DOCX, TXT, Markdown, and HTML files, with optional scanned-PDF OCR.
 
 use anyhow::{Context, Result};
 use quick_xml::{escape::unescape, events::Event, Reader};
@@ -11,6 +8,9 @@ use std::{
     path::{Path, PathBuf},
 };
 use zip::ZipArchive;
+
+mod pdf_text;
+pub use pdf_text::{serve_pdf_text_child, PDF_TEXT_CHILD_ARG};
 
 /// Minimum text length to consider PDF extraction successful (before falling back to OCR)
 #[cfg(feature = "ocr")]
@@ -69,9 +69,11 @@ impl ResumeParser {
     }
 
     fn parse_pdf_from_canonical(&self, canonical_path: &Path) -> Result<String> {
-        // Extract text using pdf-extract
-        let text =
-            pdf_extract::extract_text(canonical_path).context("Failed to extract text from PDF")?;
+        let mut pdf = Vec::new();
+        File::open(canonical_path)
+            .and_then(|file| file.take(MAX_RESUME_FILE_BYTES).read_to_end(&mut pdf))
+            .context("Failed to read PDF resume")?;
+        let text = pdf_text::extract_pdf_text(pdf)?;
 
         // Clean up extracted text
         let cleaned_text = self.clean_text(&text);

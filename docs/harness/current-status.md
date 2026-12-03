@@ -51,8 +51,8 @@ Last updated: 2026-12-03
   in the candidate before R1.
 - Windows 11 and Linux are planned for local ARM64 UTM guests under x86_64 translation.
   Their toolchains, cross-builds and isolated launchers are not yet established.
-- PDF import does not bound Flate decompression, so a small PDF within the 10 MiB cap can
-  still exhaust memory, and a self-referencing form aborts the app; unwind covers only panics.
+- PDF text extraction now runs in a limited child process; its Windows Job Object and
+  macOS CPU limits compile but are not yet run on those systems.
 - Exact macOS 26 and enforced 8 GiB proof remain open.
 - Qualification signatures, OS signing/notarization, Region artifacts and public-download proof remain open.
 - The local release route is unexecuted; tag push, draft upload and publication need explicit authority.

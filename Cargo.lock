@@ -3549,10 +3549,12 @@ dependencies = [
  "pdf-extract",
  "quick-xml",
  "regex",
+ "rustix",
  "serde",
  "serde_json",
  "tempfile",
  "tracing",
+ "windows-sys 0.61.2",
  "zip 9.3.0",
 ]
 

@@ -1,3 +1,5 @@
+<!-- Owns the security rules for resume parsing, OCR tool execution and the PDF child process. -->
+
 # OCR and Command Execution Security
 
 > JobSentinel Security Documentation
@@ -46,6 +48,17 @@ PDF file -> pdftoppm -> PNG images -> tesseract -> extracted text
 Local resume parsing rejects files over 10 MB before PDF, DOCX, TXT, Markdown,
 HTML, or optional OCR parsing begins. DOCX parsing also bounds `word/document.xml`
 before extracting text.
+
+PDF text extraction runs in a separate run of the JobSentinel binary
+(`crates/jobsentinel-documents/src/parser/pdf_text.rs`). The app passes the
+file over standard input, with no shell or path, and the child exits after
+one file. A crash, stack overflow, memory exhaustion or hang in the PDF parser
+fails only that import. Limits:
+
+- 30 seconds wall clock and 8 MiB of text in the app.
+- 30 seconds of CPU time in the child on every platform.
+- 512 MiB of data memory on Linux and Windows. macOS has no enforced
+  memory limit, so the CPU and wall-clock limits apply there.
 
 ## Security Threats
 
