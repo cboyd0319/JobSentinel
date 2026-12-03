@@ -115,11 +115,6 @@ impl Database {
     }
 
     #[must_use]
-    pub fn answer_learning_manager(&self) -> automation::AnswerLearningManager {
-        automation::AnswerLearningManager::new(self.pool().clone())
-    }
-
-    #[must_use]
     pub fn market_intelligence(&self) -> market_intelligence::MarketIntelligence {
         market_intelligence::MarketIntelligence::new(self.pool().clone())
     }

@@ -74,8 +74,8 @@ token or private webhook fields are rejected without changing the file or saved
 secrets. JobSentinel does not automatically import plaintext config or old
 per-secret OS entries. Enter credentials through Settings.
 
-Legacy LinkedIn saved details may exist on older installations only so
-JobSentinel can delete or redact old values. JobSentinel does not collect new
+JobSentinel deletes legacy LinkedIn saved details from older installations
+when it upgrades the database. JobSentinel does not collect new
 LinkedIn session details, but user-directed search links, pasted job links,
 manual entry, and Browser Import remain available after the risky-source
 warning gate where applicable.

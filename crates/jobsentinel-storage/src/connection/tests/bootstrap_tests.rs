@@ -331,3 +331,30 @@ async fn fresh_install_beside_unrelated_files_creates_its_key() {
     database.pool().close().await;
     assert_eq!(test_key::writes(), 1);
 }
+
+#[tokio::test]
+async fn retired_linkedin_secrets_are_deleted_and_others_kept() {
+    let pool = crate::test_support::migrated_pool().await;
+    for key in [
+        "jobsentinel_linkedin_cookie",
+        "jobsentinel_linkedin_cookie_expiry",
+        "jobsentinel_slack_webhook",
+    ] {
+        sqlx::query("INSERT INTO secret_vault (key, algorithm, key_version, nonce, ciphertext) VALUES (?, 'x', 1, zeroblob(24), x'01')")
+            .bind(key)
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    sqlx::raw_sql(include_str!(
+        "../../../migrations/00000000000036_delete_retired_linkedin_secrets.sql"
+    ))
+    .execute(&pool)
+    .await
+    .unwrap();
+    let keys: Vec<String> = sqlx::query_scalar("SELECT key FROM secret_vault")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(keys, ["jobsentinel_slack_webhook"]);
+}

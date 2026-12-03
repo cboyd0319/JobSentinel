@@ -51,9 +51,8 @@ mod source_simulator_tests;
 pub mod veteran_public_service;
 
 pub use application_assistance::{
-    requires_user_answer, screening_question_matches, AnswerSource, AnswerStatistics,
-    AnswerSuggestion, ApplicationAttempt, ApplicationProfile, ApplicationProfileInput, AtsPlatform,
-    AutomationStats, AutomationStatus, ModificationExample, ScreeningAnswer,
+    requires_user_answer, screening_question_matches, ApplicationAttempt, ApplicationProfile,
+    ApplicationProfileInput, AtsPlatform, AutomationStats, AutomationStatus, ScreeningAnswer,
 };
 pub use country_codes::{country_options, normalize_country_code};
 pub use evaluations::{

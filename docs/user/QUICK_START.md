@@ -300,7 +300,7 @@ Use `Cmd` on macOS and `Ctrl` on Windows or Linux.
 | Key | What It Does                  |
 | --- | ----------------------------- |
 | `Cmd/Ctrl + K` | Open quick actions |
-| `Cmd/Ctrl + 1-8` | Switch pages |
+| `Cmd/Ctrl + 1-9` | Switch pages |
 | `Cmd/Ctrl + ,` | Open settings |
 | `Cmd/Ctrl + Z` | Undo the last action |
 | `Cmd/Ctrl + Shift + Z` | Redo the last action |

@@ -6,7 +6,4 @@ pub use jobsentinel_assistance::{
     ScreeningAnswer,
 };
 pub use jobsentinel_domain::requires_user_answer;
-pub use jobsentinel_storage::automation::{
-    AnswerLearningManager, AnswerSource, AnswerStatistics, AnswerSuggestion, AutomationManager,
-    ModificationExample, ProfileManager,
-};
+pub use jobsentinel_storage::automation::{AutomationManager, ProfileManager};
