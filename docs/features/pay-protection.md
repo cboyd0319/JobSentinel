@@ -52,8 +52,6 @@ fixed by asking harder.
   relocation, and deadline pressure before the user accepts, counters, or
   declines.
 - Provide local counter and decline starter templates without sending them.
-- Compare offers across pay, benefits, schedule, level, promotion path, and
-  risk.
 
 ## How to Use It
 
@@ -166,7 +164,7 @@ large employers, salaried work, and specific locations.
 Future data sources need source review before use. Salary data should show
 coverage limits and last-updated dates wherever possible.
 
-## Offer Comparison Guidance
+## Offer Guidance
 
 Offer guidance should be evidence-bounded:
 

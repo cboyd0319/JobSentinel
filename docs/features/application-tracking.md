@@ -39,7 +39,7 @@ External AI is not required for application tracking.
   the role.
 - **Interview preparation**: Keep scheduled conversations, prep notes, and
   post-interview follow-ups attached to the application.
-- **Offer comparison**: Track compensation and offer details with salary-floor
+- **Offer review**: Review written offer details on the Salary page with salary-floor
   context.
 - **Search pacing**: Review active, stale, rejected, withdrawn, and offer-stage
   work without forcing every role to look equally urgent.
