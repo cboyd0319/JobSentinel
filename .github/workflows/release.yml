@@ -317,7 +317,7 @@ jobs:
             librsvg2-dev=2.58.0+dfsg-1build1
 
       - name: Run Rust clippy
-        run: cargo clippy --workspace --locked -- -D warnings
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
       - name: Run Rust tests
         run: cargo test --workspace --locked

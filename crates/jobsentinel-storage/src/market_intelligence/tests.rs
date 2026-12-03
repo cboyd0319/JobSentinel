@@ -1,4 +1,5 @@
 //! Tests for market intelligence module
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
 
 use super::*;
 

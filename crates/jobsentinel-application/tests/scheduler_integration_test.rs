@@ -268,10 +268,10 @@ async fn test_job_ordering_by_score() {
     db.upsert_job(&job3).await.unwrap();
 
     // Get jobs ordered by score
-    let jobs = db.get_recent_jobs(10).await.unwrap();
+    let recent_jobs = db.get_recent_jobs(10).await.unwrap();
 
     // Should be ordered by score descending
-    let scores: Vec<f64> = jobs.iter().filter_map(|j| j.score).collect();
+    let scores: Vec<f64> = recent_jobs.iter().filter_map(|j| j.score).collect();
     let mut sorted_scores = scores.clone();
     sorted_scores.sort_by(|a, b| b.partial_cmp(a).unwrap());
 

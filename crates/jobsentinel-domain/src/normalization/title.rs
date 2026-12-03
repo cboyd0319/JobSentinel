@@ -1,8 +1,6 @@
-//! Job Title Normalization Utilities
-//!
-//! Provides fuzzy matching for job titles by normalizing variations.
-//! Helps improve deduplication accuracy by treating similar titles as identical.
-//!
+//! Normalizes job title variations for fuzzy matching, so deduplication treats
+//! similar titles as identical.
+
 //! # Features
 //!
 //! - **Abbreviation expansion**: "Sr. SW Eng" → "senior software engineer"
@@ -359,7 +357,7 @@ mod tests {
     #[test]
     fn test_real_world_examples() {
         // Common variations that should match
-        let variations = vec![
+        let variations = [
             "Senior Software Engineer",
             "Sr. Software Engineer",
             "Sr. SW Engineer",

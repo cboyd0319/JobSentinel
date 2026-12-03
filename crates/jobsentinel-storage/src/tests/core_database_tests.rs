@@ -1,4 +1,5 @@
 //! Verifies core job persistence, alert claims, and job query behavior.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
 
 use super::*;
 

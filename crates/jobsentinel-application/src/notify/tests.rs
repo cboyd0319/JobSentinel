@@ -1,4 +1,5 @@
 //! Verifies notification behavior through an isolated, explicitly injected credential vault.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
 
 use super::*;
 use crate::{
@@ -142,7 +143,7 @@ fn test_score_reasons_not_empty() {
         "Score reasons should not be empty"
     );
     assert!(
-        notification.score.reasons.len() >= 1,
+        !notification.score.reasons.is_empty(),
         "Should have at least one reason"
     );
 }

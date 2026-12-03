@@ -219,9 +219,6 @@ mod user_data_commands {
         // Get - returns NotificationPreferences (not Option)
         let prefs = manager.get_notification_preferences().await.unwrap();
 
-        // NotificationPreferences is a struct, not Option - check fields
-        assert!(prefs.global.enabled || !prefs.global.enabled); // Just verify it's a valid struct
-
         // Save - save_notification_preferences takes &NotificationPreferences
         manager.save_notification_preferences(&prefs).await.unwrap();
     }
@@ -259,7 +256,7 @@ mod credential_commands {
 
         // exists returns Result<bool, String> without touching OS keyring.
         let result = credentials.exists(CredentialKey::SmtpPassword).await;
-        assert_eq!(result.unwrap(), false);
+        assert!(!result.unwrap());
 
         // retrieve returns Result<Option<String>, String>
         let result = credentials.retrieve(CredentialKey::SmtpPassword).await;

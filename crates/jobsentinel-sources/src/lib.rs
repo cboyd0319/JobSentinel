@@ -117,7 +117,7 @@ mod tests {
     use super::*;
 
     #[tokio::test]
-    #[ignore] // Ignore by default (requires network)
+    #[ignore = "requires network access to a real location API"]
     async fn test_detect_location_real_api() {
         // This test requires network access and hits real API.
         // Run with: cargo test -p jobsentinel-sources -- --ignored

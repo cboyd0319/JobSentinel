@@ -288,7 +288,10 @@ mod tests {
     fn test_feedback_suggested_filename_uses_generated_fallback() {
         let filename = feedback_suggested_filename(Some("   ".to_string()));
         assert!(filename.starts_with("jobsentinel-feedback-"));
-        assert!(filename.ends_with(".txt"));
+        assert_eq!(
+            std::path::Path::new(&filename).extension(),
+            Some(std::ffi::OsStr::new("txt"))
+        );
     }
 
     #[test]

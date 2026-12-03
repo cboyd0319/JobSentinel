@@ -1,3 +1,6 @@
+//! Covers profession and regional matching profiles in ATS analysis.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use crate::{
     AtsAnalyzer, HardConstraintCategory, ProfessionMatchingProfile, RegionalMatchingProfile,
     RequirementMatchState, ResumeMatchingProfile,

@@ -335,7 +335,10 @@ async fn saved_match_confirmed_evidence_reload_returns_only_paired_local_ids() {
         .await
         .unwrap();
     assert_eq!(after.case_file_id(), Some(case_file.case_file_id.as_str()));
-    assert_eq!(after.evidence_ids(), [fixture.citation.evidence_id.clone()]);
+    assert_eq!(
+        after.evidence_ids(),
+        std::slice::from_ref(&fixture.citation.evidence_id)
+    );
     sqlx::query("DELETE FROM resume_job_matches WHERE id = ?")
         .bind(fixture.saved_match_id)
         .execute(fixture.database.pool())

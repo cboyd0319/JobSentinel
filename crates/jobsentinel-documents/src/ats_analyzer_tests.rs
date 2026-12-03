@@ -1,3 +1,6 @@
+// Covers ATS analyzer keyword extraction and resume-to-job match analysis.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 use std::collections::HashMap;
 
@@ -277,7 +280,7 @@ fn test_completeness_score() {
     assert_eq!(result.completeness_score, 100.0);
 
     // Remove some sections
-    let mut incomplete = resume.clone();
+    let mut incomplete = resume;
     incomplete.resume.summary = Some(String::new());
     incomplete.resume.education.clear();
 

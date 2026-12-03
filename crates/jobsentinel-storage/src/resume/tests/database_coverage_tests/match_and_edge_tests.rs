@@ -1,3 +1,6 @@
+//! Covers resume-to-job matching edge cases and skill extraction on empty text.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 
 async fn set_match_subscores(

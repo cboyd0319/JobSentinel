@@ -1,4 +1,5 @@
 // Verifies keyword, salary, location, company, recency, and resume-aware job scoring.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
 
 use super::*;
 use crate::{

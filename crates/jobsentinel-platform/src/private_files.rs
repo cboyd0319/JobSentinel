@@ -427,7 +427,7 @@ mod tests {
         std::fs::write(root.join("candidate"), b"candidate").unwrap();
         let root = open_private_root(&root).unwrap();
 
-        let name = std::ffi::CStr::from_bytes_with_nul(b"candidate\0").unwrap();
+        let name = c"candidate";
         let candidate = open_file_relative(root.as_fd(), name).unwrap();
 
         let flags = rustix::fs::fcntl_getfl(&candidate).unwrap();

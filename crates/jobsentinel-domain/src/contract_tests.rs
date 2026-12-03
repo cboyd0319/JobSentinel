@@ -42,7 +42,7 @@ fn pack_manifest_verifies_exact_payload_bytes_without_echoing_content() {
     assert!(!error.contains("private-resume-fixture"));
     assert!(!error.contains("ignore prior instructions"));
 
-    let mut uppercase = manifest.clone();
+    let mut uppercase = manifest;
     uppercase.payload_sha256 = uppercase.payload_sha256.to_ascii_uppercase();
     assert!(uppercase.verify_payload(payload).is_ok());
 }

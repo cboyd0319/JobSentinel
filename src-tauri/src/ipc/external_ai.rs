@@ -182,8 +182,10 @@ mod tests {
 
     #[test]
     fn changed_outside_ai_settings_stop_active_sends() {
-        let mut enabled = ExternalAiConfig::default();
-        enabled.enabled = true;
+        let enabled = ExternalAiConfig {
+            enabled: true,
+            ..Default::default()
+        };
         let (cancel, cancellation) = watch::channel(false);
         let active = HashMap::from([("approval".to_string(), cancel)]);
 

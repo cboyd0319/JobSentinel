@@ -1,3 +1,5 @@
+// Covers Lever hash determinism, collision resistance, and remote inference properties.
+
 use super::*;
 use proptest::prelude::*;
 
@@ -17,7 +19,7 @@ proptest! {
         let hash1 = jobsentinel_domain::calculate_job_hash(&company, &title, location.as_deref(), &url);
         let hash2 = jobsentinel_domain::calculate_job_hash(&company, &title, location.as_deref(), &url);
 
-        prop_assert_eq!(hash1.clone(), hash2);
+        prop_assert_eq!(&hash1, &hash2);
         prop_assert_eq!(hash1.len(), 64);
     }
 

@@ -1,3 +1,5 @@
+// Covers resume skill extraction, categories, confidence, and word-boundary matching.
+
 use super::*;
 
 #[test]
@@ -105,9 +107,7 @@ fn test_word_boundary_matching() {
     let resume_text = "React programming for data science";
     let skills = extractor.extract_skills(resume_text);
 
-    let skill_names: Vec<String> = skills.iter().map(|s| s.skill_name.clone()).collect();
-
-    assert!(skill_names.contains(&"React".to_string()));
+    assert!(skills.iter().any(|s| s.skill_name == "React"));
 }
 
 #[test]
@@ -266,7 +266,7 @@ fn test_confidence_score_without_skills_section() {
     // Should have lower confidence without "skills" section
     // Base (0.2) + frequency (0.3) + context without skills section (0.15) = 0.65
     assert!(
-        confidence >= 0.6 && confidence < 0.75,
+        (0.6..0.75).contains(&confidence),
         "Expected confidence between 0.6 and 0.75, got {}",
         confidence
     );
@@ -288,11 +288,11 @@ fn test_contains_skill_word_boundary() {
 
     // Test that word boundaries work for normal words (text should be lowercase)
     let text = "python developer with python experience";
-    assert!(extractor.contains_skill(&text, "Python"));
+    assert!(extractor.contains_skill(text, "Python"));
 
     // Test that partial matches don't work with word boundaries
     let text3 = "javascript developer";
-    assert!(!extractor.contains_skill(&text3, "Java")); // Should not match Java within JavaScript
+    assert!(!extractor.contains_skill(text3, "Java")); // Should not match Java within JavaScript
 }
 
 #[test]

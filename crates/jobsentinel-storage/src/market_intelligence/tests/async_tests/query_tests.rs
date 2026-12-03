@@ -1,10 +1,12 @@
+// Covers market intelligence construction, location buckets, and trending skill queries.
+
 use super::*;
 use crate::analytics_buckets::market_location_bucket;
 
 #[tokio::test]
 async fn test_market_intelligence_new() {
     let pool = migrated_pool().await;
-    let mi = MarketIntelligence::new(pool.clone());
+    let mi = MarketIntelligence::new(pool);
 
     // Verify struct creation
     assert_eq!(

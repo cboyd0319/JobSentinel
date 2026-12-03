@@ -1,4 +1,5 @@
 //! Tests resume match persistence, upserts, component scores, and matching edge cases.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
 
 use super::*;
 

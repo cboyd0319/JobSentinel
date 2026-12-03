@@ -35,7 +35,7 @@ or focused test for the owner.
 | Frontend invokes, Tauri command registration, or the command counts in `README.md` and `docs/ROADMAP.md` | `npm run lint:tauri-invokes` |
 | Frontend source or config, or shared `resources/` | `npm run lint:architecture`, `npm run typecheck`, `npm run lint`, closest Vitest test |
 | Cross-component UI behavior | Frontend checks plus `npm run doctor:e2e` and affected Playwright journey |
-| Owned Rust/Tauri source | `npm run lint:architecture`, pinned formatting, the affected crate/test filter through `node scripts/dev/run-cargo.mjs test`, and scoped clippy |
+| Owned Rust/Tauri source | `npm run lint:architecture`, pinned formatting, the affected crate/test filter through `node scripts/dev/run-cargo.mjs test`, and scoped clippy with `--all-targets` |
 | Cargo workspace, shared Rust contracts, or broad resource changes | Owning checks plus `npm run verify:rust`; use the full lane when the shared boundary requires it |
 | SQL or SQLx metadata | Rust checks plus `npm run lint:sqlx`; use `npm run sqlx:prepare` only when metadata must change |
 | Security, privacy, credentials, hook, workflow | `npm run lint:security`, `npm run lint:deps`, relevant contract tests; workflows add `npm run lint:actions` |

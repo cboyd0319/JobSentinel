@@ -248,8 +248,8 @@ everywhere.
 # Format code
 cargo fmt --all -- --check
 
-# Lint production Rust targets
-cargo clippy --workspace -- -D warnings
+# Lint production and test Rust targets
+cargo clippy --workspace --all-targets -- -D warnings
 
 # Check for security vulnerabilities
 cargo deny check advisories bans licenses sources
@@ -262,8 +262,8 @@ cargo deny check advisories bans licenses sources
 - Handle errors explicitly with domain-specific types when callers need to
   distinguish failure modes, and preserve dependency errors otherwise
 - Use structured error handling with `thiserror` (avoid `.unwrap()` in production)
-- Treat test-target clippy warnings as advisory unless a change explicitly
-  tightens the test lint policy; production clippy is the hard lint gate.
+- Keep test targets clippy-clean too; `npm run verify:rust` lints every target
+  with warnings as errors, and `clippy.toml` allows `unwrap`/`expect` in tests.
 - Use `tracing::` for logging (not `println!`)
 - Keep functions small and focused
 - Sanitize URLs in error messages to prevent information leakage

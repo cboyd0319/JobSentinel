@@ -1,4 +1,5 @@
 //! Proves scraper request pacing, shared buckets and source-specific burst limits.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
 
 use super::*;
 
@@ -44,7 +45,7 @@ fn usajobs_policy_uses_a_single_request_burst() {
     assert_eq!(bucket.capacity, 1);
     assert!(bucket.try_take_token().is_ok());
     let wait = bucket.try_take_token().unwrap_err();
-    assert!(wait <= Duration::from_secs(60) && wait > Duration::from_secs(59));
+    assert!(wait <= Duration::from_mins(1) && wait > Duration::from_secs(59));
 }
 
 #[tokio::test]
@@ -223,7 +224,7 @@ async fn test_token_bucket_caps_at_capacity() {
 
     // Start with fewer tokens
     bucket.tokens = 50;
-    bucket.last_refill = Instant::now() - Duration::from_secs(3600); // 1 hour ago
+    bucket.last_refill = Instant::now().checked_sub(Duration::from_hours(1)).unwrap(); // 1 hour ago
 
     // Refill should cap at capacity, not exceed it
     bucket.refill();

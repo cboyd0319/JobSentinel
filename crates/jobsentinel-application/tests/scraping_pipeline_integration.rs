@@ -1,4 +1,6 @@
 //! Exercises the scraper, scorer, storage, and notification pipeline.
+// Exact float comparison of computed test scores is intended.
+#![allow(clippy::float_cmp)]
 
 mod support;
 

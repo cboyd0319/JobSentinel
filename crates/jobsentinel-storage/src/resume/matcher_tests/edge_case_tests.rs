@@ -1,3 +1,6 @@
+//! Covers resume matcher edge cases such as case, null descriptions and optional fields.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 
 #[tokio::test]

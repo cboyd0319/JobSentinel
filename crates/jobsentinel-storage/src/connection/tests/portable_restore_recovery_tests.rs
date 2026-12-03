@@ -222,7 +222,7 @@ async fn promotion_rejects_a_symlinked_retained_rollback() {
         .unwrap_err();
 
     assert!(error.to_string().contains("regular file"));
-    assert!(database_bytes(&db_path) == before);
+    assert_eq!(database_bytes(&db_path), before);
 }
 
 #[tokio::test]

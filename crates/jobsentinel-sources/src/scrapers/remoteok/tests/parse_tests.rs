@@ -297,11 +297,11 @@ fn test_job_fields_default_values() {
     assert_eq!(job.remote, Some(true));
     assert_eq!(job.currency, None);
     assert_eq!(job.times_seen, 1);
-    assert_eq!(job.immediate_alert_sent, false);
-    assert_eq!(job.hidden, false);
-    assert_eq!(job.bookmarked, false);
+    assert!(!job.immediate_alert_sent);
+    assert!(!job.hidden);
+    assert!(!job.bookmarked);
     assert_eq!(job.notes, None);
-    assert_eq!(job.included_in_digest, false);
+    assert!(!job.included_in_digest);
     assert_eq!(job.score, None);
     assert_eq!(job.score_reasons, None);
     assert!(!job.hash.is_empty());

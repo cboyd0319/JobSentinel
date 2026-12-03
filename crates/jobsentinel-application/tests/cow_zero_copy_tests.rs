@@ -1,7 +1,5 @@
-//! Tests for Cow<str> zero-copy optimizations
-//!
-//! Verifies that our Cow<str> implementations achieve zero-copy
-//! performance in the expected cases.
+//! Verifies that the Cow<str> normalization helpers stay zero-copy in the
+//! expected cases.
 
 use jobsentinel_domain::normalization::{normalize_location, normalize_title, normalize_url};
 use std::borrow::Cow;
@@ -218,9 +216,9 @@ fn test_backward_compatibility_string_deref() {
     let location_result: Cow<str> = normalize_location("DEN");
 
     // All should deref to &str
-    let _url_str: &str = &url_result;
-    let _title_str: &str = &title_result;
-    let _location_str: &str = &location_result;
+    let _: &str = &url_result;
+    let _: &str = &title_result;
+    let _: &str = &location_result;
 
     // All should support .to_string() for owned conversion
     let _url_owned: String = url_result.to_string();

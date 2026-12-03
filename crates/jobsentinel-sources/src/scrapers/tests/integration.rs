@@ -163,7 +163,7 @@ fn test_all_scrapers_implement_job_scraper() {
 /// Verify all scrapers return distinct names
 #[test]
 fn test_scraper_names_are_unique() {
-    let names = vec![
+    let names = [
         RemoteOkScraper::new(vec![], 10).name(),
         WeWorkRemotelyScraper::new(None, 10).name(),
         HnHiringScraper::new(10, false).name(),
@@ -195,7 +195,7 @@ fn test_scraper_count() {
     // - greenhouse, lever
     // - linkedin, indeed
     // (wellfound, jobswithgpt have more complex constructors - tested separately)
-    let names = vec![
+    let names = [
         "ziprecruiter",
         "remoteok",
         "weworkremotely",

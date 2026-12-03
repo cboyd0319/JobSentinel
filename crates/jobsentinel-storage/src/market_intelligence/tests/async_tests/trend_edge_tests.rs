@@ -1,3 +1,6 @@
+//! Covers salary and hiring-velocity trend edge cases.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 
 #[path = "trend_edge_tests/location_parsing_tests.rs"]

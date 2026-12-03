@@ -223,7 +223,7 @@ fn sanitized_log_url_handles_invalid_url() {
 
 #[test]
 fn resolved_private_ips_are_rejected_without_echoing_host() {
-    let err = validate_resolved_ips([IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1))]).unwrap_err();
+    let err = validate_resolved_ips([IpAddr::V4(Ipv4Addr::LOCALHOST)]).unwrap_err();
 
     assert_eq!(err, "Blocked non-public IP address");
     assert!(!err.contains("127.0.0.1"));

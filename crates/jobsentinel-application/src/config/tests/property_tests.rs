@@ -53,7 +53,7 @@ proptest! {
     fn prop_invalid_threshold_fails(
         threshold in prop::num::f64::ANY,
     ) {
-        prop_assume!(threshold < 0.0 || threshold > 1.0);
+        prop_assume!(!(0.0..=1.0).contains(&threshold));
         prop_assume!(!threshold.is_nan());
 
         let mut config = create_valid_config();

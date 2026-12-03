@@ -1,3 +1,6 @@
+//! Covers required screening, clearance and skills-only constraints in ATS review.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::{sample_resume, skill_category};
 use crate::{AtsAnalyzer, HardConstraintCategory, RequirementMatchState};
 

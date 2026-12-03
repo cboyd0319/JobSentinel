@@ -1,3 +1,6 @@
+//! Covers salary prediction from saved jobs and benchmarks.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 use sqlx::SqlitePool;
 

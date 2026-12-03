@@ -1,3 +1,5 @@
+// Covers ML-enhanced posting signals such as urgency, promotion, substance, and sigmoid scaling.
+
 use super::*;
 
 #[test]
@@ -156,9 +158,9 @@ fn test_ml_sigmoid_transform() {
     assert!(mid < high, "Sigmoid should increase: {} < {}", mid, high);
 
     // Should be bounded 0-1
-    assert!(low >= 0.0 && low <= 1.0, "Low value bounded");
-    assert!(mid >= 0.0 && mid <= 1.0, "Mid value bounded");
-    assert!(high >= 0.0 && high <= 1.0, "High value bounded");
+    assert!((0.0..=1.0).contains(&low), "Low value bounded");
+    assert!((0.0..=1.0).contains(&mid), "Mid value bounded");
+    assert!((0.0..=1.0).contains(&high), "High value bounded");
 
     // Mid value should be around 0.5 (sigmoid centered at 0.4)
     assert!(

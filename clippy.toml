@@ -9,3 +9,7 @@ too-many-lines-threshold = 200
 
 # Allow more arguments for builder patterns and config
 too-many-arguments-threshold = 10
+
+# Tests may panic on unexpected values; production code still warns on unwrap and expect
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true

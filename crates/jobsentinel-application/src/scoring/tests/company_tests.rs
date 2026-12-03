@@ -1,4 +1,5 @@
 // Verifies company preference normalization, fuzzy matching, and company score bonuses.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
 
 use super::*;
 

@@ -1,4 +1,5 @@
 //! Verifies config persistence, canonical company keys and read-only rejection of retired inputs.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
 
 use super::*;
 use crate::config::defaults::default_bookmarklet_port;

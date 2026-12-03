@@ -1,4 +1,5 @@
 //! Tests application statistics, including response and offer rate calculations.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
 
 use super::*;
 

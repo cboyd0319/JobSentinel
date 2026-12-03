@@ -1,4 +1,5 @@
 //! Verifies storage model construction and native listed-pay defaults.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
 
 use super::*;
 
@@ -443,7 +444,7 @@ mod duplicate_group_tests {
 
         let group = DuplicateGroup {
             primary_id: job1.id,
-            jobs: vec![job1.clone(), job2.clone()],
+            jobs: vec![job1.clone(), job2],
             sources: vec!["greenhouse".to_string(), "lever".to_string()],
         };
 

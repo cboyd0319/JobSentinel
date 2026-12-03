@@ -157,8 +157,8 @@ npm run test:run
 # Format Rust code
 cargo fmt --all -- --check
 
-# Lint Rust code
-cargo clippy --workspace -- -D warnings
+# Lint Rust code, including test targets
+cargo clippy --workspace --all-targets -- -D warnings
 
 # Fix TypeScript/React lint issues where safe
 npm run lint:fix

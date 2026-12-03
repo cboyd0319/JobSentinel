@@ -1,3 +1,5 @@
+// Covers JobsWithGPT query properties and parser edge cases.
+
 use super::*;
 
 // ========================================
@@ -61,7 +63,7 @@ async fn test_scrape_calls_query_mcp() {
     // but we can verify the scraper is properly initialized
     assert_eq!(scraper.endpoint, "http://localhost:3000/mcp");
     assert_eq!(scraper.query.titles.len(), 1);
-    assert_eq!(scraper.query.remote_only, true);
+    assert!(scraper.query.remote_only);
     assert_eq!(scraper.name(), "jobswithgpt");
 }
 

@@ -56,9 +56,12 @@ async fn confirming_an_applied_draft_rechecks_authority_and_marks_it_applied() {
         .unwrap();
 
     database.set_authorization_allowed(false);
-    let blocked =
-        confirm_pending_bookmarklet_imports(&database, &pending_imports, &[preview.id.clone()])
-            .await;
+    let blocked = confirm_pending_bookmarklet_imports(
+        &database,
+        &pending_imports,
+        std::slice::from_ref(&preview.id),
+    )
+    .await;
 
     assert_eq!(
         blocked.unwrap_err(),

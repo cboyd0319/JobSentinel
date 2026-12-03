@@ -389,7 +389,7 @@ async fn shutdown_cancels_remaining_boards_and_finishes_only_its_audit() {
                 _ = &mut stop_rx => break,
             };
             let mut request = [0; 1024];
-            socket.read(&mut request).await.unwrap();
+            let _request_len = socket.read(&mut request).await.unwrap();
             if server_count.fetch_add(1, Ordering::AcqRel) == 0 {
                 server_arrived.notify_one();
                 server_release.notified().await;

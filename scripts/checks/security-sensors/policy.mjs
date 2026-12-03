@@ -91,7 +91,7 @@ export const releasePreflightChecks = [
   ["Node security preflight", "npm run lint:security", "zizmorcore/zizmor-action@", "npm audit --audit-level=moderate"],
   ["cargo deny supply-chain policy", "cargo install cargo-deny --version 0.20.2 --locked", "cargo deny check advisories bans licenses sources"],
   ["Rust formatting", "cargo fmt --all -- --check"],
-  ["Rust clippy", "cargo clippy --workspace --locked -- -D warnings"],
+  ["Rust clippy", "cargo clippy --workspace --all-targets --locked -- -D warnings"],
   ["Rust tests", "cargo test --workspace --locked"],
 ].map(([label, ...phrases]) => ({ label, phrases }));
 

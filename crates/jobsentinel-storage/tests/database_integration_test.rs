@@ -1,4 +1,6 @@
 //! Exercises storage database integration, including native listed-pay persistence.
+// Shared setup helpers serve tests only, so setup failures should panic loudly.
+#![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use jobsentinel_domain::Job;
 use jobsentinel_storage::Database;

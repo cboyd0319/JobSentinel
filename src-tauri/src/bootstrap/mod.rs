@@ -266,8 +266,10 @@ mod tests {
 
     #[test]
     fn normal_launch_keeps_configured_window_settings() {
-        let mut additional_window = tauri::utils::config::WindowConfig::default();
-        additional_window.incognito = true;
+        let additional_window = tauri::utils::config::WindowConfig {
+            incognito: true,
+            ..Default::default()
+        };
         let mut windows = vec![
             tauri::utils::config::WindowConfig::default(),
             additional_window,

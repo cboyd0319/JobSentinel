@@ -1,4 +1,5 @@
 //! Verifies notification behavior through an isolated, explicitly injected credential vault.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
 
 use super::*;
 
@@ -240,7 +241,7 @@ async fn test_notification_service_checks_teams_enabled() {
 
 #[test]
 fn test_error_message_format_single_channel() {
-    let errors = vec!["Slack: delivery failed".to_string()];
+    let errors = ["Slack: delivery failed".to_string()];
     let error_msg = format!("All notification channels failed: {}", errors.join("; "));
 
     assert!(error_msg.contains("Slack"));
@@ -253,7 +254,7 @@ fn test_error_message_format_single_channel() {
 
 #[test]
 fn test_error_message_format_multiple_channels() {
-    let errors = vec![
+    let errors = [
         "Slack: delivery failed".to_string(),
         "Email: credential unavailable".to_string(),
         "Discord: not configured".to_string(),
@@ -319,7 +320,7 @@ fn test_notification_failure_records_are_sanitized() {
 
 #[test]
 fn test_partial_failure_condition() {
-    let errors = vec!["Slack: delivery failed".to_string()];
+    let errors = ["Slack: delivery failed".to_string()];
     let enabled_count = 3; // Slack, Email, Discord enabled
 
     // Partial failure (1 error out of 3 enabled channels)
@@ -332,7 +333,7 @@ fn test_partial_failure_condition() {
 
 #[test]
 fn test_total_failure_condition() {
-    let errors = vec![
+    let errors = [
         "Slack: delivery failed".to_string(),
         "Email: credential unavailable".to_string(),
         "Discord: not configured".to_string(),

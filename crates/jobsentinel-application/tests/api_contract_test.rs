@@ -1,4 +1,6 @@
 //! Exercises the public configuration and feature contracts of the application crate.
+// Shared setup helpers serve tests only, so setup failures should panic loudly.
+#![allow(clippy::unwrap_used, clippy::expect_used)]
 
 mod support;
 
@@ -318,8 +320,8 @@ mod resume_commands {
         assert!(skills_result.is_ok() || skills_result.is_err());
 
         // get_recent_matches takes resume_id: i64, limit: i64
-        let matches = matcher.get_recent_matches(0, 10).await.unwrap();
-        assert!(matches.is_empty());
+        let recent_matches = matcher.get_recent_matches(0, 10).await.unwrap();
+        assert!(recent_matches.is_empty());
     }
 }
 

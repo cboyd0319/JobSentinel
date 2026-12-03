@@ -1,3 +1,6 @@
+// Covers salary model serde, prediction, and offer comparison contracts.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 
 #[test]
@@ -99,7 +102,7 @@ fn test_offer_comparison_without_market_data() {
 #[test]
 fn test_seniority_level_clone() {
     let level = SeniorityLevel::Senior;
-    let cloned = level.clone();
+    let cloned = level;
     assert_eq!(level, cloned);
 }
 

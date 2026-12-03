@@ -1,3 +1,6 @@
+//! Covers resume reads and active-resume lookups against the database.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 
 // Additional database function tests for full coverage

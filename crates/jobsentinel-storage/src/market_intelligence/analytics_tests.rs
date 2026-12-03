@@ -1,3 +1,6 @@
+//! Covers market snapshot summaries and sentiment classification.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 
 #[path = "analytics_tests/db_tests.rs"]

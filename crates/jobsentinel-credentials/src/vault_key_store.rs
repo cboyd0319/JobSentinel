@@ -47,6 +47,11 @@ pub(super) async fn load_vault_key(
     native_load(create_if_missing).await
 }
 
+#[cfg(test)]
+pub(super) fn decode_vault_key(encoded_key: &str) -> Result<[u8; MASTER_KEY_LEN], String> {
+    jobsentinel_platform::decode_credential_vault_key(encoded_key)
+}
+
 /// Per-thread vault-key store that replaces every native call in this crate's tests.
 #[cfg(test)]
 pub(crate) mod test_key {
@@ -137,9 +142,4 @@ pub(crate) mod test_key {
         store(&key).await?;
         Ok(key)
     }
-}
-
-#[cfg(test)]
-pub(super) fn decode_vault_key(encoded_key: &str) -> Result<[u8; MASTER_KEY_LEN], String> {
-    jobsentinel_platform::decode_credential_vault_key(encoded_key)
 }

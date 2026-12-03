@@ -376,7 +376,7 @@ async fn test_scraping_cycle_with_jobswithgpt_remote_only() {
     let result = scheduler.run_scraping_cycle().await.unwrap();
 
     // Cycle should complete (JobsWithGPT errors expected)
-    assert!(result.jobs_found == 0 || result.errors.len() > 0);
+    assert!(result.jobs_found == 0 || !result.errors.is_empty());
 }
 
 #[tokio::test]
@@ -398,7 +398,7 @@ async fn test_scraping_cycle_with_jobswithgpt_not_remote_only() {
     let result = scheduler.run_scraping_cycle().await.unwrap();
 
     // Cycle should complete
-    assert!(result.jobs_found == 0 || result.errors.len() > 0);
+    assert!(result.jobs_found == 0 || !result.errors.is_empty());
 }
 
 #[tokio::test]

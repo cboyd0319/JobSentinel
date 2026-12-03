@@ -402,7 +402,7 @@ export function readBaseReleaseWorkflowWithout(removedLine) {
     "    needs: release-inputs",
     "    steps:",
     "      - run: cargo fmt --all -- --check",
-    "      - run: cargo clippy --workspace --locked -- -D warnings",
+    "      - run: cargo clippy --workspace --all-targets --locked -- -D warnings",
     "      - run: cargo test --workspace --locked",
     "  preflight-security-node:",
     "    needs: release-inputs",

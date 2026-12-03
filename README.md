@@ -381,7 +381,7 @@ npm run test:run
 npm run test:e2e:smoke
 npm run build
 cargo fmt --all -- --check
-cargo clippy --workspace -- -D warnings
+cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 

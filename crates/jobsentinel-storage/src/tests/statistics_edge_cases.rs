@@ -1,3 +1,6 @@
+//! Covers job statistics with missing scores and today's job count.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::*;
 
 #[tokio::test]

@@ -215,7 +215,7 @@ async fn test_screening_answers() {
         .unwrap();
 
     let answers = manager.get_screening_answers().await.unwrap();
-    assert!(answers.len() >= 1); // At least 1 (plus default ones from migration)
+    assert!(!answers.is_empty()); // At least 1 (plus default ones from migration)
 
     // Test pattern matching
     let answer = manager

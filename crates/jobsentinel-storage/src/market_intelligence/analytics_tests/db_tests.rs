@@ -1,3 +1,6 @@
+//! Covers market analyzer snapshots against a migrated database.
+#![allow(clippy::float_cmp)] // Tests compare exact computed values.
+
 use super::super::*;
 use crate::test_support::{insert_test_job, migrated_pool};
 

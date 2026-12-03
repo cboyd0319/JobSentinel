@@ -1,3 +1,5 @@
+<!-- Tracks known technical debt, its current mitigation, and when it was last updated. -->
+
 # Technical Debt Tracker
 
 Use this file for durable debt that affects agent reliability, architecture,
@@ -68,4 +70,4 @@ No open items.
 | HE-001 | Harness docs | `scripts/harness/contract.mjs` rejects stale owners, retired paths, invalid state, and incomplete verification policy. | Maintained docs route to current owners and retired duplicate checkers cannot silently return. | 2026-07-14 |
 | HE-002 | Architecture sensors | `scripts/checks/frontend-boundaries.mjs` enforces production frontend import boundaries and runs through `npm run harness:check`. | Shared frontend layers now have a mechanical drift sensor. | 2026-05-19 |
 | QA-002 | E2E assertion quality | Search for always-true expressions such as `expect(true)` and `\|\| true` no longer finds matches under `tests/e2e/playwright`. | Replaced no-op assertions with real UI assertions; later QA-004 removed the runtime skip branches that remained after this first cleanup. | 2026-05-19 |
-| QA-001 | Rust test linting | All-target clippy with warnings-as-errors currently reports test-target lint debt, while production clippy passes. | Added explicit policy: production clippy is the hard gate, test-target clippy warnings are advisory until test lint policy tightens. | 2026-05-19 |
+| QA-001 | Rust test linting | All-target clippy with warnings-as-errors reported test-target lint debt, while production clippy passed. | Test lint debt fixed on 2026-12-03; `clippy.toml` allows unwrap and expect only in tests, and `verify:rust` and the release preflight run clippy with `--all-targets` as a hard gate. | 2026-12-03 |
