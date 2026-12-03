@@ -113,6 +113,9 @@ fn test_scraped_text_cannot_form_markdown_links_or_tags() {
         let text = payload.to_string();
         assert!(!text.contains("](https://evil.example)"), "{text}");
         assert!(!text.contains("<b>"), "{text}");
-        assert!(text.contains("Engineer ［apply here］（https://evil.example）"), "{text}");
+        assert!(
+            text.contains("Engineer ［apply here］（https://evil.example）"),
+            "{text}"
+        );
     }
 }
