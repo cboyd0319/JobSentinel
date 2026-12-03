@@ -341,8 +341,8 @@ impl JobMatcher {
         let job_skill_names: HashSet<String> =
             job_skills.iter().map(|s| s.to_lowercase()).collect();
 
-        // Calculate matching skills
-        let matching_skills: Vec<String> = job_skill_names
+        // Sorted lists keep stored claims and their truncated explanations reproducible.
+        let mut matching_skills: Vec<String> = job_skill_names
             .intersection(&user_skill_names)
             .map(|s| {
                 // Find original casing from job_skills
@@ -354,8 +354,7 @@ impl JobMatcher {
             })
             .collect();
 
-        // Calculate missing skills
-        let missing_skills: Vec<String> = job_skill_names
+        let mut missing_skills: Vec<String> = job_skill_names
             .difference(&user_skill_names)
             .map(|s| {
                 job_skills
@@ -365,6 +364,8 @@ impl JobMatcher {
                     .clone()
             })
             .collect();
+        matching_skills.sort();
+        missing_skills.sort();
 
         // Calculate skills match score
         let skills_match_score = if !job_skill_names.is_empty() {

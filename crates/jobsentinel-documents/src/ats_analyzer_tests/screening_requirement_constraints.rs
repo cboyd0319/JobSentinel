@@ -170,3 +170,78 @@ fn test_drug_screen_accepts_drug_test_evidence() {
         .iter()
         .any(|risk| risk.requirement == "drug screen"));
 }
+
+#[test]
+fn inline_requirement_word_does_not_hide_earlier_hard_constraint() {
+    let result = AtsAnalyzer::analyze_text_for_job(
+        "Jordan Lee\njordan@example.com\n\nSummary\nCustomer service lead.",
+        &[],
+        "Qualifications:\n- Active security clearance required\n- Customer service",
+    );
+
+    assert!(result.hard_constraint_risks.iter().any(|risk| {
+        risk.requirement == "security clearance"
+            && risk.category == HardConstraintCategory::SecurityClearance
+    }));
+    assert!(result.overall_score <= 60.0);
+}
+
+#[test]
+fn supervising_staff_does_not_satisfy_staff_level_seniority() {
+    let result = AtsAnalyzer::analyze_text_for_job(
+        "Jordan Lee\njordan@example.com\n\nExperience\nFront desk coordinator. Supervised staff schedules and trained new staff.",
+        &[],
+        "Required: staff-level experience, scheduling",
+    );
+
+    assert!(result
+        .hard_constraint_risks
+        .iter()
+        .any(|risk| risk.requirement == "staff/principal-level experience"));
+}
+
+#[test]
+fn inline_required_sentence_keeps_its_constraint_and_preferred_clause() {
+    let result = AtsAnalyzer::analyze_text_for_job(
+        "Jordan Lee\njordan@example.com\n\nSummary\nCustomer service lead.",
+        &[],
+        "Preferred: Salesforce. Active security clearance required; customer service",
+    );
+
+    assert!(result
+        .hard_constraint_risks
+        .iter()
+        .any(|risk| risk.requirement == "security clearance"));
+    assert!(result.requirement_reviews.iter().any(|review| {
+        review.keyword == "salesforce" && review.importance == crate::KeywordImportance::Preferred
+    }));
+}
+
+#[test]
+fn bare_heading_line_keeps_first_listed_hard_constraint() {
+    let result = AtsAnalyzer::analyze_text_for_job(
+        "Jordan Lee\njordan@example.com\n\nSummary\nCustomer service lead.",
+        &[],
+        "Qualifications\n- Active security clearance\n- Customer service required",
+    );
+
+    assert!(result
+        .hard_constraint_risks
+        .iter()
+        .any(|risk| risk.requirement == "security clearance"));
+}
+
+#[test]
+fn bare_preferred_heading_ends_required_section() {
+    let result = AtsAnalyzer::analyze_text_for_job(
+        "Jordan Lee\njordan@example.com\n\nSummary\nCustomer service and CRM lead.",
+        &[],
+        "Required\n- Customer service\n- CRM\nPreferred\n- Security clearance",
+    );
+
+    assert!(result.requirement_reviews.iter().any(|review| {
+        review.keyword == "security clearance"
+            && review.importance == crate::KeywordImportance::Preferred
+    }));
+    assert!(result.hard_constraint_risks.is_empty());
+}

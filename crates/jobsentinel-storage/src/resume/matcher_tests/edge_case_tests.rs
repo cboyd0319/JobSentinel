@@ -107,3 +107,41 @@ async fn test_user_skills_with_all_optional_fields() {
     assert_eq!(skill.years_experience, Some(5.5));
     assert_eq!(skill.proficiency_level, Some("expert".to_string()));
 }
+
+#[tokio::test]
+async fn calculate_match_skill_lists_are_reproducible() {
+    let pool = crate::test_support::migrated_pool().await;
+    let matcher = JobMatcher::new(pool.clone());
+    let job_hash = "test_job_order";
+    sqlx::query(
+        "INSERT INTO jobs (hash, title, company, location, description, url, score, source)
+         VALUES (?, 'Platform Engineer', 'Example', 'Remote', ?, 'https://example.com/job', 0.9, 'greenhouse')",
+    )
+    .bind(job_hash)
+    .bind("Python, Rust, Go, Java, React, Docker, Kubernetes, AWS, Terraform, SQL, Git, CRM, Excel")
+    .execute(&pool)
+    .await
+    .unwrap();
+    let resume_id = create_test_resume_with_skills(&pool).await;
+    for skill in ["Python", "Rust", "Docker", "SQL", "Git"] {
+        sqlx::query(
+            "INSERT INTO user_skills (resume_id, skill_name, skill_category, confidence_score, source)
+             VALUES (?, ?, 'technical', 0.9, 'resume')",
+        )
+        .bind(resume_id)
+        .bind(skill)
+        .execute(&pool)
+        .await
+        .unwrap();
+    }
+    matcher.extract_job_skills(job_hash).await.unwrap();
+
+    let first = matcher.calculate_match(resume_id, job_hash).await.unwrap();
+    assert!(first.matching_skills.len() > 2 && first.missing_skills.len() > 2);
+    for _ in 0..8 {
+        let again = matcher.calculate_match(resume_id, job_hash).await.unwrap();
+        assert_eq!(again.matching_skills, first.matching_skills);
+        assert_eq!(again.missing_skills, first.missing_skills);
+        assert_eq!(again.gap_analysis, first.gap_analysis);
+    }
+}

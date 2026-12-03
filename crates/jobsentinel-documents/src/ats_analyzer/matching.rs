@@ -318,26 +318,49 @@ impl AtsAnalyzer {
     }
 
     pub(super) fn extract_section(text: &str, headers: &[&str]) -> String {
-        for header in headers {
-            if let Some(start) = text.find(header) {
-                let after = &text[start..];
-                let blank_line_end = after.find("\n\n").map(|i| i + start).unwrap_or(text.len());
-                let heading_end = Self::find_next_section_heading(after, headers)
-                    .map(|i| i + start)
-                    .unwrap_or(text.len());
-                let end = blank_line_end.min(heading_end);
-                return text[start..end].to_string();
-            }
-        }
-        String::new()
+        // A heading line wins over inline wording, and inline wording starts at its sentence, so
+        // "Active clearance required" keeps the clearance and a heading keeps its first items.
+        let heading_start = headers.iter().find_map(|header| {
+            Self::line_starts(text).find(|&offset| {
+                Self::line_starts_with_heading(Self::heading_line(&text[offset..]), header)
+            })
+        });
+        let inline_start = || {
+            headers.iter().find_map(|header| {
+                text.find(header).map(|index| {
+                    text[..index]
+                        .rfind(['\n', '.', ';', '!', '?'])
+                        .map_or(0, |boundary| boundary + 1)
+                })
+            })
+        };
+        let Some(start) = heading_start.or_else(inline_start) else {
+            return String::new();
+        };
+        let after = &text[start..];
+        let blank_line_end = after.find("\n\n").map(|i| i + start).unwrap_or(text.len());
+        let heading_end = Self::find_next_section_heading(after, headers)
+            .map(|i| i + start)
+            .unwrap_or(text.len());
+        text[start..blank_line_end.min(heading_end)].to_string()
+    }
+
+    fn line_starts(text: &str) -> impl Iterator<Item = usize> + '_ {
+        std::iter::once(0).chain(text.match_indices('\n').map(|(offset, _)| offset + 1))
+    }
+
+    /// One line without bullets or edge whitespace, so a bare heading such as "Preferred" counts.
+    fn heading_line(text: &str) -> &str {
+        text.lines()
+            .next()
+            .unwrap_or_default()
+            .trim_start_matches(|c: char| c.is_whitespace() || c == '-' || c == '*' || c == '•')
+            .trim_end()
     }
 
     fn find_next_section_heading(section_text: &str, current_headers: &[&str]) -> Option<usize> {
         for (offset, _) in section_text.match_indices('\n').skip(1) {
-            let line = &section_text[offset + 1..];
-            let trimmed = line.trim_start_matches(|c: char| {
-                c.is_whitespace() || c == '-' || c == '*' || c == '•'
-            });
+            let trimmed = Self::heading_line(&section_text[offset + 1..]);
 
             if Self::SECTION_BOUNDARY_HEADERS
                 .iter()
