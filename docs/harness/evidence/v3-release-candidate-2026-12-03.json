@@ -15,7 +15,8 @@
     "User approved adding allow-same-origin (without allow-scripts) to the resume print iframe; Chromium confirmed print is reachable and an embedded script does not run.",
     "User chose the architect's defaults for the open product decisions: Adaptive Cards for Teams Workflows links, removal of play_sound and scraping_interval_hours, the dashboard countdown follows the scheduler's next_scrape, case-insensitive screening-answer wording with server-side length limits, and deletion of the test-only Workday, Phenom and Radancy adapters.",
     "User chose no CI or hosted runs for this PR; Windows and macOS remain unproven.",
-    "User signed off on the drafted 2026-12-03 source terms review and asked to apply it as written; chose canonical skill strength keys; chose to neutralize link syntax in Teams card text; kept the header backfill in Milestone 13."
+    "User signed off on the drafted 2026-12-03 source terms review and asked to apply it as written; chose canonical skill strength keys; chose to neutralize link syntax in Teams card text; kept the header backfill in Milestone 13.",
+    "User accepted four gaps as the Milestone 0-6 review boundary on 2026-12-03: description headers wait for Milestone 13; SMTP stays unit-tested only; We Work Remotely, JobsWithGPT and Glassdoor stay expired until their terms are read; Windows and macOS process limits wait for native VM testing."
   ],
   "changes": [
     {
