@@ -10,7 +10,7 @@ use super::MAX_RESUME_FILE_BYTES;
 
 /// Hidden first argument that makes the app binary read one PDF from stdin, write its text, and exit.
 pub const PDF_TEXT_CHILD_ARG: &str = "--jobsentinel-pdf-text";
-const CHILD_TIMEOUT: Duration = Duration::from_secs(30);
+pub(super) const CHILD_TIMEOUT: Duration = Duration::from_secs(30);
 const CHILD_CPU_SECONDS: u64 = 30;
 const CHILD_MEMORY_BYTES: u64 = 512 * 1024 * 1024;
 const MAX_PDF_TEXT_BYTES: u64 = 8 * 1024 * 1024;
@@ -22,7 +22,7 @@ pub(super) fn extract_pdf_text(pdf: Vec<u8>) -> Result<String> {
     run_child(command, pdf, CHILD_TIMEOUT)
 }
 
-fn run_child(mut command: Command, pdf: Vec<u8>, timeout: Duration) -> Result<String> {
+pub(super) fn run_child(mut command: Command, pdf: Vec<u8>, timeout: Duration) -> Result<String> {
     let mut child = command
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
