@@ -36,9 +36,9 @@ account, telemetry, cloud sync, or external AI provider.
 | Restricted-source Workbench | Sign-in-backed sources stay user-started and visible, with native review, local ledger actions, user-entered details, and no page capture or stored session material. |
 | Evidence-bounded resume matching | Resume help connects requirements to concrete local resume evidence, readability signals, hard gaps, and truthful draft suggestions. |
 | Local model governance | `crates/jobsentinel-local-ai/models.lock.toml` controls model identity, revision, hashes, size, license, backend compatibility, instructions, thresholds, and stale-vector rules. |
-| Hybrid ranking | Dense retrieval, BM25, exact skill taxonomy hits, required coverage, seniority, blocker caps, reranker scores, and provenance are scored separately. |
+| Hybrid ranking | Exact skill taxonomy hits, required coverage, seniority, and blocker caps are scored separately with provenance. Qwen3 dense and reranker scores appear only in cited semantic review. |
 | Privacy-first AI gateway | Provider setup supports OpenAI, Anthropic, Google Gemini, GitHub Copilot, and custom HTTPS providers without making external AI required. |
-| Secure local operations | Saved secrets use the local vault, safe support reports stay review-first, and release assets carry checksums, SBOMs, and attestations. |
+| Secure local operations | Saved secrets use the local vault, safe support reports stay review-first, and release assets carry checksums and SBOMs. |
 | Agent Skills packaging | Job search, resume, outreach, interview, and offer/pay skills ship as validated ZIP and tar.gz archives with checksums. |
 
 ## Status

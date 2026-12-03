@@ -1,0 +1,116 @@
+{
+  "schema": "jobsentinel.feature_evidence.v1",
+  "feature_id": "v3-release-candidate",
+  "behavior": "Repository-wide completion audit of v3 Milestones 0-6 on the candidate, plus full state-machine and harness reviews, with confirmed defects corrected before R1.",
+  "result": "partial",
+  "verified_at": "2026-12-03T04:39:46Z",
+  "revision": "b064f3945777b9beed8ce26a9b2a5208f81f1093",
+  "platform": "Ubuntu 24.04.5 LTS x86_64 cloud container, Linux 6.18.44, running as root; Rust 1.97.1; Node 24.18.0",
+  "scope": "Completes the coverage.remaining items of v3-retrospective-audit-2026-10-28.json for Milestones 0-6, adds a review of every persisted status machine and of the whole harness. Development verification on Linux only; not an R1, R2 or R3 pass.",
+  "decisions": [
+    "User chose panic = \"unwind\" for release builds so a panicking PDF parser fails its own import instead of aborting the app.",
+    "Architect decisions taken to protect user data: Browser Import and LinkedIn Workbench signals only advance an application; restart quarantines only staged pack releases; closed applications, ghosted included, have no pending reminders; plain veteran-status questions are protected; offline network errors never pause a source.",
+    "The IPC-level LinkedIn credential refusal is kept as defense in depth because a security sensor requires it."
+  ],
+  "changes": [
+    {
+      "area": "M2/M3 storage",
+      "commits": [
+        "d74ebe7",
+        "7147a25"
+      ],
+      "result": "An interrupted rollback of a promoted restore resumes at next startup instead of blocking every startup; portable backups publish without hard links so FAT32/exFAT destinations work; cleanup audit records use the shared finisher."
+    },
+    {
+      "area": "M0/M1 harness and docs",
+      "commits": [
+        "c2df82c"
+      ],
+      "result": "Contract errors label only higher numeric versions as newer, with a sweep over all nine contracts; the current-status staleness check now reads the indexed plan; README, roadmaps and testing docs no longer overclaim."
+    },
+    {
+      "area": "M3 privacy",
+      "commits": [
+        "1b2f183",
+        "1877e80"
+      ],
+      "result": "Changing Outside AI settings cancels in-flight sends; support reports redact Basic auth, unquoted key fields and common provider key shapes; reviewed export joins tracked storage work; the consent pass-through is removed and the credential service rejects disabled keys first."
+    },
+    {
+      "area": "M4 sources",
+      "commits": [
+        "3a684f6",
+        "f865670"
+      ],
+      "result": "Pacing waits are bounded at one minute, then stop as rate limited before network access; access_blocked and repeated_failure stop conditions are enforced from run history and cleared by a passed Settings check; Settings checks outside the pacing window are recorded as skipped."
+    },
+    {
+      "area": "M5 matching",
+      "commits": [
+        "faad513",
+        "0e06192",
+        "b064f39"
+      ],
+      "result": "Inline 'required' wording no longer drops earlier hard constraints; a bare Preferred heading ends Required; supervised staff no longer satisfies staff level; saved skill lists are reproducible; experience and education scores persist; dead scoring-config and semantic_match_skills commands are removed; release builds unwind on panic."
+    },
+    {
+      "area": "M6 case file and tracking",
+      "commits": [
+        "b064f39"
+      ],
+      "result": "Interview scheduling no longer fails the schema CHECK for five of seven types; outcomes are typed; refresh ordering, first-run drops, a hidden focusable control and an unbounded resume copy are fixed; constant connectivity_required is removed; protected-question detection covers disability, ethnicity, race and veteran status."
+    },
+    {
+      "area": "State machines",
+      "commits": [
+        "b064f39"
+      ],
+      "result": "Source check history labels backend failure and timeout states; applied_at is set once; automatic reminders do not duplicate; closed applications leave pending reminders; replayed pack releases report their own state; dead ghosted and automation attempt commands are removed."
+    },
+    {
+      "area": "Harness",
+      "commits": [
+        "99b3af6",
+        "b064f39"
+      ],
+      "result": "Windows npm spawning uses the existing cmd.exe helper; every lint script must be reachable from verify:full; stale sensor targets fail; the planner routes privacy, language, duplication, test-quality, invoke, action and dependency checks; passing features cannot be reopened against HEAD; lint:bloat sees untracked files; CI trigger detection parses YAML."
+    }
+  ],
+  "corrected_claims": [
+    "v3-milestone-6-opportunity-case-workflow-2026-07-22.json: the offline state relied on a connectivity_required:false fixture production never produced, and interview scheduling and debrief were unreachable for most interview types until b064f39.",
+    "v3-milestone-3-privacy-doctor-support-2026-07-19.json: sensitive-payload opt-in is not shown as needs attention; the gateway always rejects sensitive payloads, so the opt-in has no effect.",
+    "v3-milestone-4-gate-3-2026-07-19.json: runtime stop conditions did not fail closed until f865670; bot_challenge remains declared only because nothing detects it.",
+    "Milestone 1 evaluation sets are schema and oracle checks; no product code produces their observations. Milestone 11 must run them against product output."
+  ],
+  "commands": [
+    {
+      "command": "npm run verify:full",
+      "exit_status": 0,
+      "relevant_result": "28 of 28 steps. Script tests 1008/1008, frontend 3384/3384 in 289 files, 10 e2e smoke journeys with 0 unexpected, Rust 38 suites 3567 passed 0 failed 20 ignored.",
+      "caveat": "Run at b064f394 from 2026-12-03T04:30:30Z for 556 s on Linux x86_64 only."
+    },
+    {
+      "command": "focused cargo test, vitest and node --test per fix",
+      "exit_status": 0,
+      "relevant_result": "Each correction added or changed a test that failed before the fix, except refactors and dead-code removal.",
+      "caveat": "Recorded per commit; not repeated here."
+    }
+  ],
+  "review": "Seven scoped adversarial reviewers (M0/M1, M2/M3 storage, M3 privacy, M4, M5, M6, state machines) and one harness reviewer; the architect re-ran focused tests for every batch and reverted one change that weakened a sensor-enforced security boundary.",
+  "unproven": [
+    "Windows: new backup publication, Outside AI and init npm spawning changes were not compiled or run on Windows.",
+    "macOS on this head.",
+    "FAT32/exFAT removable-media backups on any platform.",
+    "Installed-app behavior of the new source pauses and Settings skipped checks.",
+    "E2E journeys beyond the smoke set on this head."
+  ],
+  "pending": [
+    "Every reviewed scheduled-source policy is past its review window; a human review of each source's current terms is required before R1.",
+    "pdf-extract and lopdf do not bound Flate decompression, so a small PDF can still exhaust memory within the 10 MiB input cap.",
+    "JobsWithGPT records a source-request attempt before the runtime stop check; it is disabled today.",
+    "Workspace clippy with --all-targets fails on existing unwrap and expect lints in test code; verify:rust does not use that lane.",
+    "File-description backfill for about 1,258 unchanged files remains Milestone 13 work.",
+    "A Rust change to a sqlx query! call is not routed to lint:sqlx by the planner.",
+    "Stale notification-preference sensors in source-structure.mjs and source-boundaries.mjs target a deleted file."
+  ]
+}
