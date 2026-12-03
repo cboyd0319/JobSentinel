@@ -1,3 +1,4 @@
+/** Defines canonical resume skill strength keys, their display labels, and resume skill categories. */
 export const SKILL_PROFICIENCY_VALUES = [
   "beginner",
   "intermediate",
@@ -14,30 +15,19 @@ export const SKILL_PROFICIENCY_LABELS: Record<SkillProficiency, string> = {
   expert: "Can train others",
 };
 
-export const SKILL_STRENGTH_LABELS: Record<string, string> = {
-  ...SKILL_PROFICIENCY_LABELS,
-  proficient: "Regular use",
-};
-
 export const SKILL_STRENGTH_COLORS = {
-  "can train others": "sentinel",
-  "regular use": "alert",
-  "some practice": "surface",
-  learning: "surface",
   expert: "sentinel",
   advanced: "alert",
   intermediate: "surface",
   beginner: "surface",
 } as const;
 
-export const SKILL_STRENGTH_OPTIONS = [
-  { value: "Learning", label: "Learning" },
-  { value: "Some practice", label: "Some practice" },
-  { value: "Regular use", label: "Regular use" },
-  { value: "Can train others", label: "Can train others" },
-] as const;
+export const SKILL_STRENGTH_OPTIONS = SKILL_PROFICIENCY_VALUES.map((value) => ({
+  value,
+  label: SKILL_PROFICIENCY_LABELS[value],
+}));
 
-export const DEFAULT_SKILL_STRENGTH = "Regular use";
+export const DEFAULT_SKILL_STRENGTH: SkillProficiency = "advanced";
 
 export const RESUME_SKILL_CATEGORIES = [
   "Work Skills",
@@ -54,14 +44,5 @@ export const RESUME_SKILL_CATEGORIES = [
 export function mapSkillProficiencyLevel(
   level: string | null | undefined,
 ): SkillProficiency | null {
-  if (!level) return null;
-
-  const normalized = level.toLowerCase();
-  if (normalized.includes("expert") || normalized.includes("advanced")) return "expert";
-  if (normalized.includes("intermediate") || normalized.includes("proficient")) {
-    return "intermediate";
-  }
-  if (normalized.includes("beginner") || normalized.includes("basic")) return "beginner";
-
-  return "intermediate";
+  return SKILL_PROFICIENCY_VALUES.find((value) => value === level) ?? null;
 }

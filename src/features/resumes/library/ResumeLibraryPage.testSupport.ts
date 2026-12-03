@@ -1,3 +1,4 @@
+/** Provides resume library test mocks, fixtures, and command response helpers. */
 import { vi } from "vitest";
 import { safeInvoke, safeInvokeWithToast } from "../../../platform/tauri";
 
@@ -66,7 +67,7 @@ export function makeUserSkill(
     skill_category: "Customer or Patient Support",
     confidence_score: 1,
     years_experience: 3,
-    proficiency_level: "Regular use",
+    proficiency_level: "advanced",
     source: "manual",
     ...overrides,
   };

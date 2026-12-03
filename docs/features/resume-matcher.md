@@ -91,6 +91,9 @@ call.
    app session if you leave Resume Match to add a saved resume.
 6. Click **Review Match**.
 7. Review suggested skills and add anything important that was missed.
+   Skill strength is optional and is one of Learning, Some practice, Regular
+   use (the default for new skills), or Can train others. Older saved strength
+   text that matches none of these is cleared on update so you can choose again.
 8. Choose **Use these skills to sort jobs** if the reviewed local skills should
    influence job sorting.
 9. Open job details from the dashboard to see recent resume fit reviews.

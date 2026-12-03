@@ -403,3 +403,83 @@ async fn case_duplicate_screening_answers_keep_the_latest_and_its_history() {
         .unwrap();
     assert_eq!(version, 37);
 }
+
+#[tokio::test]
+async fn skill_strengths_become_canonical_keys_and_others_are_rejected() {
+    let database = Database::connect_memory().await.unwrap();
+    let pool = database.pool();
+    MIGRATOR.run_to(37, pool).await.unwrap();
+    sqlx::query("INSERT INTO resumes (id, name, file_path) VALUES (1, 'Resume', 'resume.txt')")
+        .execute(pool)
+        .await
+        .unwrap();
+    sqlx::query(
+        "INSERT INTO user_skills (id, resume_id, skill_name, proficiency_level) VALUES
+         (1, 1, 'a', 'Learning'), (2, 1, 'b', ' SOME PRACTICE '), (3, 1, 'c', 'Regular use'),
+         (4, 1, 'd', 'Proficient'), (5, 1, 'e', 'can train others'), (6, 1, 'f', 'Advanced'),
+         (7, 1, 'g', 'expert'), (8, 1, 'h', 'Guru'), (9, 1, 'i', NULL), (10, 1, 'j', 'beginner')",
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+    sqlx::query("DELETE FROM user_skills WHERE id = 10")
+        .execute(pool)
+        .await
+        .unwrap();
+    MIGRATOR.run_to(38, pool).await.unwrap();
+    let levels: Vec<Option<String>> =
+        sqlx::query_scalar("SELECT proficiency_level FROM user_skills ORDER BY id")
+            .fetch_all(pool)
+            .await
+            .unwrap();
+    let expected = [
+        Some("beginner"),
+        Some("intermediate"),
+        Some("advanced"),
+        Some("advanced"),
+        Some("expert"),
+        Some("advanced"),
+        Some("expert"),
+        None,
+        None,
+    ];
+    assert_eq!(levels, expected.map(|level| level.map(str::to_string)));
+    for invalid in ["Regular use", "Advanced", "proficient"] {
+        assert!(sqlx::query(
+            "INSERT INTO user_skills (resume_id, skill_name, proficiency_level) VALUES (1, 'x', ?)"
+        )
+        .bind(invalid)
+        .execute(pool)
+        .await
+        .is_err());
+    }
+    let next_id = sqlx::query(
+        "INSERT INTO user_skills (resume_id, skill_name, proficiency_level) VALUES (1, 'x', NULL)",
+    )
+    .execute(pool)
+    .await
+    .unwrap()
+    .last_insert_rowid();
+    assert_eq!(next_id, 11);
+    let indexes: Vec<String> = sqlx::query_scalar(
+        "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'user_skills'
+         AND name LIKE 'idx_%' ORDER BY name",
+    )
+    .fetch_all(pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        indexes,
+        ["idx_user_skills_resume_id", "idx_user_skills_skill_name"]
+    );
+    let foreign_keys: i64 = sqlx::query_scalar("PRAGMA foreign_keys")
+        .fetch_one(pool)
+        .await
+        .unwrap();
+    assert_eq!(foreign_keys, 1);
+    let version: i64 = sqlx::query_scalar("SELECT migration_version FROM compatibility_metadata")
+        .fetch_one(pool)
+        .await
+        .unwrap();
+    assert_eq!(version, 38);
+}

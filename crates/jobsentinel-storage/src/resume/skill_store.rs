@@ -105,7 +105,7 @@ impl ResumeMatcher {
             let level = match updates.proficiency_level {
                 NullableFieldUpdate::Unset => unreachable!(),
                 NullableFieldUpdate::Clear => None,
-                NullableFieldUpdate::Set(level) => normalize_optional_skill_text(Some(level)),
+                NullableFieldUpdate::Set(level) => validate_skill_proficiency(Some(level))?,
             };
             sqlx::query("UPDATE user_skills SET proficiency_level = ? WHERE id = ?")
                 .bind(level)
@@ -155,7 +155,7 @@ impl ResumeMatcher {
     pub async fn add_user_skill(&self, resume_id: i64, skill: types::NewSkill) -> Result<i64> {
         let skill_name = normalize_skill_name(&skill.skill_name)?;
         let skill_category = normalize_optional_skill_text(skill.skill_category);
-        let proficiency_level = normalize_optional_skill_text(skill.proficiency_level);
+        let proficiency_level = validate_skill_proficiency(skill.proficiency_level)?;
         let years_experience = validate_skill_years(skill.years_experience)?;
         let mut transaction = self.db.begin().await?;
 
@@ -245,6 +245,17 @@ fn normalize_optional_skill_text(value: Option<String>) -> Option<String> {
             Some(trimmed.to_string())
         }
     })
+}
+
+const SKILL_PROFICIENCY_LEVELS: [&str; 4] = ["beginner", "intermediate", "advanced", "expert"];
+
+fn validate_skill_proficiency(value: Option<String>) -> Result<Option<String>> {
+    match normalize_optional_skill_text(value) {
+        Some(level) if !SKILL_PROFICIENCY_LEVELS.contains(&level.as_str()) => anyhow::bail!(
+            "Skill strength must be Learning, Some practice, Regular use, or Can train others"
+        ),
+        level => Ok(level),
+    }
 }
 
 fn validate_skill_years(value: Option<f64>) -> Result<Option<f64>> {

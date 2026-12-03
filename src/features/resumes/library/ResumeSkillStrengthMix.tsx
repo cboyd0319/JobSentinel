@@ -1,3 +1,4 @@
+/** Shows how saved skills are spread across the four skill strength levels. */
 import {
   SKILL_STRENGTH_OPTIONS,
   getSkillStrengthLabel,
@@ -25,11 +26,11 @@ export function ResumeSkillStrengthMix({ skills }: { skills: UserSkill[] }) {
               <div className="flex-1 h-5 bg-surface-100 dark:bg-surface-700 rounded overflow-hidden">
                 <div
                   className={`h-full ${
-                    option.value === "Can train others"
+                    option.value === "expert"
                       ? "bg-sentinel-500"
-                      : option.value === "Regular use"
+                      : option.value === "advanced"
                         ? "bg-info"
-                        : option.value === "Some practice"
+                        : option.value === "intermediate"
                           ? "bg-blue-500"
                           : "bg-surface-400"
                   }`}

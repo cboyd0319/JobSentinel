@@ -1,3 +1,4 @@
+/** Verifies resume text preview, saved skill labels, and skill add and edit flows in the resume library. */
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -59,7 +60,7 @@ describe("Resume page", () => {
         makeUserSkill({
           skill_category: "Care coordination",
           confidence_score: 0.95,
-          proficiency_level: "Advanced",
+          proficiency_level: "advanced",
           source: "resume",
         }),
         makeUserSkill({
@@ -67,7 +68,7 @@ describe("Resume page", () => {
           skill_name: "Community Outreach",
           skill_category: "Community programs",
           years_experience: null,
-          proficiency_level: "Intermediate",
+          proficiency_level: "intermediate",
         }),
       ],
     });
@@ -139,7 +140,7 @@ describe("Resume page", () => {
     mockSafeInvokeWithToast.mockResolvedValue(undefined);
     mockResumeLibraryResponses({
       get_active_resume: makeResumeSummary(),
-      get_user_skills: [makeUserSkill({ proficiency_level: "Intermediate" })],
+      get_user_skills: [makeUserSkill({ proficiency_level: "intermediate" })],
     });
 
     render(<ResumeLibraryPage onBack={vi.fn()} />);
@@ -162,7 +163,7 @@ describe("Resume page", () => {
         updates: {
           skill_name: "Care Navigation",
           skill_category: null,
-          proficiency_level: "Some practice",
+          proficiency_level: "intermediate",
           years_experience: null,
         },
       },
@@ -231,6 +232,42 @@ describe("Resume page", () => {
       expect.anything(),
       expect.anything(),
       expect.anything(),
+    );
+  });
+
+  it("saves canonical skill strength keys while showing plain labels", async () => {
+    const user = userEvent.setup();
+
+    mockSafeInvokeWithToast.mockResolvedValue(undefined);
+    mockResumeLibraryResponses({
+      get_active_resume: makeResumeSummary(),
+    });
+
+    render(<ResumeLibraryPage onBack={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Saved Skills (0)")).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    const strength = screen.getByLabelText("Skill strength");
+    expect(strength).toHaveValue("advanced");
+    expect(screen.getByDisplayValue("Regular use")).toBe(strength);
+    await user.type(screen.getByLabelText("Skill name"), "Care Navigation");
+    await user.selectOptions(strength, "Can train others");
+    await user.click(screen.getAllByRole("button", { name: "Add Skill" })[0]);
+
+    expect(mockSafeInvokeWithToast).toHaveBeenCalledWith(
+      "add_user_skill",
+      {
+        resumeId: 1,
+        skill: expect.objectContaining({
+          skill_name: "Care Navigation",
+          proficiency_level: "expert",
+        }),
+      },
+      expect.anything(),
+      { logContext: "Add user skill" },
     );
   });
 });
