@@ -1,9 +1,7 @@
-//! Live Scraper Tests - Tests against real APIs
-//!
-//! Run with: cargo test -p jobsentinel-sources scrapers::live_tests -- --ignored --nocapture
-//!
-//! Note: Some scrapers require authentication or may be rate-limited/blocked.
-//! Tests are ignored by default because they depend on live external sites.
+//! Ignored scraper tests against live public sites, run on demand with --ignored.
+
+// Run with: cargo test -p jobsentinel-sources scrapers::live_tests -- --ignored --nocapture
+// Some sources may rate-limit or block these requests.
 
 use super::{
     GreenhouseCompany, GreenhouseScraper, HnHiringScraper, JobScraper, LeverCompany, LeverScraper,
@@ -117,30 +115,4 @@ async fn test_weworkremotely_live() {
         }
         Err(e) => panic!("WeWorkRemotely scraper failed: {}", e),
     }
-}
-
-// ============================================================================
-// EXTERNALLY CONFIGURED OR SOURCE-POLICY LIMITED SCRAPERS
-// ============================================================================
-
-#[tokio::test]
-#[ignore = "Live LinkedIn automation is not in the default lane; use user-gated native import paths"]
-async fn test_linkedin_live() {
-    println!("LinkedIn: use user-gated native import paths instead of default hidden monitoring");
-}
-
-#[tokio::test]
-#[ignore = "Requires USAJobs API key"]
-async fn test_usajobs_live() {
-    // USAJobs requires API key registration
-    // This test is skipped by default
-    println!("USAJobs: Skipped (requires API key)");
-}
-
-#[tokio::test]
-#[ignore = "Requires MCP endpoint configuration"]
-async fn test_jobswithgpt_live() {
-    // JobsWithGPT uses MCP protocol
-    // This test is skipped by default
-    println!("JobsWithGPT: Skipped (requires MCP endpoint)");
 }

@@ -91,8 +91,8 @@ pub use usajobs::UsaJobsScraper;
 pub use weworkremotely::WeWorkRemotelyScraper;
 
 // NOTE: GovernmentJobs.com and ClearanceJobs.com explicitly prohibit scraping in their ToS.
-// Use Deep Link Generator and Bookmarklet features instead; see docs/user/DEEP_LINKS.md and
-// docs/BOOKMARKLET.md for supported alternatives.
+// Use Deep Link Generator and Browser Import instead; see docs/user/DEEP_LINKS.md and
+// docs/features/browser-import.md for supported alternatives.
 //
 // Y Combinator's Terms of Use also prohibit scraping and similar extraction.
 // Keep YC access user-opened or manual.

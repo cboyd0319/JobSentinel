@@ -35,6 +35,16 @@ fn test_telegram_message_formatting() {
 }
 
 #[test]
+fn test_telegram_escapes_closing_parenthesis_in_link_url() {
+    let mut notification = notification_fixture();
+    notification.job.url = "https://example.com/jobs/care_(remote)".to_string();
+
+    let message = format_telegram_message(&notification.job, &notification.score);
+
+    assert!(message.contains("(https://example.com/jobs/care_(remote\\))"));
+}
+
+#[test]
 fn test_telegram_escapes_special_characters() {
     let mut notification = notification_fixture();
     notification.job.title = "Care Coordinator (Remote)".to_string();

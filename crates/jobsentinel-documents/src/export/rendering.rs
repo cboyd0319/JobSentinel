@@ -1,3 +1,5 @@
+//! Builds resume DOCX paragraphs and the shared plain-text contact line.
+
 use super::*;
 use crate::structured_resume::{
     ResumeCertification, ResumeEducation, ResumeExperience, ResumePersonalInfo, ResumeProject,
@@ -16,6 +18,10 @@ pub(super) fn format_contact_line(personal: &ResumePersonalInfo) -> String {
 
     if let Some(linkedin) = &personal.linkedin {
         parts.push(linkedin);
+    }
+
+    if let Some(github) = &personal.github {
+        parts.push(github);
     }
 
     if let Some(website) = &personal.website {

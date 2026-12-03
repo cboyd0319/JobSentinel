@@ -1,5 +1,5 @@
 //! Pure job-posting quality analysis for JobSentinel.
-//!
+
 //! Identifies stale, low-detail, or hard-to-verify job listings using multiple signals
 //! combined with ML-like scoring algorithms:
 //!
@@ -11,7 +11,7 @@
 //! - **Unrealistic requirements**: Entry-level with 10+ years experience
 //! - **Employer patterns**: Companies with many open postings in local data
 //!
-//! ## ML-Enhanced Features (v2.5.5)
+//! ## ML-Enhanced Features
 //! - **Substance-to-fluff ratio**: Measures actionable content vs. buzzwords
 //! - **Urgency signals**: Detects pressure-style urgency wording
 //! - **Sentiment analysis**: Identifies overly promotional language
@@ -20,9 +20,21 @@
 //!
 //! # Example
 //!
-//! ```ignore
+//! ```
+//! use jobsentinel_intelligence::{GhostConfig, GhostDetector};
+//!
 //! let detector = GhostDetector::new(GhostConfig::default());
-//! let analysis = detector.analyze(&job, repost_count, company_open_jobs);
+//! let analysis = detector.analyze(
+//!     "Care Coordinator",
+//!     Some("Coordinate care plans for clients."),
+//!     None,
+//!     None,
+//!     Some("Denver, CO"),
+//!     Some(false),
+//!     chrono::Utc::now(),
+//!     0,
+//!     1,
+//! );
 //! if analysis.score >= 0.5 {
 //!     println!("Posting needs review: {:?}", analysis.reasons);
 //! }

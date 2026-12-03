@@ -231,68 +231,6 @@ fn test_parse_api_response_missing_id() {
 }
 
 #[test]
-fn test_api_url_construction() {
-    let company_id = "communitycarenetwork";
-    let api_url = format!(
-        "https://boards-api.greenhouse.io/v1/boards/{}/jobs",
-        company_id
-    );
-
-    assert_eq!(
-        api_url,
-        "https://boards-api.greenhouse.io/v1/boards/communitycarenetwork/jobs"
-    );
-}
-
-#[test]
-fn test_api_url_from_company_url() {
-    let company_url = "https://boards.greenhouse.io/communitycarenetwork";
-    let company_id = company_url
-        .trim_end_matches('/')
-        .split('/')
-        .next_back()
-        .unwrap();
-
-    assert_eq!(company_id, "communitycarenetwork");
-
-    let api_url = format!(
-        "https://boards-api.greenhouse.io/v1/boards/{}/jobs",
-        company_id
-    );
-    assert_eq!(
-        api_url,
-        "https://boards-api.greenhouse.io/v1/boards/communitycarenetwork/jobs"
-    );
-}
-
-#[test]
-fn test_api_url_with_trailing_slash() {
-    let company_url = "https://boards.greenhouse.io/freshmart/";
-    let company_id = company_url
-        .trim_end_matches('/')
-        .split('/')
-        .next_back()
-        .unwrap();
-
-    assert_eq!(company_id, "freshmart");
-}
-
-#[test]
-fn test_job_url_construction_from_api() {
-    let company_id = "cityhealthdepartment";
-    let job_id = 987654;
-    let url = format!(
-        "https://job-boards.greenhouse.io/{}/jobs/{}",
-        company_id, job_id
-    );
-
-    assert_eq!(
-        url,
-        "https://job-boards.greenhouse.io/cityhealthdepartment/jobs/987654"
-    );
-}
-
-#[test]
 fn test_api_uses_the_canonical_board_url_instead_of_an_unreviewed_employer_host() {
     let job_data: serde_json::Value = serde_json::json!({
         "id": 7687193003_i64,

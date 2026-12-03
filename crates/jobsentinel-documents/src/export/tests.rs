@@ -1,3 +1,5 @@
+//! Tests resume HTML, DOCX, and plain-text exports.
+
 use super::*;
 use crate::structured_resume::{
     ResumeEducation, ResumeExperience, ResumePersonalInfo, ResumeSkill, ResumeSkillCategory,
@@ -101,11 +103,12 @@ fn test_format_contact_line() {
         phone: Some("555-1234".to_string()),
         location: Some("New York, NY".to_string()),
         linkedin: Some("linkedin.com/in/janesmith".to_string()),
-        github: None,
+        github: Some("github.com/janesmith".to_string()),
         website: None,
     };
 
     let line = format_contact_line(&personal);
+    assert!(line.contains("github.com/janesmith"));
     assert!(line.contains("jane@example.com"));
     assert!(line.contains("555-1234"));
     assert!(line.contains("New York, NY"));

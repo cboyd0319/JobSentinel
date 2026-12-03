@@ -170,7 +170,10 @@ fn format_telegram_message(
 
     let reasons = format!("  {}", escape(LOCAL_MATCH_DETAILS_MESSAGE));
     let job_link = notification_job_href(&job.url)
-        .map(|href| format!("[View Full Job Posting]({})", href))
+        .map(|href| {
+            let href = href.replace('\\', "\\\\").replace(')', "\\)");
+            format!("[View Full Job Posting]({href})")
+        })
         .unwrap_or_else(|| escape(LOCAL_JOB_LINK_MESSAGE));
 
     // Build message with MarkdownV2 formatting
