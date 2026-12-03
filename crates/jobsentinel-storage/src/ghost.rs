@@ -1,8 +1,7 @@
-//! Ghost job detection database operations
-//!
-//! Methods for tracking and analyzing ghost/fake job postings.
+//! Stores ghost-job analysis, repost history, and user verdicts for saved jobs.
 
 use super::connection::Database;
+
 impl Database {
     /// Update ghost analysis for a job
     pub async fn update_ghost_analysis(
@@ -31,7 +30,7 @@ impl Database {
         source: &str,
         job_hash: &str,
     ) -> Result<i64, sqlx::Error> {
-        // Try to update existing entry, otherwise insert
+        // Count a repost only when the role returns under a new posting, not on every rescan.
         let result: i64 = sqlx::query_scalar(
             r#"
             INSERT INTO job_repost_history (job_hash, company, title, source, first_seen, last_seen, repost_count)
@@ -39,7 +38,7 @@ impl Database {
             ON CONFLICT(company, title, source) DO UPDATE SET
                 job_hash = excluded.job_hash,
                 last_seen = datetime('now'),
-                repost_count = repost_count + 1
+                repost_count = repost_count + (job_hash != excluded.job_hash)
             RETURNING repost_count
             "#,
         )
@@ -103,26 +102,6 @@ impl Database {
         .bind(job_id)
         .execute(self.pool())
         .await?;
-        Ok(())
-    }
-
-    /// Get user's verdict for a job (None if no feedback given)
-    pub async fn get_ghost_feedback(&self, job_id: i64) -> Result<Option<String>, sqlx::Error> {
-        let verdict: Option<String> =
-            sqlx::query_scalar("SELECT user_verdict FROM ghost_feedback WHERE job_id = ?")
-                .bind(job_id)
-                .fetch_optional(self.pool())
-                .await?;
-
-        Ok(verdict)
-    }
-
-    /// Clear user feedback for a job
-    pub async fn clear_ghost_feedback(&self, job_id: i64) -> Result<(), sqlx::Error> {
-        sqlx::query("DELETE FROM ghost_feedback WHERE job_id = ?")
-            .bind(job_id)
-            .execute(self.pool())
-            .await?;
         Ok(())
     }
 }

@@ -1,3 +1,5 @@
+//! Tests optional job field updates, ghost analysis updates, and repost counting.
+
 use super::*;
 
 #[tokio::test]
@@ -98,9 +100,16 @@ async fn test_track_repost() {
         .unwrap();
     assert_eq!(count, 1);
 
-    // Second time - should return 2
+    // A rescan of the same posting is not a repost
     let count = db
         .track_repost("County Services", "Case Manager", "linkedin", "hash1")
+        .await
+        .unwrap();
+    assert_eq!(count, 1);
+
+    // The same role under a new posting is a repost
+    let count = db
+        .track_repost("County Services", "Case Manager", "linkedin", "hash1b")
         .await
         .unwrap();
     assert_eq!(count, 2);
@@ -118,8 +127,8 @@ async fn test_get_repost_count() {
     let db = crate::test_support::migrated_database().await;
 
     // Track reposts: track_repost(company, title, source, job_hash)
-    for _ in 0..5 {
-        db.track_repost("Repeat Corp", "Reposted Job", "greenhouse", "hash_repeat")
+    for posting in ["a", "b", "b", "c", "d", "e"] {
+        db.track_repost("Repeat Corp", "Reposted Job", "greenhouse", posting)
             .await
             .unwrap();
     }
