@@ -1,3 +1,5 @@
+// Renders the per-template HTML layouts for structured resumes.
+
 use super::*;
 use crate::structured_resume::{
     ResumeEducation, ResumeExperience, ResumePersonalInfo, ResumeSkillCategory, StructuredResume,
@@ -18,13 +20,17 @@ impl TemplateRenderer {
     }
 
     fn append_contact(html: &mut String, contact: &ResumePersonalInfo) {
+        let details = [
+            &contact.phone,
+            &contact.location,
+            &contact.linkedin,
+            &contact.github,
+            &contact.website,
+        ];
         html.push_str("<div class=\"contact\">\n");
-        html.push_str(&format!("{}", escape_html(&contact.email)));
-        if let Some(phone) = &contact.phone {
-            html.push_str(&format!(" • {}", escape_html(phone)));
-        }
-        if let Some(location) = &contact.location {
-            html.push_str(&format!(" • {}", escape_html(location)));
+        html.push_str(&escape_html(&contact.email));
+        for detail in details.into_iter().flatten() {
+            html.push_str(&format!(" • {}", escape_html(detail)));
         }
         html.push_str("\n</div>\n\n");
     }

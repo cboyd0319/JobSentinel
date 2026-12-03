@@ -1,9 +1,10 @@
 // Owns application-layer foundation workflows and renderer-safe projections.
+
 use chrono::NaiveDate;
 use jobsentinel_domain::{
     foundation::{
-        CareerGraphLink, CaseFile, CaseFileEvent, CaseFileEventInput, CaseFileEventKind,
-        CompatibilityMetadata, SourceGraphLink, SourcePolicy,
+        CaseFile, CaseFileEvent, CaseFileEventInput, CaseFileEventKind, CompatibilityMetadata,
+        SourcePolicy,
     },
     manifests::PrivacyReceipt,
     source_authorization::{SourceActionDecision, SourceGrantState},
@@ -45,28 +46,6 @@ pub async fn record_case_file_event(
     }
     database
         .append_case_file_event(input)
-        .await
-        .map_err(map_error)
-}
-
-pub async fn add_career_graph_link(
-    database: &Database,
-    link: &CareerGraphLink,
-) -> Result<(), FoundationError> {
-    link.validate().map_err(|_| FoundationError::InvalidInput)?;
-    database
-        .insert_career_graph_link(link)
-        .await
-        .map_err(map_error)
-}
-
-pub async fn add_source_graph_link(
-    database: &Database,
-    link: &SourceGraphLink,
-) -> Result<(), FoundationError> {
-    link.validate().map_err(|_| FoundationError::InvalidInput)?;
-    database
-        .insert_source_graph_link(link)
         .await
         .map_err(map_error)
 }

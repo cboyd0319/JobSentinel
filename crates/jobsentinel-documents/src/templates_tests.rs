@@ -1,3 +1,5 @@
+// Tests resume template listing, HTML rendering, and plain-text export coverage.
+
 use super::*;
 use crate::structured_resume::{
     ResumeCertification, ResumeEducation, ResumeExperience, ResumePersonalInfo, ResumeProject,
@@ -115,11 +117,11 @@ fn test_html_template_snapshots() {
     assert_eq!(
         checksums,
         [
-            14_030_013_017_775_582_095,
-            7_057_356_738_133_148_167,
-            16_659_293_794_597_932_322,
-            1_008_463_178_470_160_577,
-            12_906_799_031_652_123_725,
+            14_221_000_644_404_162_785,
+            8_648_465_055_689_219_369,
+            6_355_088_976_687_852_796,
+            3_720_534_392_755_135_321,
+            9_142_057_098_452_034_335,
         ]
     );
 }
@@ -221,9 +223,26 @@ fn test_render_military_html() {
 }
 
 #[test]
+fn test_all_html_templates_include_profile_links() {
+    let mut resume = create_test_resume();
+    resume.personal.github = Some("github.com/jordan-lee".to_string());
+
+    for template in ALL_TEMPLATE_IDS {
+        let html = TemplateRenderer::render_html(&resume, template);
+        for link in [
+            "linkedin.com/in/jordan-lee",
+            "github.com/jordan-lee",
+            "jordanlee.example.com",
+        ] {
+            assert!(html.contains(link), "{template:?} should render {link}");
+        }
+    }
+}
+
+#[test]
 fn test_render_plain_text() {
     let resume = create_test_resume();
-    let text = TemplateRenderer::render_plain_text(&resume);
+    let text = crate::ResumeExporter::export_text(&resume);
 
     assert!(text.contains("Jordan Lee"));
     assert!(text.contains("jordan@example.com"));
@@ -239,7 +258,7 @@ fn test_render_html_and_text_include_certifications_and_projects() {
     add_certification_and_project(&mut resume);
 
     let html = TemplateRenderer::render_html(&resume, TemplateId::Classic);
-    let text = TemplateRenderer::render_plain_text(&resume);
+    let text = crate::ResumeExporter::export_text(&resume);
 
     assert!(html.contains("CERTIFICATIONS"));
     assert!(html.contains("Certified Community Health Worker"));

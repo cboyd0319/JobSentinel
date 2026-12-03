@@ -40,7 +40,7 @@ impl JobScraper for StubScraper {
     async fn scrape(&self) -> Result<Vec<Job>, ScraperError> {
         match &self.outcome {
             StubOutcome::Success(jobs) => Ok(jobs.clone()),
-            StubOutcome::Timeout => Err(ScraperError::Timeout { timeout_secs: 10 }),
+            StubOutcome::Timeout => Err(ScraperError::Timeout),
             StubOutcome::Failure => Err(ScraperError::Network),
         }
     }
@@ -298,7 +298,7 @@ fn source_failure_message_omits_raw_scraper_error_details() {
 
 #[test]
 fn scraper_failure_kind_keeps_coarse_timeout_category() {
-    let error = ScraperError::Timeout { timeout_secs: 10 };
+    let error = ScraperError::Timeout;
 
     assert_eq!(scraper_failure_kind(&error), "timeout");
     let paced = ScraperError::RateLimited {

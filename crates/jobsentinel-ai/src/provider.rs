@@ -120,16 +120,18 @@ async fn send_gemini_request(
     prompt: &str,
     api_key: &str,
 ) -> Result<String, ExternalAiSendError> {
-    let response = send_provider_http_request(
-        ExternalHttpRequest::post(endpoint)
-            .query([("key".to_string(), api_key.to_string())])
-            .json(serde_json::json!({
-                "contents": [{ "parts": [{ "text": prompt }] }],
-            })),
-    )
-    .await?;
+    let response = send_provider_http_request(gemini_request(endpoint, prompt, api_key)).await?;
     let value = provider_json(response, "google_gemini").await?;
     extract_gemini_response_text(&value).ok_or_else(provider_text_error)
+}
+
+// The key travels in a header so it never lands in URL logs or proxies.
+fn gemini_request(endpoint: &str, prompt: &str, api_key: &str) -> ExternalHttpRequest {
+    ExternalHttpRequest::post(endpoint)
+        .header("x-goog-api-key", api_key)
+        .json(serde_json::json!({
+            "contents": [{ "parts": [{ "text": prompt }] }],
+        }))
 }
 
 async fn send_github_models_request(
@@ -400,6 +402,17 @@ mod tests {
                 ExternalAiSendError::OutcomeUnknown(_)
             ));
         }
+    }
+
+    #[test]
+    fn gemini_key_is_sent_in_a_header_not_the_url() {
+        let request = format!(
+            "{:?}",
+            gemini_request("https://example.test", "hi", "secret")
+        );
+
+        assert!(request.contains("header_count: 1"), "{request}");
+        assert!(request.contains("query_count: 0"), "{request}");
     }
 
     #[test]

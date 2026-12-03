@@ -19,10 +19,9 @@ mod tests;
 pub use cancellation::{InferenceCancellation, InferenceCancelled};
 pub use embeddings::EmbeddingGenerator;
 pub use evaluation::{
-    EvalDatasetKind, EvalFixtureSet, EvidenceLabel, EvidenceLabelEvent, EvidenceLabelExample,
-    FeedbackAction, FeedbackEvidenceSummary, HardNegativeExample, HardNegativeMiningSource,
-    JobFeedbackEvent, MatchBlocker, ModelImprovementPhase, PairwisePreferenceExample,
-    RankingFeatures, RetrievalProvenance,
+    EvalDatasetKind, EvalFixtureSet, EvidenceLabel, EvidenceLabelExample, HardNegativeExample,
+    HardNegativeMiningSource, MatchBlocker, PairwisePreferenceExample, RankingFeatures,
+    RetrievalProvenance,
 };
 pub use hybrid::{HybridCandidate, HybridScore, HybridScorer, HybridWeights};
 pub use manifest::{

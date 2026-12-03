@@ -1,4 +1,5 @@
 //! Analyzes resume readability, truthful requirement evidence and semantic review context.
+
 #![allow(clippy::unwrap_used, clippy::expect_used)] // Regex patterns are compile-time constants
 
 use super::ats_types::*;
@@ -99,6 +100,7 @@ impl AtsAnalyzer {
         Self::analyze_text_for_job_context(resume_text, skills, job_description, None, None, None)
     }
 
+    #[cfg(test)]
     pub fn analyze_text_for_job_with_profile(
         resume_text: &str,
         skills: &[String],
@@ -131,6 +133,7 @@ impl AtsAnalyzer {
         )
     }
 
+    #[cfg(test)]
     /// Analyze readable resume text against a job description with optional source markup for
     /// format-only checks.
     pub fn analyze_text_for_job_with_source(

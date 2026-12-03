@@ -1,20 +1,15 @@
 //! Runs governed We Work Remotely checks with shutdown and source-policy controls.
 
-use std::{
-    num::NonZeroU16,
-    sync::{atomic::AtomicBool, Arc},
-};
+use std::sync::{atomic::AtomicBool, Arc};
 
 use chrono::Utc;
-use jobsentinel_domain::{
-    source_authorization::SourceActionDecision, source_manifest::SourceOperation, Job,
-};
+use jobsentinel_domain::{source_manifest::SourceOperation, Job};
 use jobsentinel_sources::WeWorkRemotelyScraper;
 use jobsentinel_storage::Database;
 
 use crate::config::Config;
 
-use super::run_scraper;
+use super::{authorized_request_limit, run_scraper};
 
 pub(super) async fn run_weworkremotely(
     config: &Config,
@@ -27,30 +22,16 @@ pub(super) async fn run_weworkremotely(
     if !config.weworkremotely.enabled {
         return;
     }
-    let request_limit_per_hour = match crate::source_governance::authorize_weworkremotely(
-        database,
-        SourceOperation::ScheduledCheck,
-        Utc::now().date_naive(),
-    )
-    .await
-    {
-        Ok(SourceActionDecision::Allowed {
-            request_limit_per_hour,
-            connectivity_required: true,
-        }) => NonZeroU16::new(request_limit_per_hour),
-        Ok(_) | Err(_) => {
-            errors.push(
-                    "We Work Remotely source check skipped because its reviewed source policy is unavailable or stale"
-                        .to_string(),
-                );
-            return;
-        }
-    };
-    let Some(request_limit_per_hour) = request_limit_per_hour else {
-        errors.push(
-            "We Work Remotely source check skipped because its reviewed source policy is invalid"
-                .to_string(),
-        );
+    let Some(request_limit_per_hour) = authorized_request_limit(
+        crate::source_governance::authorize_weworkremotely(
+            database,
+            SourceOperation::ScheduledCheck,
+            Utc::now().date_naive(),
+        )
+        .await,
+        "We Work Remotely",
+        errors,
+    ) else {
         return;
     };
     tracing::info!("Running We Work Remotely scraper");
@@ -75,7 +56,7 @@ pub(super) async fn run_weworkremotely(
 #[cfg(test)]
 mod tests {
     use jobsentinel_domain::{
-        source_authorization::SourceGrantState,
+        source_authorization::{SourceActionDecision, SourceGrantState},
         source_manifest::{parse_source_manifest, WEWORKREMOTELY_SOURCE_MANIFEST_V1},
     };
 

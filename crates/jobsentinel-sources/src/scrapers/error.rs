@@ -1,7 +1,4 @@
-//! Scraper Error Types
-//!
-//! Domain-specific error types for job board scrapers with detailed context
-//! for better debugging and user-friendly error messages.
+//! Scraper error types with log-safe context for job board source failures.
 
 use jobsentinel_security::sanitize_url_for_logging;
 use std::fmt;
@@ -29,8 +26,8 @@ pub enum ScraperError {
     /// Invalid or malformed URL
     InvalidUrl { url: String, reason: String },
 
-    /// Request timeout
-    Timeout { timeout_secs: u64 },
+    /// Request timed out at the network client's configured limit
+    Timeout,
 
     /// Network connectivity issue
     Network,
@@ -84,7 +81,7 @@ impl fmt::Display for ScraperError {
             Self::InvalidUrl { url, reason } => {
                 write!(f, "Invalid URL: {} - {}", Self::sanitize_url(url), reason)
             }
-            Self::Timeout { timeout_secs } => write!(f, "Request timeout after {timeout_secs}s"),
+            Self::Timeout => write!(f, "Request timed out"),
             Self::Network => write!(f, "Network request failed"),
             Self::InvalidConfiguration { scraper, message } => {
                 write!(f, "Invalid configuration for {scraper}: {message}")
@@ -114,7 +111,7 @@ impl ScraperError {
         error: jobsentinel_network::ExternalFetchError,
     ) -> Self {
         match error {
-            jobsentinel_network::ExternalFetchError::Timeout => Self::Timeout { timeout_secs: 30 },
+            jobsentinel_network::ExternalFetchError::Timeout => Self::Timeout,
             jobsentinel_network::ExternalFetchError::Request
             | jobsentinel_network::ExternalFetchError::Client => Self::Network,
             jobsentinel_network::ExternalFetchError::InvalidTarget(reason) => Self::InvalidUrl {

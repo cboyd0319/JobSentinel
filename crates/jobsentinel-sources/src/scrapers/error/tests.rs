@@ -1,3 +1,5 @@
+// Tests scraper error construction and log-safe display text.
+
 use super::*;
 
 #[test]
@@ -31,4 +33,12 @@ fn test_display_messages_do_not_expose_raw_urls_or_queries() {
     assert!(!invalid_text.contains("user"));
     assert!(!invalid_text.contains("pass"));
     assert!(!invalid_text.contains("private"));
+}
+
+#[test]
+fn external_timeout_does_not_claim_a_fixed_duration() {
+    let error =
+        ScraperError::from_external("source", jobsentinel_network::ExternalFetchError::Timeout);
+
+    assert_eq!(error.to_string(), "Request timed out");
 }

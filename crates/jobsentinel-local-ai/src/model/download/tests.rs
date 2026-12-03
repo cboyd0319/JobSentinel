@@ -103,7 +103,7 @@ async fn download_fails_closed_without_the_anonymous_policy_env() {
     std::env::remove_var("HF_HUB_DISABLE_IMPLICIT_TOKEN");
 
     let error = manager
-        .download_default_semantic_models()
+        .download_default_semantic_models_with_progress(Arc::new(|_, _| {}))
         .await
         .expect_err("download must fail closed without the app policy");
 

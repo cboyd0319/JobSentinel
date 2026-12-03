@@ -1,6 +1,4 @@
-//! Passphrase wrapping for the credential-vault master key.
-//!
-//! The passphrase protects only the local credential vault key. Non-secret
+//! Passphrase wrapping for the credential-vault master key; non-secret
 //! metadata checks stay available without touching the OS keyring.
 
 use argon2::{Algorithm, Argon2, Params, Version};
@@ -162,7 +160,7 @@ fn validate_new_passphrase(passphrase: &str) -> Result<(), PassphraseError> {
         return Err(PassphraseError::Policy);
     }
 
-    if passphrase.trim().chars().count() < MIN_PASSPHRASE_CHARS {
+    if passphrase.chars().filter(|c| !c.is_whitespace()).count() < MIN_PASSPHRASE_CHARS {
         return Err(PassphraseError::Policy);
     }
 
@@ -408,6 +406,15 @@ mod tests {
 
         assert_eq!(err, PassphraseError::Policy);
         assert!(!err.to_string().contains("too short"));
+    }
+
+    #[test]
+    fn new_passphrase_policy_counts_only_non_space_characters() {
+        assert_eq!(
+            validate_new_passphrase("abc def ghi jk"),
+            Err(PassphraseError::Policy)
+        );
+        assert_eq!(validate_new_passphrase(" abcdef ghijkl "), Ok(()));
     }
 
     #[test]

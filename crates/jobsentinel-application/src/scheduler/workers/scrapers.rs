@@ -12,12 +12,17 @@ use crate::{
     credentials::CredentialService,
     health::{RunStatus, ScraperRun},
 };
-use jobsentinel_domain::{source_manifest::SourceStopCondition, Job};
+use jobsentinel_domain::{
+    source_authorization::SourceActionDecision, source_manifest::SourceStopCondition, Job,
+};
 use jobsentinel_sources::{JobScraper, ScraperError, LINKEDIN_AUTOMATION_DISABLED_MESSAGE};
 use jobsentinel_storage::Database;
-use std::sync::{
-    atomic::{AtomicBool, Ordering},
-    Arc,
+use std::{
+    num::NonZeroU16,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc,
+    },
 };
 
 /// Consecutive source-side failures that pause scheduled checks until a user
@@ -46,7 +51,7 @@ fn scraper_failure_kind(error: &ScraperError) -> &'static str {
         ScraperError::ParseError { .. } => "parse_error",
         ScraperError::SelectorNotFound { .. } => "selector_not_found",
         ScraperError::InvalidUrl { .. } => "invalid_url",
-        ScraperError::Timeout { .. } => "timeout",
+        ScraperError::Timeout => "timeout",
         ScraperError::InvalidConfiguration { .. } => "invalid_configuration",
         ScraperError::RateLimited { .. } => "rate_limited",
         ScraperError::Generic { .. } => "generic",
@@ -231,7 +236,7 @@ pub(super) async fn run_scraper<S: JobScraper + ?Sized>(
             ScraperRunOutcome::Success { jobs_found }
         }
         Err(error) => {
-            let outcome = if matches!(error, ScraperError::Timeout { .. }) {
+            let outcome = if matches!(error, ScraperError::Timeout) {
                 ScraperRunOutcome::Timeout
             } else {
                 ScraperRunOutcome::Failure
@@ -261,7 +266,7 @@ pub(super) async fn record_scraper_failure(
     let failure_kind = scraper_failure_kind(error);
     let error_message = source_failure_message(source_label, failure_kind);
 
-    let audit_result = if matches!(error, ScraperError::Timeout { .. }) {
+    let audit_result = if matches!(error, ScraperError::Timeout) {
         crate::health::timeout_run(db, run_id, duration_ms).await
     } else {
         crate::health::fail_run(db, run_id, duration_ms, &error_message, Some(failure_kind)).await
@@ -275,6 +280,28 @@ pub(super) async fn record_scraper_failure(
     if audit_result.is_err() {
         record_audit_failure(errors, source_label);
     }
+}
+
+/// Return the authorized scheduled-check rate, or record why the source was skipped.
+fn authorized_request_limit<E>(
+    decision: Result<SourceActionDecision, E>,
+    source_label: &'static str,
+    errors: &mut Vec<String>,
+) -> Option<NonZeroU16> {
+    let reason = match decision {
+        Ok(SourceActionDecision::Allowed {
+            request_limit_per_hour,
+            connectivity_required: true,
+        }) => match NonZeroU16::new(request_limit_per_hour) {
+            Some(limit) => return Some(limit),
+            None => "invalid",
+        },
+        Ok(_) | Err(_) => "unavailable or stale",
+    };
+    errors.push(format!(
+        "{source_label} source check skipped because its reviewed source policy is {reason}"
+    ));
+    None
 }
 
 fn record_source_credential_failure(errors: &mut Vec<String>, source_label: &'static str) {
