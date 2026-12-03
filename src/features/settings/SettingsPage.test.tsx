@@ -331,7 +331,7 @@ describe("Settings: handleSave flow", () => {
     ).not.toBeInTheDocument();
     expect(
       screen.getByText(
-        "Details this source would receive after provider review",
+        /^Approve these exact details before JobSentinel contacts this source\./,
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("api.jobswithgpt.example")).toBeInTheDocument();
@@ -350,7 +350,7 @@ describe("Settings: handleSave flow", () => {
     expect(screen.getByText("Case Manager")).toBeInTheDocument();
     const approvalSummary = screen
       .getByText(
-        "Details this source would receive after provider review",
+        /^Approve these exact details before JobSentinel contacts this source\./,
       )
       .closest("div");
     expect(approvalSummary).not.toBeNull();

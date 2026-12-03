@@ -1,4 +1,4 @@
-// Settings support panel listing recent local errors with safe report copy and save actions.
+// Settings support panel listing recent local errors with privacy-filtered copy and save actions.
 
 import { memo, useState } from 'react';
 import { useErrorReporting } from '../../../shared/errorReporting/useErrorReporting';

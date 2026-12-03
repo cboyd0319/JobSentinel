@@ -124,7 +124,8 @@ export function SettingsConnectedJobSource({
       {jobsWithGptPayload && (
         <div className="mt-3 rounded-lg border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-800/50 p-3">
           <p className="text-xs font-semibold text-surface-700 dark:text-surface-200 mb-2">
-            Details this source would receive after provider review
+            Approve these exact details before JobSentinel contacts this
+            source. Approval opens after provider review.
           </p>
           <dl className="grid grid-cols-1 gap-2 text-xs text-surface-600 dark:text-surface-300 sm:grid-cols-[8rem_1fr]">
             <dt className="font-medium">Job-source site</dt>

@@ -1,4 +1,4 @@
-/** Renders Browser Import settings: receiver toggle, review list, and browser button setup. */
+/** Renders the Browser Import receiver toggle, review list, and browser button setup. */
 
 import { useState, useEffect, useCallback } from "react";
 import { invoke } from "../../../../platform/tauri";
