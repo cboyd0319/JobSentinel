@@ -307,9 +307,57 @@ async fn screening_answer_changes_explain_wording_collisions_and_missing_answers
         Err("An answer for that wording already exists.".to_string())
     );
     let missing = manager.delete_screening_answer(i64::MAX).await;
-    assert!(
-        screening_answer_change_result("Failed to delete screening answer", missing)
-            .unwrap_err()
-            .contains("not found")
+    assert_eq!(
+        screening_answer_change_result("Failed to delete screening answer", missing),
+        Err("That saved answer no longer exists. Reload the list and try again.".to_string())
     );
+}
+
+#[test]
+fn screening_answer_lengths_match_the_form_limits() {
+    let long = |count| "a".repeat(count);
+    assert_eq!(
+        check_screening_answer_lengths(&long(200), &long(500), "text", Some(&long(500))),
+        Ok(())
+    );
+    assert_eq!(
+        check_screening_answer_lengths("salary", &long(2000), "textarea", None),
+        Ok(())
+    );
+    for (pattern, answer, answer_type, notes, field) in [
+        (
+            long(201),
+            long(1),
+            "text",
+            long(0),
+            "Question wording can be up to 200",
+        ),
+        (
+            long(1),
+            long(501),
+            "yes_no",
+            long(0),
+            "Answer can be up to 500",
+        ),
+        (
+            long(1),
+            long(2001),
+            "textarea",
+            long(0),
+            "Answer can be up to 2000",
+        ),
+        (
+            long(1),
+            long(1),
+            "text",
+            long(501),
+            "Notes can be up to 500",
+        ),
+    ] {
+        assert!(
+            check_screening_answer_lengths(&pattern, &answer, answer_type, Some(&notes))
+                .unwrap_err()
+                .starts_with(field)
+        );
+    }
 }

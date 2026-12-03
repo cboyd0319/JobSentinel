@@ -284,11 +284,11 @@ describe("ScreeningAnswersForm", () => {
       expect(mockInvoke).not.toHaveBeenCalledWith("upsert_screening_answer", expect.anything());
     });
 
-    it("keeps a wording change from replacing another saved answer", async () => {
+    it("keeps a wording change from replacing another saved answer in any letter case", async () => {
       const user = userEvent.setup();
       await openFirstAnswerForEdit(user);
       fireEvent.change(screen.getByLabelText(/question wording to look for/i), {
-        target: { value: "relocate" },
+        target: { value: "Relocate" },
       });
       await user.click(screen.getByRole("button", { name: /update answer/i }));
 
@@ -310,6 +310,22 @@ describe("ScreeningAnswersForm", () => {
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
       });
       expect(mockToast.success).toHaveBeenCalledWith("Answer deleted", expect.any(String));
+    });
+
+    it("explains when the saved answer no longer exists", async () => {
+      const user = userEvent.setup();
+      await openFirstAnswerForEdit(user);
+      mockInvoke.mockRejectedValueOnce("That saved answer no longer exists. Reload the list and try again.");
+      await user.click(screen.getByRole("button", { name: /delete answer/i }));
+      await user.click(screen.getByRole("button", { name: /confirm delete/i }));
+
+      await waitFor(() => {
+        expect(mockToast.error).toHaveBeenCalledWith(
+          "Saved Answer Not Found",
+          "That saved answer no longer exists.\n\nReload the list and try again.",
+        );
+      });
+      expect(mockToast.error).not.toHaveBeenCalledWith("Page Not Found", expect.anything());
     });
   });
 });

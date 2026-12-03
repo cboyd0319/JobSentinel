@@ -166,7 +166,7 @@ impl ProfileManager {
         Ok(profile_id.is_some())
     }
 
-    /// Add or update screening answer
+    /// Add a screening answer, or update the one whose wording matches ignoring letter case.
     pub async fn upsert_screening_answer(
         &self,
         question_pattern: &str,
@@ -180,7 +180,8 @@ impl ProfileManager {
             r#"
             INSERT INTO screening_answers (question_pattern, answer, answer_type, notes)
             VALUES (?, ?, ?, ?)
-            ON CONFLICT(question_pattern) DO UPDATE SET
+            ON CONFLICT(question_pattern COLLATE NOCASE) DO UPDATE SET
+                question_pattern = excluded.question_pattern,
                 answer = excluded.answer,
                 answer_type = excluded.answer_type,
                 notes = excluded.notes,
@@ -200,7 +201,7 @@ impl ProfileManager {
     }
 
     /// Edit one saved screening answer in place, including its question wording.
-    /// Returns false when the answer is gone; reusing another answer's wording fails.
+    /// Returns false when the answer is gone; reusing another answer's wording, in any case, fails.
     pub async fn update_screening_answer(
         &self,
         id: i64,

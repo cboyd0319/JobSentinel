@@ -97,6 +97,14 @@ const RESUME_REVIEW_ERRORS = [
   { pattern: /token.*limit|context.*length/i, title: 'Resume or Job Post Too Long', message: 'The resume or job post is too long for this review.', action: 'Try a shorter resume or job post. Remove repeated sections first.' },
 ];
 
+/**
+ * Saved screening answer patterns, matched before the generic page-not-found copy
+ */
+const SCREENING_ANSWER_ERRORS = [
+  { pattern: /saved answer no longer exists/i, title: 'Saved Answer Not Found', message: 'That saved answer no longer exists.', action: 'Reload the list and try again.' },
+  { pattern: /can be up to \d+ characters/i, title: 'Text Too Long', message: 'One of the fields is longer than JobSentinel can save.', action: 'Shorten it and save again.' },
+];
+
 const OUTSIDE_AI_ERRORS = [
   {
     pattern: /outside AI.*(?:outcome is unknown|provider may have received)|do not retry.*outside AI/i,
@@ -110,6 +118,7 @@ const OUTSIDE_AI_ERRORS = [
  * All error pattern groups combined
  */
 const ALL_ERROR_PATTERNS = [
+  ...SCREENING_ANSWER_ERRORS,
   ...OUTSIDE_AI_ERRORS,
   ...RESUME_REVIEW_ERRORS,
   ...NETWORK_ERRORS,

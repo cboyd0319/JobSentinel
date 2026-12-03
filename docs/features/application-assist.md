@@ -132,7 +132,10 @@ You can save reusable answers for common questions:
 | `18 years of age`     | "Are you 18 years of age?"        |
 
 Use plain words that appear in the screening question. Matching ignores
-capitalization. Symbols are treated as normal text, so `Security+` matches a
+capitalization, and so does saving: `Salary` and `salary` are the same saved
+answer, and saving either wording again updates it. Question wording can be up
+to 200 characters, answers up to 500 (2,000 for long text), and notes up to 500.
+Symbols are treated as normal text, so `Security+` matches a
 Security+ certification question but not a general security-clearance question.
 Common quick-add buttons include background check and drug screen, citizenship,
 reliable transportation, driver's license, overtime availability, holiday

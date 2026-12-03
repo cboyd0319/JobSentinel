@@ -132,7 +132,7 @@ export const ScreeningAnswersForm = memo(function ScreeningAnswersForm({ onSaved
       answerType,
       notes: notes.trim() || null,
     };
-    if (editingId && answers.some((a) => a.id !== editingId && a.questionPattern === fields.questionPattern)) {
+    if (editingId && answers.some((a) => a.id !== editingId && a.questionPattern.toLowerCase() === fields.questionPattern.toLowerCase())) {
       setFormErrors({ pattern: "An answer for that wording already exists." });
       return;
     }

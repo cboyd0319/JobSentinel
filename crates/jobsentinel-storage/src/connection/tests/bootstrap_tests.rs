@@ -358,3 +358,48 @@ async fn retired_linkedin_secrets_are_deleted_and_others_kept() {
         .unwrap();
     assert_eq!(keys, ["jobsentinel_slack_webhook"]);
 }
+
+#[tokio::test]
+async fn case_duplicate_screening_answers_keep_the_latest_and_its_history() {
+    let database = Database::connect_memory().await.unwrap();
+    let pool = database.pool();
+    MIGRATOR.run_to(36, pool).await.unwrap();
+    sqlx::query(
+        "INSERT INTO screening_answers (id, question_pattern, answer, answer_type, updated_at) VALUES
+         (101, 'salary', 'old', 'text', '2026-01-01 00:00:00'),
+         (102, 'Salary', 'tied', 'text', '2026-02-01 00:00:00'),
+         (103, 'SALARY', 'latest', 'text', '2026-02-01 00:00:00'),
+         (104, 'notice period', 'Two weeks', 'text', '2026-01-01 00:00:00')",
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+    sqlx::query("INSERT INTO screening_answer_history (screening_answer_id, question_text, question_normalized, answer_filled) VALUES (101, 'q', 'q', 'a'), (104, 'q', 'q', 'a')")
+        .execute(pool)
+        .await
+        .unwrap();
+    MIGRATOR.run_to(37, pool).await.unwrap();
+    let kept: Vec<(i64, String)> =
+        sqlx::query_as("SELECT id, answer FROM screening_answers WHERE id > 100 ORDER BY id")
+            .fetch_all(pool)
+            .await
+            .unwrap();
+    assert_eq!(kept, [(103, "latest".into()), (104, "Two weeks".into())]);
+    let history: Vec<i64> =
+        sqlx::query_scalar("SELECT screening_answer_id FROM screening_answer_history ORDER BY id")
+            .fetch_all(pool)
+            .await
+            .unwrap();
+    assert_eq!(history, [103, 104]);
+    assert!(sqlx::query(
+        "INSERT INTO screening_answers (question_pattern, answer) VALUES ('Notice Period', 'x')"
+    )
+    .execute(pool)
+    .await
+    .is_err());
+    let version: i64 = sqlx::query_scalar("SELECT migration_version FROM compatibility_metadata")
+        .fetch_one(pool)
+        .await
+        .unwrap();
+    assert_eq!(version, 37);
+}

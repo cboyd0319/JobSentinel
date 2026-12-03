@@ -160,6 +160,7 @@ pub(crate) async fn upsert_screening_answer(
         has_notes = notes.is_some(),
         "Command: upsert_screening_answer"
     );
+    check_screening_answer_lengths(&question_pattern, &answer, &answer_type, notes.as_deref())?;
 
     let manager = state.database.profile_manager();
     manager
@@ -184,6 +185,7 @@ pub(crate) async fn update_screening_answer(
         has_notes = notes.is_some(),
         "Command: update_screening_answer"
     );
+    check_screening_answer_lengths(&question_pattern, &answer, &answer_type, notes.as_deref())?;
 
     let manager = state.database.profile_manager();
     let result = manager
@@ -214,13 +216,41 @@ pub(crate) async fn delete_screening_answer(
     screening_answer_change_result("Failed to delete screening answer", result)
 }
 
+// Mirrors the maxLength values in src/features/application-assist/ScreeningAnswersForm.tsx.
+fn check_screening_answer_lengths(
+    question_pattern: &str,
+    answer: &str,
+    answer_type: &str,
+    notes: Option<&str>,
+) -> Result<(), String> {
+    let answer_limit = if answer_type.trim().eq_ignore_ascii_case("textarea") {
+        2000
+    } else {
+        500
+    };
+    for (field, text, limit) in [
+        ("Question wording", question_pattern, 200),
+        ("Answer", answer, answer_limit),
+        ("Notes", notes.unwrap_or_default(), 500),
+    ] {
+        if text.chars().count() > limit {
+            return Err(format!(
+                "{field} can be up to {limit} characters. Shorten it and save again."
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn screening_answer_change_result(
     context: &str,
     result: anyhow::Result<bool>,
 ) -> Result<(), String> {
     match result {
         Ok(true) => Ok(()),
-        Ok(false) => Err(user_friendly_error(context, "saved answer not found")),
+        Ok(false) => {
+            Err("That saved answer no longer exists. Reload the list and try again.".to_string())
+        }
         Err(e) if e.to_string().contains("UNIQUE constraint failed") => {
             Err("An answer for that wording already exists.".to_string())
         }

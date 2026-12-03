@@ -348,6 +348,48 @@ async fn update_screening_answer_rejects_wording_used_by_another_answer() {
 }
 
 #[tokio::test]
+async fn screening_answer_wording_is_unique_ignoring_letter_case() {
+    let manager = ProfileManager::new(migrated_pool().await);
+    for (pattern, answer) in [("notice period", "Soon"), ("Notice Period", "Now")] {
+        manager
+            .upsert_screening_answer(pattern, answer, "text", None)
+            .await
+            .unwrap();
+    }
+    let answers = manager.get_screening_answers().await.unwrap();
+    let notice: Vec<_> = answers
+        .iter()
+        .filter(|answer| {
+            answer
+                .question_pattern
+                .eq_ignore_ascii_case("notice period")
+        })
+        .collect();
+    assert_eq!(notice.len(), 1);
+    assert_eq!(
+        (
+            notice[0].question_pattern.as_str(),
+            notice[0].answer.as_str()
+        ),
+        ("Notice Period", "Now")
+    );
+    manager
+        .upsert_screening_answer("start date", "Soon", "text", None)
+        .await
+        .unwrap();
+    let id = saved_answer_id(&manager, "start date").await.unwrap();
+    let error = manager
+        .update_screening_answer(id, "NOTICE PERIOD", "Now", "text", None)
+        .await
+        .unwrap_err();
+    assert!(error.to_string().contains("UNIQUE constraint failed"));
+    assert!(manager
+        .update_screening_answer(id, "Start Date", "Now", "text", None)
+        .await
+        .unwrap());
+}
+
+#[tokio::test]
 async fn update_and_delete_screening_answer_report_missing_answers() {
     let manager = ProfileManager::new(migrated_pool().await);
 
