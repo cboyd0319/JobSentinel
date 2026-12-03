@@ -1,3 +1,5 @@
+// Reads and saves outside AI settings through the backend and maps them to frontend types.
+
 import { safeInvoke } from "../../platform/tauri";
 import { createExternalAiGateway } from "./internal/aiGateway";
 import type {
@@ -27,7 +29,6 @@ export interface ExternalAiRuntimeConfig {
   redaction: {
     enabled: boolean;
   };
-  log_requests_locally: boolean;
 }
 
 export interface BackendExternalAiGateway extends ExternalAiGateway {
@@ -45,7 +46,6 @@ interface RawExternalAiConfig {
   require_payload_preview?: unknown;
   allow_sensitive_payloads?: unknown;
   redaction?: unknown;
-  log_requests_locally?: unknown;
 }
 
 const PROVIDER_LABELS: Record<EnabledExternalAiProvider, string> = {
@@ -111,7 +111,6 @@ export function normalizeExternalAiRuntimeConfig(
     redaction: {
       enabled: redaction.enabled !== false,
     },
-    log_requests_locally: raw.log_requests_locally !== false,
   };
 }
 
@@ -135,7 +134,6 @@ export function toGatewaySettings(
     redaction: {
       enabled: config.redaction.enabled,
     },
-    logRequestsLocally: config.log_requests_locally,
   };
 }
 

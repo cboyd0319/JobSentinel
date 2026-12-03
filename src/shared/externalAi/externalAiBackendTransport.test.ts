@@ -1,4 +1,5 @@
 // @vitest-environment node
+// Tests the outside AI backend transport mapping and save requests.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createBackendExternalAiGateway,
@@ -37,7 +38,6 @@ function enabledConfig(): ReturnType<typeof normalizeExternalAiRuntimeConfig> {
     enabled: true,
     enabled_providers: ["open_ai"],
     provider: "open_ai",
-    log_requests_locally: false,
   });
 }
 
@@ -200,7 +200,6 @@ describe("externalAiBackendTransport", () => {
       require_payload_preview: true,
       allow_sensitive_payloads: false,
       redaction: { enabled: true },
-      log_requests_locally: false,
     });
 
     expect(config.provider).toBe("anthropic");
@@ -210,7 +209,6 @@ describe("externalAiBackendTransport", () => {
       provider: "anthropic",
       requirePayloadPreview: true,
       allowSensitivePayloads: false,
-      logRequestsLocally: false,
     });
   });
 

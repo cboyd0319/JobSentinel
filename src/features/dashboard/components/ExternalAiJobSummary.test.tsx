@@ -1,3 +1,5 @@
+// Tests the outside AI job summary panel states and actions on the dashboard.
+
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
@@ -41,7 +43,6 @@ function enabledExternalAiConfig() {
     require_payload_preview: true,
     allow_sensitive_payloads: false,
     redaction: { enabled: true },
-    log_requests_locally: false,
   };
 }
 

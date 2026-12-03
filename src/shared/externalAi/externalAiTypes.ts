@@ -37,7 +37,6 @@ export interface ExternalAiSettings {
   redaction: {
     enabled: boolean;
   };
-  logRequestsLocally: boolean;
 }
 
 export const DEFAULT_EXTERNAL_AI_SETTINGS: ExternalAiSettings = {
@@ -48,7 +47,6 @@ export const DEFAULT_EXTERNAL_AI_SETTINGS: ExternalAiSettings = {
   redaction: {
     enabled: true,
   },
-  logRequestsLocally: true,
 };
 
 export interface ExternalAiRequest {

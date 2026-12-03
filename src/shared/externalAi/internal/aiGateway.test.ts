@@ -49,7 +49,6 @@ describe("aiGateway", () => {
       redaction: {
         enabled: true,
       },
-      logRequestsLocally: true,
     });
   });
 
