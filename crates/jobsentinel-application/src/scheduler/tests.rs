@@ -166,7 +166,8 @@ async fn test_scheduler_shutdown_during_cycle() {
     let scheduler_clone = Arc::clone(&scheduler);
 
     // Start scheduler
-    let handle = tokio::spawn(async move { scheduler_clone.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
     // Let it start up
     tokio::time::sleep(Duration::from_millis(50)).await;
@@ -236,7 +237,8 @@ async fn test_scheduler_immediate_shutdown() {
     let scheduler_clone = Arc::clone(&scheduler);
 
     // Start scheduler in background
-    let handle = tokio::spawn(async move { scheduler_clone.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
     // Give scheduler time to start and run first cycle
     tokio::time::sleep(Duration::from_millis(100)).await;

@@ -44,7 +44,8 @@ async fn test_scheduler_start_completes_cycle_with_errors() {
     let scheduler = Arc::new(Scheduler::new(Arc::clone(&config), Arc::clone(&database)));
     let scheduler_clone = Arc::clone(&scheduler);
 
-    let handle = tokio::spawn(async move { scheduler_clone.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
     // Let it run one cycle
     tokio::time::sleep(Duration::from_millis(200)).await;
@@ -213,7 +214,8 @@ async fn test_scheduler_multiple_cycles_with_shutdown_between() {
     let scheduler = Arc::new(Scheduler::new(Arc::clone(&config), Arc::clone(&database)));
     let scheduler_clone = Arc::clone(&scheduler);
 
-    let handle = tokio::spawn(async move { scheduler_clone.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
     // Let it run briefly
     tokio::time::sleep(Duration::from_millis(100)).await;
@@ -273,7 +275,8 @@ async fn test_scheduler_start_error_path_logging() {
     let scheduler = Arc::new(Scheduler::new(Arc::clone(&config), Arc::clone(&database)));
     let scheduler_clone = Arc::clone(&scheduler);
 
-    let handle = tokio::spawn(async move { scheduler_clone.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
     // Let one cycle complete
     tokio::time::sleep(Duration::from_millis(150)).await;

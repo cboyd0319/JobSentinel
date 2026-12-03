@@ -1,5 +1,5 @@
-// Dashboard Auto-Refresh Hook
-// Manages auto-refresh timers, stale delivery suppression, and countdown display.
+// Reloads the dashboard from local data on the Auto-Search interval; the backend scheduler runs the searches.
+// Also owns stale delivery suppression and the countdown display.
 
 import { useState, useEffect, useRef } from "react";
 import type { Job, Statistics, ScrapingStatus } from "../types";
@@ -35,11 +35,7 @@ export function useDashboardAutoRefresh({
   // countdownTick forces re-renders to update countdown display - value is intentionally unused
   const [, setCountdownTick] = useState(0);
   const [consecutiveFailures, setConsecutiveFailures] = useState(0);
-  const {
-    info: toastInfo,
-    success: toastSuccess,
-    warning: toastWarning,
-  } = useToast();
+  const { success: toastSuccess, warning: toastWarning } = useToast();
 
   // Use ref to access current statistics value in interval callback (avoid stale closure)
   const statisticsRef = useRef(statistics);
@@ -83,21 +79,7 @@ export function useDashboardAutoRefresh({
       }
 
       try {
-        toastInfo(
-          "Checking for new jobs",
-          "JobSentinel is checking selected job sources.",
-        );
-        await safeInvoke(
-          "search_jobs",
-          {},
-          {
-            logContext: "Auto-refresh search jobs",
-            silent: true, // Silent mode - don't log failures for auto-refresh
-          },
-        );
-        if (!isCurrent) return;
-
-        // Invalidate cache after mutation
+        // The background scheduler may have saved new jobs since the last load.
         invalidateCacheByCommand("get_recent_jobs");
         invalidateCacheByCommand("get_statistics");
         invalidateCacheByCommand("get_scraping_status");
@@ -153,7 +135,7 @@ export function useDashboardAutoRefresh({
           if (count === 3) {
             toastWarning(
               "Auto-refresh struggling",
-              "JobSentinel couldn't check for new jobs on schedule. Check your connection, then use Search Now.",
+              "JobSentinel couldn't reload your job list on schedule. Use Search Now to try again.",
             );
           }
           return count;
@@ -179,7 +161,6 @@ export function useDashboardAutoRefresh({
     autoRefreshInterval,
     searching,
     showSettings,
-    toastInfo,
     toastSuccess,
     toastWarning,
     onDataUpdate,

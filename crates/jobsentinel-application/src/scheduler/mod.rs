@@ -1,12 +1,15 @@
 //! Runs scheduled source checks and coordinates their shutdown and recovery.
 
 use anyhow::Result;
+use chrono::Utc;
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc,
 };
 use std::time::Duration;
 use tokio::{sync::RwLock, time};
+
+use crate::desktop::SchedulerStatus;
 
 // Module declarations
 mod pipeline;
@@ -95,15 +98,13 @@ impl Scheduler {
         Ok(scraper_runs.saturating_add(request_attempts))
     }
 
-    /// Start the scheduler
-    ///
-    /// This runs in the background and triggers job scraping at regular intervals.
-    /// The scheduler will continue running until a shutdown signal is received.
-    ///
-    /// # Cancellation
-    ///
-    /// The scheduler can be stopped gracefully by calling `shutdown()` on the Scheduler instance.
-    pub async fn start(&self) -> Result<()> {
+    /// Run the background source-check loop until shutdown, keeping `status` current and
+    /// calling `on_cycle` after each successful cycle.
+    pub async fn start(
+        &self,
+        status: &RwLock<SchedulerStatus>,
+        on_cycle: impl Fn(&ScrapingResult),
+    ) -> Result<()> {
         let mut shutdown_rx = self.subscribe_shutdown();
         let interrupted_runs = self.recover_interrupted_runs().await?;
         if interrupted_runs > 0 {
@@ -112,79 +113,50 @@ impl Scheduler {
                 "Recovered interrupted source checks before scheduler start"
             );
         }
-        if self.is_shutdown_requested() {
-            return Ok(());
-        }
 
-        loop {
-            if self.is_shutdown_requested() {
-                break;
-            }
-
+        while !self.is_shutdown_requested() {
             let schedule = {
                 let config = self.config.read().await;
                 ScheduleConfig::from(&*config)
             };
-
-            if !schedule.enabled {
-                tracing::info!("Scheduler: auto-refresh disabled; waiting before rechecking");
-
-                tokio::select! {
-                    _ = time::sleep(Duration::from_mins(1)) => {
-                        continue;
-                    }
-                    _ = shutdown_rx.recv() => {
-                        tracing::info!("Scheduler received shutdown signal, stopping gracefully");
-                        break;
-                    }
-                }
-            }
-
-            let interval = Duration::from_secs(schedule.interval_hours.saturating_mul(3600));
-
-            tracing::info!("Scheduler: Running job scraping cycle");
-
-            match self.run_scraping_cycle().await {
-                Ok(result) => {
-                    tracing::info!(
-                        "Scraping cycle complete: {} jobs found, {} new, {} high matches, {} alerts sent",
-                        result.jobs_found,
-                        result.jobs_new,
-                        result.high_matches,
-                        result.alerts_sent
-                    );
-
-                    if !result.errors.is_empty() {
-                        tracing::warn!(
-                            error_count = result.errors.len(),
-                            "Errors occurred during scraping"
+            status.write().await.next_run = None;
+            let wait = if schedule.enabled {
+                status.write().await.is_running = true;
+                match self.run_scraping_cycle().await {
+                    Ok(result) => {
+                        tracing::info!(
+                            "Scraping cycle complete: {} jobs found, {} new, {} high matches, {} alerts sent",
+                            result.jobs_found,
+                            result.jobs_new,
+                            result.high_matches,
+                            result.alerts_sent
                         );
+                        on_cycle(&result);
                     }
+                    Err(_e) => tracing::error!("Scraping cycle failed"),
                 }
-                Err(_e) => {
-                    tracing::error!("Scraping cycle failed");
-                }
-            }
-
-            if self.is_shutdown_requested() {
-                tracing::info!("Scheduler reached a safe shutdown checkpoint after active cycle");
-                break;
-            }
-
-            // Wait for next run or shutdown signal
-            tracing::info!("Next scraping cycle in {} hours", schedule.interval_hours);
+                let interval = Duration::from_mins(schedule.interval_minutes.max(1));
+                let now = Utc::now();
+                let mut status = status.write().await;
+                status.is_running = false;
+                status.last_run = Some(now);
+                status.next_run = chrono::Duration::from_std(interval)
+                    .ok()
+                    .and_then(|interval| now.checked_add_signed(interval));
+                interval
+            } else {
+                Duration::from_mins(1)
+            };
 
             tokio::select! {
-                _ = time::sleep(interval) => {
-                    // Continue to next iteration
-                }
-                _ = shutdown_rx.recv() => {
-                    tracing::info!("Scheduler received shutdown signal, stopping gracefully");
-                    break;
-                }
+                _ = time::sleep(wait) => {}
+                _ = shutdown_rx.recv() => break,
             }
         }
 
+        let mut status = status.write().await;
+        status.is_running = false;
+        status.next_run = None;
         tracing::info!("Scheduler stopped");
         Ok(())
     }

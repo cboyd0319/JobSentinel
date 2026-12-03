@@ -336,6 +336,7 @@ pub(crate) async fn is_first_run(
 #[tauri::command]
 pub(crate) async fn complete_setup(
     config: Value,
+    app: tauri::AppHandle,
     state: State<'_, AppState>,
 ) -> Result<(), String> {
     tracing::info!("Command: complete_setup");
@@ -348,6 +349,7 @@ pub(crate) async fn complete_setup(
         state.database.as_ref(),
     )
     .await?;
+    crate::bootstrap::start_background_scheduler(&app);
 
     tracing::info!("Setup complete");
     Ok(())

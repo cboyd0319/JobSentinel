@@ -1,34 +1,36 @@
+//! Covers schedule interval mapping and scheduler runs across interval settings.
+
 use super::*;
 
 #[test]
 fn test_schedule_config_minimum_interval() {
     let config = ScheduleConfig {
-        interval_hours: 1,
+        interval_minutes: 1,
         enabled: true,
     };
 
-    assert_eq!(config.interval_hours, 1);
+    assert_eq!(config.interval_minutes, 1);
     assert!(config.enabled);
 }
 
 #[test]
 fn test_schedule_config_maximum_interval() {
     let config = ScheduleConfig {
-        interval_hours: 168,
+        interval_minutes: 168,
         enabled: true,
     };
 
-    assert_eq!(config.interval_hours, 168);
+    assert_eq!(config.interval_minutes, 168);
 }
 
 #[test]
 fn test_schedule_config_zero_interval() {
     let config = ScheduleConfig {
-        interval_hours: 0,
+        interval_minutes: 0,
         enabled: true,
     };
 
-    assert_eq!(config.interval_hours, 0);
+    assert_eq!(config.interval_minutes, 0);
 }
 
 #[tokio::test]
@@ -62,15 +64,15 @@ async fn test_scheduler_very_large_interval() {
 fn test_schedule_config_from_various_intervals() {
     let test_cases = vec![(1, 1), (2, 2), (6, 6), (12, 12), (24, 24), (168, 168)];
 
-    for (input_hours, expected_hours) in test_cases {
+    for (input_minutes, expected_minutes) in test_cases {
         let mut config = create_test_config();
-        config.scraping_interval_hours = input_hours;
+        config.auto_refresh.interval_minutes = input_minutes;
         let schedule_config = ScheduleConfig::from(&config);
 
         assert_eq!(
-            schedule_config.interval_hours, expected_hours,
-            "Failed for interval: {} hours",
-            input_hours
+            schedule_config.interval_minutes, expected_minutes,
+            "Failed for interval: {} minutes",
+            input_minutes
         );
     }
 }
@@ -93,13 +95,13 @@ async fn test_scheduler_respects_config_interval() {
 #[test]
 fn test_schedule_config_equality_after_clone() {
     let original = ScheduleConfig {
-        interval_hours: 5,
+        interval_minutes: 5,
         enabled: true,
     };
 
     let cloned = original.clone();
 
-    assert_eq!(original.interval_hours, cloned.interval_hours);
+    assert_eq!(original.interval_minutes, cloned.interval_minutes);
     assert_eq!(original.enabled, cloned.enabled);
 }
 
@@ -151,7 +153,8 @@ async fn test_scheduler_with_one_hour_interval() {
     let scheduler = Arc::new(Scheduler::new(Arc::clone(&config), Arc::clone(&database)));
     let scheduler_clone = Arc::clone(&scheduler);
 
-    let handle = tokio::spawn(async move { scheduler_clone.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
     tokio::time::sleep(Duration::from_millis(100)).await;
     scheduler.shutdown().unwrap();
@@ -172,7 +175,8 @@ async fn test_scheduler_with_weekly_interval() {
     let scheduler = Arc::new(Scheduler::new(Arc::clone(&config), Arc::clone(&database)));
     let scheduler_clone = Arc::clone(&scheduler);
 
-    let handle = tokio::spawn(async move { scheduler_clone.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
     tokio::time::sleep(Duration::from_millis(100)).await;
     scheduler.shutdown().unwrap();
@@ -196,7 +200,8 @@ async fn test_scheduler_with_custom_intervals_coverage() {
         let scheduler = Arc::new(Scheduler::new(Arc::clone(&config), Arc::clone(&database)));
         let scheduler_clone = Arc::clone(&scheduler);
 
-        let handle = tokio::spawn(async move { scheduler_clone.start().await });
+        let handle =
+            tokio::spawn(async move { scheduler_clone.start(&Default::default(), |_| {}).await });
 
         tokio::time::sleep(Duration::from_millis(50)).await;
         scheduler.shutdown().unwrap();

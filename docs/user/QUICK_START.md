@@ -250,7 +250,8 @@ JobSentinel is now checking the sources you allowed.
 
 What JobSentinel does next:
 
-- Every 2 hours, JobSentinel checks for new jobs.
+- If you turn on Auto-Search in Settings, JobSentinel checks for new jobs on
+  the schedule you choose there.
 - Each job is compared with your saved search.
 - Roles that fit your search can trigger notifications if you set them up.
 - Stale, reposted, or postings that need review are flagged with warnings.

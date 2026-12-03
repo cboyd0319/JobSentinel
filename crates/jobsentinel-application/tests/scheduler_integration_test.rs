@@ -1,6 +1,4 @@
-//! Scheduler Integration Tests
-//!
-//! Exercises scheduling, scoring, persistence, errors, and shutdown.
+//! Exercises scheduler scheduling, scoring, persistence, errors, and shutdown.
 
 mod support;
 
@@ -66,7 +64,7 @@ async fn test_scheduler_creation() {
     // Scheduler should be created successfully
     assert!(scheduler.shutdown().is_ok());
     let schedule_config = ScheduleConfig::from(config.as_ref());
-    assert_eq!(schedule_config.interval_hours, 2);
+    assert_eq!(schedule_config.interval_minutes, 30);
 }
 
 #[tokio::test]
@@ -82,7 +80,8 @@ async fn test_scheduler_graceful_shutdown() {
     let scheduler_clone = Arc::new(scheduler);
     let scheduler_handle = scheduler_clone.clone();
 
-    let handle = tokio::spawn(async move { scheduler_handle.start().await });
+    let handle =
+        tokio::spawn(async move { scheduler_handle.start(&Default::default(), |_| {}).await });
 
     // Give it time to start
     tokio::time::sleep(Duration::from_millis(100)).await;
@@ -154,12 +153,12 @@ mod persistence_tests;
 #[tokio::test]
 async fn test_schedule_config_from_config() {
     let mut config = create_test_config();
-    config.scraping_interval_hours = 4;
+    config.auto_refresh.interval_minutes = 4;
     config.auto_refresh.enabled = true;
 
     let schedule_config = ScheduleConfig::from(&config);
 
-    assert_eq!(schedule_config.interval_hours, 4);
+    assert_eq!(schedule_config.interval_minutes, 4);
     assert!(schedule_config.enabled);
 }
 

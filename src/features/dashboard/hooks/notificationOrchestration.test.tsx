@@ -178,15 +178,15 @@ describe("dashboard notification orchestration", () => {
     });
 
     expect(mocks.notifyScrapingComplete).toHaveBeenCalledWith([newJob]);
+    expect(mocks.safeInvoke.mock.calls.map(([command]) => command)).not.toContain("search_jobs");
     unmount();
   });
 
   it("suppresses stale auto-refresh jobs and notifications after Settings opens", async () => {
-    const search = createDeferred<undefined>();
+    const reload = createDeferred<Job[]>();
     mockDashboardCommands(unchangedStatistics);
     mocks.safeInvoke.mockImplementation((command: string) => {
-      if (command === "search_jobs") return search.promise;
-      if (command === "get_recent_jobs") return Promise.resolve([previousJob, newJob]);
+      if (command === "get_recent_jobs") return reload.promise;
       if (command === "get_statistics") return Promise.resolve(unchangedStatistics);
       if (command === "get_scraping_status") return Promise.resolve(status);
       return Promise.resolve(undefined);
@@ -210,13 +210,13 @@ describe("dashboard notification orchestration", () => {
     act(() => {
       vi.advanceTimersByTime(60_000);
     });
-    expect(mocks.safeInvoke).toHaveBeenCalledWith("search_jobs", {}, {
-      logContext: "Auto-refresh search jobs",
+    expect(mocks.safeInvoke).toHaveBeenCalledWith("get_recent_jobs", { limit: 50 }, {
+      logContext: "Auto-refresh get jobs",
       silent: true,
     });
     rerender({ showSettings: true });
     await act(async () => {
-      search.resolve(undefined);
+      reload.resolve([previousJob, newJob]);
       await Promise.resolve();
     });
 
@@ -227,10 +227,9 @@ describe("dashboard notification orchestration", () => {
   });
 
   it("keeps auto-refresh delivery when the toast context identity changes", async () => {
-    const search = createDeferred<undefined>();
+    const reload = createDeferred<Job[]>();
     mocks.safeInvoke.mockImplementation((command: string) => {
-      if (command === "search_jobs") return search.promise;
-      if (command === "get_recent_jobs") return Promise.resolve([previousJob, newJob]);
+      if (command === "get_recent_jobs") return reload.promise;
       if (command === "get_statistics") return Promise.resolve(unchangedStatistics);
       if (command === "get_scraping_status") return Promise.resolve(status);
       return Promise.resolve(undefined);
@@ -260,7 +259,7 @@ describe("dashboard notification orchestration", () => {
     mocks.toast = { ...mocks.toast };
     rerender({ toastVersion: 1 });
     await act(async () => {
-      search.resolve(undefined);
+      reload.resolve([previousJob, newJob]);
       await Promise.resolve();
     });
 
