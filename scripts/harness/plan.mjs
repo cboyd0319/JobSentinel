@@ -86,6 +86,7 @@ export function summarizeHarnessPlan(root = defaultRoot, options = {}) {
   }
   if (pathsWith("docs").length) commands.push(command("npm run lint:docs", "Documentation changed.", pathsWith("docs")));
   if (pathsWith("contracts").length) commands.push(command("npm run test:scripts", "Repository scripts or harness contracts changed.", pathsWith("contracts")));
+  if (pathsWith("script-lint").length) commands.push(command("npm run lint:scripts", "Lintable repository scripts changed.", pathsWith("script-lint")));
   if (pathsWith("dependencies").length) commands.push(command("npm run lint:deps", "Dependency or runtime ownership changed.", pathsWith("dependencies")));
   const npmDependencyPaths = pathsWith("dependencies").filter((path) => path === "package.json" || path === "package-lock.json");
   if (npmDependencyPaths.length) {

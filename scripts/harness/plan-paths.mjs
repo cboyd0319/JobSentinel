@@ -9,6 +9,8 @@ export function classifyVerificationPath(inputPath) {
 
   const isDocs = path.endsWith(".md") || path.startsWith("docs/");
   const isScript = path.startsWith("scripts/");
+  // Mirrors `npm run lint:scripts` and the scripts block of eslint.config.js.
+  const isLintableScript = isScript && /\.(?:js|mjs)$/.test(path);
   const isFrontend =
     path.startsWith("src/") || path.startsWith("public/") || path === "index.html" ||
     path === "playwright.config.ts" ||
@@ -36,6 +38,7 @@ export function classifyVerificationPath(inputPath) {
 
   if (isDocs) flags.add("docs");
   if (isScript) flags.add("scripts");
+  if (isLintableScript) flags.add("script-lint");
   if (isFrontend) flags.add("frontend");
   if (isE2e) flags.add("e2e");
   if (isRust) flags.add("rust");

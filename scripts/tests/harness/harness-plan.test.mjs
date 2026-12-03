@@ -120,3 +120,22 @@ test("a command selected by several owners is planned once with every reason and
   assert.equal(architecture[0].reasons.length, 2);
   assert.equal(new Set(commandsFor(plan)).size, plan.commands.length);
 });
+
+test("lintable script changes select the script linter once", () => {
+  const plan = summarizeHarnessPlan("/repo", {
+    changedFiles: ["scripts\\harness\\plan.mjs", "scripts/legacy/tool.js", "scripts/harness/contracts/harness.json", "scripts/run.sh"],
+  });
+  const lint = plan.commands.filter((entry) => entry.command === "npm run lint:scripts");
+  assert.equal(lint.length, 1);
+  assert.deepEqual(lint[0].paths, ["scripts/harness/plan.mjs", "scripts/legacy/tool.js"]);
+  assert.deepEqual(lint[0].reasons, ["Lintable repository scripts changed."]);
+  assert.ok(commandsFor(plan).includes("npm run test:scripts"));
+  assert.match(formatHarnessPlan(plan), /npm run lint:scripts\n {3}Reason: Lintable repository scripts changed\./);
+});
+
+test("paths outside the script linter do not select it", () => {
+  for (const path of ["scripts/harness/contracts/harness.json", "scripts/run.sh", "src/app/App.tsx", "eslint.config.js", "docs/scripts/example.mjs"]) {
+    const plan = summarizeHarnessPlan("/repo", { changedFiles: [path] });
+    assert.ok(!commandsFor(plan).includes("npm run lint:scripts"), `unexpected lint:scripts for ${path}`);
+  }
+});
