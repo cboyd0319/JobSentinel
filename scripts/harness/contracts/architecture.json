@@ -99,7 +99,6 @@
     "forbidden_paths": [
       "scripts/dependency",
       "scripts/security",
-      "src/app/vitals.ts",
       "src/features/settings/notifications/mockCommands.ts",
       "src/mocks",
       "src/shared/tauri",

@@ -11,7 +11,6 @@
     "react": "UI framework.",
     "react-dom": "React DOM renderer.",
     "recharts": "Charts for hiring-trends and salary views.",
-    "web-vitals": "Measures core web vitals for local performance checks.",
     "@eslint/js": "ESLint recommended config base.",
     "@playwright/test": "End-to-end test runner.",
     "@storybook/addon-a11y": "Accessibility checks inside Storybook.",
