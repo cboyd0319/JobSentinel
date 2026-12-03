@@ -1,3 +1,5 @@
+// Verifies keyword, salary, location, company, recency, and resume-aware job scoring.
+
 use super::*;
 use crate::{
     config::Config,
@@ -411,6 +413,34 @@ fn test_score_normalization() {
         score.breakdown.recency >= 0.0 && score.breakdown.recency <= 0.05,
         "Recency score should be between 0 and 0.05"
     );
+}
+
+#[tokio::test]
+async fn resume_scoring_applies_to_unsaved_job_without_writing_matches() {
+    let database = Arc::new(Database::connect_migrated_memory_fixture().await.unwrap());
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("resume.txt");
+    std::fs::write(&path, "Experience\nManaged scheduling and CRM for a team.").unwrap();
+    let resume_id = database
+        .resume_matcher()
+        .upload_resume("Resume", path.to_str().unwrap())
+        .await
+        .unwrap();
+    let mut config = create_test_config();
+    config.use_resume_matching = true;
+    let job = create_test_job();
+    let engine = ScoringEngine::with_database(Arc::new(config), Arc::clone(&database));
+
+    let score = engine.score_async(&job).await;
+
+    assert!(
+        score.reasons.iter().any(|r| r.starts_with("Resume match:")),
+        "unsaved job should get the resume-aware score: {:?}",
+        score.reasons
+    );
+    let matcher = database.resume_matcher();
+    let stored = matcher.get_match_result(resume_id, &job.hash).await;
+    assert!(stored.unwrap().is_none());
 }
 
 mod boundary_tests;

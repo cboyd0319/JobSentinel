@@ -59,6 +59,9 @@ pub(crate) fn normalize_company_name(name: &str) -> String {
 pub(crate) fn fuzzy_match_company(job_company: &str, config_company: &str) -> bool {
     let normalized_job = normalize_company_name(job_company);
     let normalized_config = normalize_company_name(config_company);
+    if normalized_job.is_empty() || normalized_config.is_empty() {
+        return false;
+    }
     if normalized_job == normalized_config {
         return true;
     }
@@ -169,13 +172,9 @@ impl ScoringEngine {
         let raw_total =
             skills_score.0 + salary_score.0 + location_score.0 + company_score.0 + recency_score.0;
 
+        // Salary and preferred-company bonuses can legitimately push the sum above 1.0.
         let total = if raw_total > 1.0 {
-            tracing::warn!(
-                "Job score {} exceeded 1.0 ({:.4}), clamping. This may indicate a scoring bug.",
-                job_id,
-                raw_total
-            );
-            raw_total.clamp(0.0, 1.0)
+            1.0
         } else if raw_total < 0.0 {
             tracing::warn!(
                 "Job score {} was negative ({:.4}), clamping. This may indicate a scoring bug.",
@@ -275,8 +274,10 @@ impl ScoringEngine {
             }
         };
 
-        // Match resume to job
-        let match_result = matcher.match_resume_to_job(resume.id, &job.hash).await?;
+        // Match in memory: scheduled jobs are scored before they are saved.
+        let match_result = matcher
+            .preview_resume_match(resume.id, &job.hash, &description_text)
+            .await?;
 
         // Calculate score based on match result
         let resume_match_score = match_result.overall_match_score;

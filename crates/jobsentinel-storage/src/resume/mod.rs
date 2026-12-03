@@ -213,6 +213,18 @@ impl ResumeMatcher {
         skill_store::query_user_skills(&self.db, resume_id).await
     }
 
+    /// Match resume against job text, including an unsaved job, without writing storage
+    pub async fn preview_resume_match(
+        &self,
+        resume_id: i64,
+        job_hash: &str,
+        job_text: &str,
+    ) -> Result<MatchResult> {
+        self.job_matcher
+            .preview_match(resume_id, job_hash, job_text)
+            .await
+    }
+
     /// Match resume against a job
     pub async fn match_resume_to_job(&self, resume_id: i64, job_hash: &str) -> Result<MatchResult> {
         // Extract job skills if not already done

@@ -1,3 +1,5 @@
+// Verifies company preference normalization, fuzzy matching, and company score bonuses.
+
 use super::*;
 
 #[test]
@@ -220,6 +222,24 @@ fn test_fuzzy_match_company() {
         "County Services",
         "Public Benefit Office"
     ));
+}
+
+#[test]
+fn empty_company_never_matches_company_lists() {
+    assert!(!fuzzy_match_company("", "Metro Transit"));
+    assert!(!fuzzy_match_company("Metro Transit", " "));
+
+    let mut config = create_test_config();
+    config.blocked_companies = vec!["BadCorp".to_string()];
+    let mut job = create_test_job();
+    job.company = String::new();
+    let score = ScoringEngine::new(Arc::new(config)).score(&job);
+
+    assert!(
+        (score.breakdown.company - 0.10).abs() < 0.001,
+        "Empty company should stay neutral, got: {}",
+        score.breakdown.company
+    );
 }
 
 #[test]
