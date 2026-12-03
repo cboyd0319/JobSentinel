@@ -1,7 +1,4 @@
-//! IP Geolocation Module
-//!
-//! Detects user location from IP address using FreeIPAPI over HTTPS.
-//! Used to suggest location after explicit user action.
+//! Governed job-source scrapers, board URL and job-page parsing, and user-requested IP location.
 
 mod board_urls;
 mod job_page;
@@ -13,7 +10,7 @@ pub use board_urls::{
 };
 pub use job_page::{parse_single_job_page, JobPageParseError, ParsedJobPage};
 pub use scrapers::{
-    limits, GreenhouseCompany, GreenhouseScraper, HnHiringScraper, JobQuery, JobScraper,
+    GreenhouseCompany, GreenhouseScraper, HnHiringScraper, JobQuery, JobScraper,
     JobsWithGptScraper, LeverCompany, LeverScraper, RateLimiter, RemoteOkScraper, ScraperError,
     UsaJobsScraper, WeWorkRemotelyScraper, LINKEDIN_AUTOMATION_DISABLED_MESSAGE,
 };

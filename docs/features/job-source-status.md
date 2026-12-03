@@ -11,7 +11,7 @@ plain-language status and safe next steps.
 | Area | Current behavior |
 | ---- | ---------------- |
 | Scheduled source status | Tracks Greenhouse, Lever, RemoteOK, WeWorkRemotely, startup and tech job posts, disabled JobsWithGPT, and review-required USAJobs |
-| Source-check coverage | Includes active scheduled sources plus locally skipped Indeed, Wellfound, and ZipRecruiter availability checks |
+| Source-check coverage | Includes active scheduled sources plus locally skipped Indeed, Wellfound, ZipRecruiter, Built In, Dice, SimplyHired, Glassdoor, and YC Startup checks |
 | User-opened search links and Workbench | LinkedIn and similar destination links are opened by the user, with local-only Workbench actions and no background monitoring |
 | Restricted-site gate | User-directed actions explain site rules; provider policy prohibitions cannot be overridden locally |
 | Saved access details | Tracks user-approved external channels where applicable; LinkedIn login details are not collected |
@@ -51,6 +51,9 @@ Source status must follow the same rules for job sources:
 - Do not add hidden job-site checks.
 - Do not collect restricted-site session credentials.
 - Do not get around human checks or platform controls.
+- Pause scheduled and manual searches for a source after it refuses access or
+  fails three checks in a row. A successful **Check Now** in Settings is the
+  user's retry and clears the pause.
 - Do not imply JobSentinel condones violating any source terms.
 - Disable scheduled access when provider policy does not authorize automation.
   Local acknowledgement cannot override that boundary.

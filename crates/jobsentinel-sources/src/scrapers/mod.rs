@@ -1,6 +1,4 @@
-//! Job Board Scrapers
-//!
-//! Implementations for scraping various job boards.
+//! Job board scraper implementations and their shared scraper contract.
 
 use async_trait::async_trait;
 use jobsentinel_domain::Job;
@@ -87,7 +85,7 @@ pub use hn_hiring::HnHiringScraper;
 pub use jobswithgpt::{JobQuery, JobsWithGptScraper};
 pub use lever::{LeverCompany, LeverScraper};
 pub use linkedin::LINKEDIN_AUTOMATION_DISABLED_MESSAGE;
-pub use rate_limiter::{limits, RateLimiter};
+pub use rate_limiter::RateLimiter;
 pub use remoteok::RemoteOkScraper;
 pub use usajobs::UsaJobsScraper;
 pub use weworkremotely::WeWorkRemotelyScraper;

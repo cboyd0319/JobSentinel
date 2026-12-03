@@ -1,7 +1,4 @@
-//! Rate Limiting for Job Board Scrapers
-//!
-//! Implements token bucket rate limiting to prevent IP bans and respect
-//! rate limits of job boards.
+//! Token-bucket pacing that keeps each source within its declared request rate.
 
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock};
@@ -67,14 +64,6 @@ impl RateLimiter {
                 max_requests_per_hour,
                 None,
             )
-            .await;
-    }
-
-    /// Pace requests without an initial multi-request burst.
-    #[tracing::instrument(skip(self))]
-    pub async fn wait_paced(&self, scraper_name: &str, max_requests_per_hour: u32) {
-        let _ = self
-            .wait_with_burst(scraper_name, max_requests_per_hour, 1, None)
             .await;
     }
 
@@ -236,16 +225,9 @@ impl TokenBucket {
 }
 
 /// Scraper-specific rate limits (requests per hour)
-pub mod limits {
-    /// LinkedIn: 100 requests/hour (conservative to avoid detection)
-    #[cfg(test)]
-    pub const LINKEDIN: u32 = 100;
-
-    /// Indeed: 500 requests/hour (more generous, has public API)
-    pub const INDEED: u32 = 500;
-
+pub(crate) mod limits {
     /// JobsWithGPT: 10,000 requests/hour (MCP server)
-    pub const JOBSWITHGPT: u32 = 10_000;
+    pub(crate) const JOBSWITHGPT: u32 = 10_000;
 }
 
 #[cfg(test)]

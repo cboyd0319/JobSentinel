@@ -11,7 +11,6 @@ use jobsentinel_domain::source_manifest::{
 };
 use jobsentinel_network::{
     send_external_http_text_with_retry, ExternalHttpRequest, ExternalTextResponse,
-    MINIMAL_BROWSER_USER_AGENT,
 };
 use jobsentinel_sources::{HnHiringScraper, RateLimiter};
 
@@ -78,25 +77,6 @@ pub(super) async fn test_lever() -> Result<serde_json::Value> {
     }))
 }
 
-pub(super) async fn test_indeed() -> Result<serde_json::Value> {
-    let url = "https://www.indeed.com/jobs?q=customer+support&l=remote";
-    let response = require_success(
-        smoke_request(
-            ExternalHttpRequest::get(url).user_agent(MINIMAL_BROWSER_USER_AGENT),
-            "Indeed smoke test request failed",
-        )
-        .await?,
-    )?;
-    let html = response.body;
-    let has_jobs = html.contains("job_seen_beacon") || html.contains("jobsearch-SerpJobCard");
-
-    Ok(serde_json::json!({
-        "status": response.status,
-        "selectors_found": has_jobs,
-        "html_size_kb": html.len() / 1024
-    }))
-}
-
 pub(super) async fn test_remoteok() -> Result<serde_json::Value> {
     let url = "https://remoteok.com/api";
     let response = require_success(
@@ -116,25 +96,6 @@ pub(super) async fn test_remoteok() -> Result<serde_json::Value> {
     Ok(serde_json::json!({
         "status": response.status,
         "jobs_found": job_count
-    }))
-}
-
-pub(super) async fn test_wellfound() -> Result<serde_json::Value> {
-    let url = "https://wellfound.com/role/software-engineer";
-    let response = require_success(
-        smoke_request(
-            ExternalHttpRequest::get(url).user_agent(MINIMAL_BROWSER_USER_AGENT),
-            "Wellfound smoke test request failed",
-        )
-        .await?,
-    )?;
-    let html = response.body;
-    let has_jobs = html.contains("StartupResult") || html.contains("startupResult");
-
-    Ok(serde_json::json!({
-        "status": response.status,
-        "selectors_found": has_jobs,
-        "html_size_kb": html.len() / 1024
     }))
 }
 
@@ -174,8 +135,9 @@ pub(super) async fn test_hn_hiring(request_limit_per_hour: u32) -> Result<serde_
         .ok_or_else(|| anyhow::anyhow!("HN hiring thread not found"))?;
 
     RateLimiter::shared()
-        .wait_paced("hn_hiring", request_limit_per_hour)
-        .await;
+        .acquire_paced("hn_hiring", request_limit_per_hour)
+        .await
+        .map_err(|_| anyhow::anyhow!("HN Hiring rate limit window is not open"))?;
     let thread_url = format!("{HN_HIRING_ITEM_ENDPOINT_PREFIX}{thread_id}");
     let thread_response = require_success(
         smoke_request(
@@ -203,25 +165,6 @@ pub(super) async fn test_jobswithgpt(config: &Config) -> Result<serde_json::Valu
     Ok(serde_json::json!({
         "status": "skipped",
         "reason": reason
-    }))
-}
-
-pub(super) async fn test_ziprecruiter() -> Result<serde_json::Value> {
-    let url = "https://www.ziprecruiter.com/jobs-rss?search=customer+support&location=Remote";
-    let response = require_success(
-        smoke_request(
-            ExternalHttpRequest::get(url),
-            "ZipRecruiter smoke test request failed",
-        )
-        .await?,
-    )?;
-    let rss = response.body;
-    let item_count = rss.matches("<item>").count();
-
-    Ok(serde_json::json!({
-        "status": response.status,
-        "jobs_found": item_count,
-        "format": "rss"
     }))
 }
 

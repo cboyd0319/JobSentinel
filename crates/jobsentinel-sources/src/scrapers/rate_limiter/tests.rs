@@ -76,10 +76,10 @@ async fn paced_acquire_waits_for_a_window_within_the_bound() {
 }
 
 #[tokio::test]
-async fn paced_wait_tightens_an_existing_burst_bucket() {
+async fn paced_acquire_tightens_an_existing_burst_bucket() {
     let limiter = RateLimiter::new();
     limiter.wait("usajobs", 60).await;
-    limiter.wait_paced("usajobs", 60).await;
+    limiter.acquire_paced("usajobs", 60).await.unwrap();
 
     let buckets = limiter.buckets.lock().await;
     let bucket = buckets.get("usajobs").unwrap();
@@ -296,19 +296,6 @@ async fn test_is_allowed_does_not_consume_token() {
 
     // Now should be exhausted
     assert!(!limiter.is_allowed("test", 10).await);
-}
-
-#[tokio::test]
-async fn test_limits_constants_are_reasonable() {
-    // Verify constants are defined and reasonable
-    assert!(limits::LINKEDIN > 0);
-    assert!(limits::INDEED > 0);
-    assert!(limits::JOBSWITHGPT > 0);
-
-    // Verify conservative LinkedIn limit
-    assert!(limits::LINKEDIN < limits::INDEED);
-
-    // Verify MCP server has highest limit
 }
 
 #[tokio::test]

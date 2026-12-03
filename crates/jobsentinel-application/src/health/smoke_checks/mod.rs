@@ -6,15 +6,17 @@ use chrono::Utc;
 use jobsentinel_domain::{
     source_authorization::SourceActionDecision, source_manifest::SourceOperation,
 };
-use jobsentinel_sources::{limits, RateLimiter};
+use jobsentinel_sources::RateLimiter;
 use jobsentinel_storage::Database;
 use std::time::Instant;
 
 use self::sources::{
-    test_greenhouse, test_hn_hiring, test_indeed, test_jobswithgpt, test_lever, test_remoteok,
-    test_usajobs, test_wellfound, test_weworkremotely, test_ziprecruiter,
+    test_greenhouse, test_hn_hiring, test_jobswithgpt, test_lever, test_remoteok, test_usajobs,
+    test_weworkremotely,
 };
-use jobsentinel_storage::health::{record_smoke_test, SmokeTestResult, SmokeTestType};
+use jobsentinel_storage::health::{
+    complete_run, record_smoke_test, start_run, SmokeTestResult, SmokeTestType,
+};
 
 const SMOKE_TEST_SCRAPERS: &[&str] = &[
     "greenhouse",
@@ -44,6 +46,8 @@ const SOURCE_CHECK_READ_ERROR: &str =
     "JobSentinel could not read this source response. Try again later.";
 const SOURCE_CHECK_DEFAULT_ERROR: &str =
     "This source check could not finish. Try again later or save a safe support report.";
+const SOURCE_CHECK_PACED: &str =
+    "This source was checked recently. Try again after its request pacing window.";
 const RESTRICTED_SOURCE_CHECK_UNAVAILABLE: &str =
     "Automated access is unavailable after provider policy review. Use a user-opened search link, Browser Import, or manual entry.";
 const USAJOBS_SOURCE_CHECK_UNAVAILABLE: &str =
@@ -158,16 +162,6 @@ fn validate_smoke_details(scraper_name: &str, details: &serde_json::Value) -> Re
     Ok(())
 }
 
-fn smoke_rate_limit(scraper_name: &str) -> u32 {
-    match scraper_name {
-        "indeed" => limits::INDEED,
-        "wellfound" => 200,
-        "jobswithgpt" => limits::JOBSWITHGPT,
-        "ziprecruiter" => 300,
-        _ => 60,
-    }
-}
-
 fn is_restricted_source_check(scraper_name: &str) -> bool {
     RESTRICTED_SOURCE_CHECK_SCRAPERS.contains(&scraper_name)
 }
@@ -191,6 +185,45 @@ async fn record_skipped_smoke_test(
     };
     record_smoke_test(db, &result).await?;
     Ok(result)
+}
+
+/// Record a passed, non-skipped user check as a successful source run so it
+/// clears a scheduled runtime stop condition for that source.
+pub(crate) async fn record_passed_user_check(
+    db: &Database,
+    result: &SmokeTestResult,
+) -> Result<()> {
+    let skipped = result
+        .details
+        .as_ref()
+        .and_then(|details| details.get("status"))
+        .and_then(serde_json::Value::as_str)
+        == Some("skipped");
+    if !result.passed || skipped {
+        return Ok(());
+    }
+    let run_id = start_run(db, &result.scraper_name).await?;
+    complete_run(db, run_id, result.duration_ms, 0, 0).await
+}
+
+/// Skip a governed check, without contacting the source, when its paced request
+/// window does not open within the bounded wait.
+async fn skip_outside_pacing_window(
+    limiter: &RateLimiter,
+    db: &Database,
+    scraper_name: &str,
+    start: Instant,
+    request_limit_per_hour: u32,
+) -> Result<Option<SmokeTestResult>> {
+    match limiter
+        .acquire_paced(scraper_name, request_limit_per_hour)
+        .await
+    {
+        Ok(()) => Ok(None),
+        Err(_) => record_skipped_smoke_test(db, scraper_name, start, SOURCE_CHECK_PACED)
+            .await
+            .map(Some),
+    }
 }
 
 /// Run a connectivity smoke test for a specific scraper
@@ -323,19 +356,18 @@ pub async fn run_smoke_test_with_credentials(
     };
 
     if let Some(limit) = governed_limit {
-        RateLimiter::shared().wait_paced(scraper_name, limit).await;
-    } else {
-        RateLimiter::shared()
-            .wait(scraper_name, smoke_rate_limit(scraper_name))
-            .await;
+        if let Some(skipped) =
+            skip_outside_pacing_window(&RateLimiter::shared(), db, scraper_name, start, limit)
+                .await?
+        {
+            return Ok(skipped);
+        }
     }
 
     let result = match scraper_name {
         "greenhouse" => test_greenhouse().await,
         "lever" => test_lever().await,
-        "indeed" => test_indeed().await,
         "remoteok" => test_remoteok().await,
-        "wellfound" => test_wellfound().await,
         "weworkremotely" => test_weworkremotely().await,
         "hn_hiring" => match governed_limit {
             Some(limit) => test_hn_hiring(limit).await,
@@ -344,7 +376,6 @@ pub async fn run_smoke_test_with_credentials(
             )),
         },
         "jobswithgpt" => test_jobswithgpt(config).await,
-        "ziprecruiter" => test_ziprecruiter().await,
         "usajobs" => test_usajobs(config, credentials).await,
         _ => Err(anyhow::anyhow!("Unknown scraper")),
     };
@@ -375,6 +406,9 @@ pub async fn run_smoke_test_with_credentials(
 
     // Record the test result
     record_smoke_test(db, &smoke_result).await?;
+    if governed_limit.is_some() {
+        record_passed_user_check(db, &smoke_result).await?;
+    }
 
     Ok(smoke_result)
 }

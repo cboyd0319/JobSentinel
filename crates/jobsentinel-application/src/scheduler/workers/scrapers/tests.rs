@@ -444,3 +444,5 @@ async fn shutdown_cancels_remaining_boards_and_finishes_only_its_audit() {
     assert_eq!(other_runs[0].id, other);
     assert!(other_runs[0].finished_at.is_none());
 }
+
+mod runtime_stop_tests;

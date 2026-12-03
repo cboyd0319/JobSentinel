@@ -7,8 +7,12 @@ mod public_ats_worker;
 mod remoteok_worker;
 mod weworkremotely_worker;
 
-use crate::{config::Config, credentials::CredentialService};
-use jobsentinel_domain::Job;
+use crate::{
+    config::Config,
+    credentials::CredentialService,
+    health::{RunStatus, ScraperRun},
+};
+use jobsentinel_domain::{source_manifest::SourceStopCondition, Job};
 use jobsentinel_sources::{JobScraper, ScraperError, LINKEDIN_AUTOMATION_DISABLED_MESSAGE};
 use jobsentinel_storage::Database;
 use std::sync::{
@@ -16,9 +20,28 @@ use std::sync::{
     Arc,
 };
 
+/// Consecutive source-side failures that pause scheduled checks until a user
+/// check from Settings succeeds.
+const REPEATED_FAILURE_STOP_THRESHOLD: usize = 3;
+/// Recent runs read when deriving a runtime stop condition.
+const STOP_HISTORY_WINDOW: i32 = 20;
+/// Recorded failure kinds that describe local outcomes rather than the source.
+/// `network` is local too: an offline device must not pause every source.
+const LOCAL_FAILURE_KINDS: &[&str] = &[
+    "network",
+    "cancelled",
+    "interrupted",
+    "rate_limited",
+    "invalid_configuration",
+    "invalid_url",
+];
+
 fn scraper_failure_kind(error: &ScraperError) -> &'static str {
     match error {
         ScraperError::Network => "network",
+        ScraperError::HttpStatus {
+            status: 401 | 403, ..
+        } => "access_blocked",
         ScraperError::HttpStatus { .. } => "http_status",
         ScraperError::ParseError { .. } => "parse_error",
         ScraperError::SelectorNotFound { .. } => "selector_not_found",
@@ -32,6 +55,51 @@ fn scraper_failure_kind(error: &ScraperError) -> &'static str {
 
 fn source_failure_message(source_label: &'static str, failure_kind: &'static str) -> String {
     format!("{source_label} source check failed ({failure_kind})")
+}
+
+/// Derive the manifest runtime stop condition from newest-first run history.
+/// A success, including a passed user check from Settings, clears it.
+fn runtime_stop_condition(runs: &[ScraperRun]) -> Option<SourceStopCondition> {
+    let mut source_failures = 0;
+    for run in runs {
+        match run.status {
+            RunStatus::Success => return None,
+            RunStatus::Running => continue,
+            RunStatus::Failure | RunStatus::Timeout => {}
+        }
+        let kind = run.error_code.as_deref();
+        if kind.is_some_and(|kind| LOCAL_FAILURE_KINDS.contains(&kind)) {
+            continue;
+        }
+        if source_failures == 0 && kind == Some("access_blocked") {
+            return Some(SourceStopCondition::AccessBlocked);
+        }
+        source_failures += 1;
+        if source_failures >= REPEATED_FAILURE_STOP_THRESHOLD {
+            return Some(SourceStopCondition::RepeatedFailure);
+        }
+    }
+    None
+}
+
+fn record_runtime_stop(
+    errors: &mut Vec<String>,
+    source_label: &'static str,
+    condition: SourceStopCondition,
+) {
+    let reason = if condition == SourceStopCondition::AccessBlocked {
+        "because the source blocked access"
+    } else {
+        "after repeated failed checks"
+    };
+    tracing::warn!(
+        source = source_label,
+        stop_condition = ?condition,
+        "Scheduled source check paused by a runtime stop condition"
+    );
+    errors.push(format!(
+        "{source_label} scheduled checks are paused {reason}. Use Check Now in Settings to try again."
+    ));
 }
 
 fn record_audit_failure(errors: &mut Vec<String>, source_label: &'static str) {
@@ -95,6 +163,18 @@ pub(super) async fn run_scraper<S: JobScraper + ?Sized>(
     let mut shutdown_rx = shutdown_signal.subscribe();
     if shutdown_requested.load(Ordering::Acquire) {
         return ScraperRunOutcome::Cancelled;
+    }
+    match crate::health::get_scraper_runs(db, source_id, STOP_HISTORY_WINDOW).await {
+        Ok(runs) => {
+            if let Some(condition) = runtime_stop_condition(&runs) {
+                record_runtime_stop(errors, source_label, condition);
+                return ScraperRunOutcome::Failure;
+            }
+        }
+        Err(_) => {
+            record_audit_failure(errors, source_label);
+            return ScraperRunOutcome::Failure;
+        }
     }
     let run_id = match crate::health::start_run(db, source_id).await {
         Ok(run_id) => run_id,
