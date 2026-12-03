@@ -1,3 +1,5 @@
+// Tests the security sensors that guard the external AI gateway and resume HTML sinks.
+
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -49,7 +51,7 @@ function writeResumeHtmlFixture(root, source) {
     join(root, "docs/security/XSS_PREVENTION.md"),
     [
       "temporary print iframe",
-      'iframe.setAttribute("sandbox", "allow-modals")',
+      'iframe.setAttribute("sandbox", "allow-modals allow-same-origin")',
       "iframe.srcdoc = sanitizeResumeHtmlDocument(html)",
     ].join("\n"),
   );
@@ -110,6 +112,28 @@ test("resume HTML boundary rejects unsandboxed print iframe sinks", () => {
   assert(
     violations.includes(
       "Resume Builder print iframe must not write sanitized HTML with document.write",
+    ),
+  );
+});
+
+test("resume HTML boundary rejects a print iframe that may run scripts", () => {
+  const root = mkdtempRoot("jobsentinel-html-boundary-");
+  writeResumeHtmlFixture(
+    root,
+    [
+      'iframe.setAttribute("sandbox", "allow-modals allow-same-origin allow-scripts");',
+      'iframe.setAttribute("referrerpolicy", "no-referrer");',
+      "const safeHtml = sanitizeResumeHtmlDocument(html);",
+      "iframe.srcdoc = safeHtml;",
+    ].join("\n"),
+  );
+
+  const violations = [];
+  checkResumeHtmlSinkBoundary(root, violations);
+
+  assert(
+    violations.includes(
+      "Resume Builder print iframe must stay sanitized, sandboxed, no-referrer, and srcdoc-based",
     ),
   );
 });

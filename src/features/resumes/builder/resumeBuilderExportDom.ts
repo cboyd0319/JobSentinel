@@ -25,7 +25,7 @@ export function downloadResumeJson(jsonResumeData: unknown, candidateName: strin
 
 export function openResumePrintDialog(html: string): void {
   const iframe = document.createElement("iframe");
-  iframe.setAttribute("sandbox", "allow-modals");
+  iframe.setAttribute("sandbox", "allow-modals allow-same-origin");
   iframe.setAttribute("referrerpolicy", "no-referrer");
   iframe.style.position = "fixed";
   iframe.style.right = "0";

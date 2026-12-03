@@ -1,3 +1,5 @@
+<!-- Explains how JobSentinel sanitizes and sandboxes user-authored resume HTML. -->
+
 # Cross-Site Scripting Prevention
 
 JobSentinel renders resume previews from user-authored resume content. Any HTML
@@ -20,10 +22,14 @@ placing resume HTML into the temporary print iframe in
 />
 
 // Print export uses a temporary iframe with srcdoc.
-iframe.setAttribute("sandbox", "allow-modals");
+iframe.setAttribute("sandbox", "allow-modals allow-same-origin");
 iframe.setAttribute("referrerpolicy", "no-referrer");
 iframe.srcdoc = sanitizeResumeHtmlDocument(html);
 ```
+
+The print iframe needs `allow-same-origin` because Chromium and WebView2 throw
+a SecurityError when the parent calls `print()` on an opaque-origin frame. It
+never gets `allow-scripts`, so the sanitized resume still cannot run code.
 
 `package.json` owns the DOMPurify dependency. Check the current installed
 version with:

@@ -23,7 +23,7 @@ describe("openResumePrintDialog", () => {
 
     const iframe = document.querySelector("iframe");
     expect(iframe).not.toBeNull();
-    expect(iframe).toHaveAttribute("sandbox", "allow-modals");
+    expect(iframe).toHaveAttribute("sandbox", "allow-modals allow-same-origin");
     expect(iframe).toHaveAttribute("referrerpolicy", "no-referrer");
     const html = iframe?.getAttribute("srcdoc") ?? "";
 

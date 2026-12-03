@@ -38,7 +38,7 @@ export function writeBaseRepo(root, csp) {
     [
       "# Security",
       "temporary print iframe",
-      'iframe.setAttribute("sandbox", "allow-modals")',
+      'iframe.setAttribute("sandbox", "allow-modals allow-same-origin")',
       "iframe.srcdoc = sanitizeResumeHtmlDocument(html)",
     ].join("\n"),
   );
@@ -310,7 +310,7 @@ export function writeBaseRepo(root, csp) {
     [
       "function openResumePrintDialog(html) {",
       "  const iframe = document.createElement('iframe');",
-      '  iframe.setAttribute("sandbox", "allow-modals");',
+      '  iframe.setAttribute("sandbox", "allow-modals allow-same-origin");',
       '  iframe.setAttribute("referrerpolicy", "no-referrer");',
       "  const safeHtml = sanitizeResumeHtmlDocument(html);",
       "  iframe.srcdoc = safeHtml;",

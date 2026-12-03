@@ -1,3 +1,5 @@
+// Security sensors that keep the external AI gateway guarded and resume HTML sinks sanitized and sandboxed.
+
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -92,7 +94,7 @@ export function checkResumeHtmlSinkBoundary(root, violations) {
   const printExport = readIfExists(root, "src/features/resumes/builder/resumeBuilderExportDom.ts", violations);
   if (
     !includesAll(printExport, [
-      'iframe.setAttribute("sandbox", "allow-modals")',
+      'iframe.setAttribute("sandbox", "allow-modals allow-same-origin")',
       'iframe.setAttribute("referrerpolicy", "no-referrer")',
       "const safeHtml = sanitizeResumeHtmlDocument(html)",
       "iframe.srcdoc = safeHtml",
@@ -111,7 +113,7 @@ export function checkResumeHtmlSinkBoundary(root, violations) {
   if (
     !includesAll(xssDocs, [
       "temporary print iframe",
-      'iframe.setAttribute("sandbox", "allow-modals")',
+      'iframe.setAttribute("sandbox", "allow-modals allow-same-origin")',
       "iframe.srcdoc = sanitizeResumeHtmlDocument(html)",
     ])
   ) {
