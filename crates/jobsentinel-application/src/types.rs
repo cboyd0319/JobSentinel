@@ -165,16 +165,4 @@ impl JobImportPreview {
     pub fn is_valid(&self) -> bool {
         self.missing_fields.is_empty()
     }
-
-    /// Get validation error message
-    pub fn validation_error(&self) -> Option<String> {
-        if self.missing_fields.is_empty() {
-            None
-        } else {
-            Some(format!(
-                "Missing required fields: {}",
-                self.missing_fields.join(", ")
-            ))
-        }
-    }
 }

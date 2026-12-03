@@ -91,7 +91,7 @@ pub(crate) fn get_search_country_options() -> Vec<(&'static str, &'static str)> 
 
 /// Search for jobs from all enabled sources
 ///
-/// This triggers a full scraping cycle across Greenhouse, Lever, and JobsWithGPT.
+/// This triggers one full scraping cycle across every enabled scheduled source.
 #[tauri::command]
 #[tracing::instrument(skip(state), level = "info")]
 pub(crate) async fn search_jobs(state: State<'_, AppState>) -> Result<Value, String> {
@@ -182,7 +182,7 @@ pub(crate) async fn get_job_by_id(
 
 /// Search jobs with filter
 #[tauri::command]
-#[tracing::instrument(skip(state))]
+#[tracing::instrument(skip(state, query))]
 pub(crate) async fn search_jobs_query(
     query: String,
     limit: usize,

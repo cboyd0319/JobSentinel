@@ -188,6 +188,40 @@ async fn save_config_updates_runtime_config_after_disk_save() {
 }
 
 #[tokio::test]
+async fn save_config_drops_scores_cached_under_previous_preferences() {
+    use crate::application::scoring::{get_cached_score, set_cached_score, ScoreCacheKey};
+    let runtime_config = RwLock::new(create_dashboard_test_config());
+    let temp_dir = tempfile::tempdir().unwrap();
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
+    let key = ScoreCacheKey::base("save-config-stale-score");
+    let score = crate::application::scoring::ScoringEngine::new(std::sync::Arc::new(
+        create_dashboard_test_config(),
+    ))
+    .score(&crate::application::Job::newly_discovered(
+        "Role",
+        "Example",
+        "https://example.test/role",
+        None,
+        "test",
+        chrono::Utc::now(),
+    ));
+    set_cached_score(key.clone(), score).await;
+
+    let mut new_config = create_dashboard_test_config();
+    new_config.salary_floor_usd = 95_000;
+    save_config_to_runtime_and_path(
+        serde_json::to_value(&new_config).unwrap(),
+        &runtime_config,
+        &temp_dir.path().join("config.json"),
+        &database,
+    )
+    .await
+    .unwrap();
+
+    assert!(get_cached_score(&key).await.is_none());
+}
+
+#[tokio::test]
 async fn save_config_clears_legacy_review_for_a_retired_source() {
     let previous = create_dashboard_test_config();
     let runtime_config = RwLock::new(previous.clone());

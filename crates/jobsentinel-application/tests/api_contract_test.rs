@@ -265,9 +265,8 @@ mod ats_commands {
 
         // get_applications_by_status returns ApplicationsByStatus
         let kanban = tracker.get_applications_by_status().await.unwrap();
-        // Structure should have Vec fields for each status (just verify it doesn't panic)
-        let _ = kanban.to_apply.len();
-        let _ = kanban.applied.len();
+        assert_eq!(kanban.to_apply.len(), 1);
+        assert!(kanban.applied.is_empty());
     }
 
     #[tokio::test]

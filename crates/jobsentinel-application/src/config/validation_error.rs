@@ -180,12 +180,6 @@ impl fmt::Display for ValidationError {
                     } else {
                         write!(f, "Scraping interval cannot exceed 168 hours (1 week)")
                     }
-                } else if field.contains("linkedin.limit") {
-                    if value.parse::<usize>().ok() == Some(0) {
-                        write!(f, "LinkedIn result limit must be at least 1")
-                    } else {
-                        write!(f, "LinkedIn result limit cannot exceed 100")
-                    }
                 } else {
                     match (min, max) {
                         (Some(min), Some(max)) => {

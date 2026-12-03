@@ -32,10 +32,7 @@ mod market_commands {
         let (database, _config, _temp_dir) = setup_test_env().await;
         let market = database.market_intelligence();
 
-        // run_daily_analysis returns Result<MarketSnapshot>
-        // May fail in empty database due to missing compute functions
-        let result = market.run_daily_analysis().await;
-        let _ = result; // Just verify the method exists and compiles
+        assert!(market.run_daily_analysis().await.is_ok());
     }
 }
 

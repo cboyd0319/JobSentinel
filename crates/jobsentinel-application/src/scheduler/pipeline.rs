@@ -1,4 +1,4 @@
-//! Main scraping pipeline orchestration
+//! Runs one scheduled source check cycle: fetch, score, persist, and alert.
 
 use anyhow::Result;
 use std::sync::Arc;
@@ -10,7 +10,7 @@ impl Scheduler {
     /// Run a single scraping cycle
     ///
     /// This is the main pipeline:
-    /// 1. Run all scrapers (Greenhouse, Lever, JobsWithGPT)
+    /// 1. Run every enabled scheduled source
     /// 2. Score each job
     /// 3. Store in database (with deduplication)
     /// 4. Send notifications for high-scoring jobs

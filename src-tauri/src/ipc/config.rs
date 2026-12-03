@@ -152,6 +152,8 @@ async fn save_config_to_runtime_and_path(
         let mut runtime_config = runtime_config.write().await;
         *runtime_config = parsed_config;
     }
+    // Cached scores were computed under the previous preferences.
+    crate::application::scoring::clear_score_cache().await;
 
     Ok(())
 }

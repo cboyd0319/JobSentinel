@@ -1,3 +1,5 @@
+//! Defines per-source config sections, including legacy sections kept only for compatibility.
+
 use jobsentinel_security::redacted_secret_for_debug;
 use serde::{Deserialize, Serialize};
 use std::fmt;
@@ -215,7 +217,7 @@ pub struct GlassdoorConfig {
 ///
 /// # Security
 /// The API key is stored through `CredentialService`, not config.
-#[derive(Clone, Serialize, Deserialize, Default)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct UsaJobsConfig {
     /// Enable USAJobs scraping
     #[serde(default)]
@@ -260,6 +262,24 @@ pub struct UsaJobsConfig {
     /// Maximum results to return (default: 100)
     #[serde(default = "super::super::defaults::default_usajobs_limit")]
     pub limit: usize,
+}
+
+impl Default for UsaJobsConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            api_key: String::new(),
+            email: String::new(),
+            keywords: None,
+            location: None,
+            radius: None,
+            remote_only: false,
+            pay_grade_min: None,
+            pay_grade_max: None,
+            date_posted_days: super::super::defaults::default_usajobs_date_posted(),
+            limit: super::super::defaults::default_usajobs_limit(),
+        }
+    }
 }
 
 impl fmt::Debug for UsaJobsConfig {

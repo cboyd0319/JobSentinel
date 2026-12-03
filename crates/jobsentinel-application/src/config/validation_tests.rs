@@ -97,6 +97,18 @@ mod validation_tests {
     }
 
     #[test]
+    fn enabling_usajobs_missing_from_saved_config_uses_valid_defaults() {
+        let mut config = create_minimal_valid_config();
+        config.usajobs = crate::config::UsaJobsConfig::default();
+        config.usajobs.enabled = true;
+        config.usajobs.email = "test@example.com".to_string();
+
+        assert!(validate_config(&config).is_ok());
+        assert_eq!(config.usajobs.date_posted_days, 30);
+        assert_eq!(config.usajobs.limit, 100);
+    }
+
+    #[test]
     fn test_usajobs_date_posted_out_of_range() {
         let mut config = create_minimal_valid_config();
         config.usajobs.enabled = true;

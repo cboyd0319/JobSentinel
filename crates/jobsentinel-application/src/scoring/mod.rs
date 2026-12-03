@@ -7,11 +7,11 @@ mod remote;
 mod synonyms;
 
 pub use cache::{
-    clear_score_cache, get_cached_score, invalidate_job, invalidate_resume, score_cache_stats,
-    set_cached_score, ScoreCacheKey, ScoreCacheStats,
+    clear_score_cache, get_cached_score, score_cache_stats, set_cached_score, ScoreCacheKey,
+    ScoreCacheStats,
 };
 pub use jobsentinel_intelligence::{JobScore, ScoreBreakdown};
-pub use remote::{detect_remote_status, score_remote_match, RemoteStatus, UserRemotePreference};
+pub use remote::{detect_remote_status, RemoteStatus};
 pub use synonyms::SynonymMap;
 
 use crate::config::Config;

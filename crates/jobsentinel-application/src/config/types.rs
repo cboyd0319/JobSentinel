@@ -306,7 +306,7 @@ pub struct LocationPreferences {
 }
 
 /// Auto-refresh configuration for the frontend
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AutoRefreshConfig {
     /// Enable automatic job refresh
     #[serde(default)]
@@ -315,6 +315,15 @@ pub struct AutoRefreshConfig {
     /// Refresh interval in minutes (default: 30)
     #[serde(default = "super::defaults::default_auto_refresh_interval")]
     pub interval_minutes: u32,
+}
+
+impl Default for AutoRefreshConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            interval_minutes: super::defaults::default_auto_refresh_interval(),
+        }
+    }
 }
 
 #[cfg(test)]

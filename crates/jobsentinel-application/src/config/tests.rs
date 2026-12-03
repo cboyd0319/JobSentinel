@@ -194,11 +194,9 @@ mod tests {
             auto_refresh.enabled, false,
             "AutoRefresh should default to disabled"
         );
-        // Note: Default::default() uses u32::default() (0), not default_auto_refresh_interval()
-        // The custom default (30) only applies during JSON deserialization
         assert_eq!(
-            auto_refresh.interval_minutes, 0,
-            "AutoRefresh interval defaults to 0 via Default trait"
+            auto_refresh.interval_minutes, 30,
+            "AutoRefresh interval defaults to 30 so enabling it later can be saved"
         );
     }
 
@@ -344,11 +342,9 @@ mod tests {
             config.auto_refresh.enabled, false,
             "auto_refresh.enabled should default to false"
         );
-        // When auto_refresh field is completely missing, serde uses Default::default() for the entire struct
-        // This gives interval=0, not the field-level default of 30
         assert_eq!(
-            config.auto_refresh.interval_minutes, 0,
-            "auto_refresh.interval_minutes defaults to 0 when field is missing"
+            config.auto_refresh.interval_minutes, 30,
+            "auto_refresh.interval_minutes defaults to 30 when field is missing"
         );
     }
 
