@@ -132,6 +132,18 @@ impl AutomationManager {
         attempt_from_row(row)
     }
 
+    /// Count attempts created since local midnight, for the daily review pace.
+    pub async fn count_attempts_created_today(&self) -> Result<i64> {
+        let count = sqlx::query_scalar(
+            "SELECT COUNT(*) FROM application_attempts \
+             WHERE date(created_at, 'localtime') = date('now', 'localtime')",
+        )
+        .fetch_one(&self.db)
+        .await?;
+
+        Ok(count)
+    }
+
     /// Retrieve recent automation attempts for a job, newest first.
     pub async fn get_attempts_for_job(
         &self,

@@ -179,59 +179,6 @@ describe("AnalyticsPanel goals and empty states", () => {
         ).not.toBeInTheDocument();
       });
     });
-
-    it("hides source section when no sources", async () => {
-      mockCachedInvoke.mockResolvedValue({
-        ...mockStats,
-        by_source: undefined,
-      });
-
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        expect(screen.queryByText("Replies by Job Source")).not.toBeInTheDocument();
-      });
-    });
-
-    it("hides response time when zero", async () => {
-      mockCachedInvoke.mockResolvedValue({
-        ...mockStats,
-        avg_response_days: 0,
-      });
-
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        expect(screen.queryByText("Average Reply Time")).not.toBeInTheDocument();
-      });
-    });
-  });
-
-  describe("company response times", () => {
-    it("shows fastest responders section", async () => {
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        expect(screen.getByText("Fastest Replies")).toBeInTheDocument();
-      });
-    });
-
-    it("shows slowest responders section", async () => {
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        expect(screen.getByText("Slowest Replies")).toBeInTheDocument();
-      });
-    });
-
-    it("shows awaiting reply section", async () => {
-      render(<AnalyticsPanel onClose={mockOnClose} />);
-
-      await waitFor(() => {
-        expect(screen.getByText(/awaiting reply/i)).toBeInTheDocument();
-        expect(screen.getByText("NoResponse Inc")).toBeInTheDocument();
-      });
-    });
   });
 
   describe("accessibility", () => {

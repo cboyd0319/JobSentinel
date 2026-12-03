@@ -1,3 +1,4 @@
+// Shares AnalyticsPanel test mocks and a sample application summary.
 import { vi } from "vitest";
 
 export const mockCachedInvoke = vi.fn();
@@ -75,17 +76,6 @@ export const mockStats = {
     { week: "2024-01", count: 12 },
     { week: "2024-02", count: 18 },
     { week: "2024-03", count: 20 },
-  ],
-  by_source: [
-    { source: "linkedin", count: 25, response_rate: 40 },
-    { source: "greenhouse", count: 15, response_rate: 55 },
-    { source: "jobswithgpt", count: 4, response_rate: 25 },
-  ],
-  avg_response_days: 7.5,
-  company_response_times: [
-    { company: "FastCorp", applications: 3, responses: 3, avg_days: 2 },
-    { company: "SlowCo", applications: 2, responses: 1, avg_days: 21 },
-    { company: "NoResponse Inc", applications: 5, responses: 0, avg_days: null },
   ],
 };
 

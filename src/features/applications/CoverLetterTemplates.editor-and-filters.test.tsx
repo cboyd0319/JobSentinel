@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+// Tests cover letter template editing, errors, category filters and blank insertion.
+import { describe, it, expect, beforeEach } from "vitest";
 import { screen, fireEvent, waitFor } from "@testing-library/react";
 import {
   mockInvoke,
@@ -8,7 +9,6 @@ import {
   setupCoverLetterTemplateMocks,
 } from "./CoverLetterTemplates.testSupport";
 import { CoverLetterTemplates } from "./CoverLetterTemplates";
-import type { JobForTemplate } from "./coverLetterTemplate";
 
 describe("CoverLetterTemplates", () => {
   const privateFailure = new Error(
@@ -40,7 +40,7 @@ describe("CoverLetterTemplates", () => {
       expect(screen.getByRole("combobox")).toBeInTheDocument();
     });
 
-    it("shows plain-language auto-fill blank buttons in editor", async () => {
+    it("shows plain-language blank buttons in editor", async () => {
       renderWithProviders(<CoverLetterTemplates />);
 
       await waitFor(() => {
@@ -49,7 +49,7 @@ describe("CoverLetterTemplates", () => {
 
       fireEvent.click(screen.getByRole("button", { name: "New Template" }));
 
-      expect(screen.getByText("Use a label to add an auto-fill blank:")).toBeInTheDocument();
+      expect(screen.getByText("Insert a blank to replace yourself before sending:")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Insert Company" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Insert Job Title" })).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "{company}" })).not.toBeInTheDocument();
@@ -235,93 +235,4 @@ describe("CoverLetterTemplates", () => {
       expect(screen.getByText("Tech Template")).toBeInTheDocument();
     });
   });
-
-  describe("Use for Job functionality", () => {
-    const selectedJob: JobForTemplate = {
-      title: "Frontend Developer",
-      company: "Acme Inc",
-      location: "Remote",
-    };
-
-    beforeEach(() => {
-      mockInvoke
-        .mockResolvedValueOnce(0) // seed_default_templates
-        .mockResolvedValueOnce([mockTemplate]); // list_cover_letter_templates
-    });
-
-    it("shows Use for Job button when job is provided", async () => {
-      renderWithProviders(<CoverLetterTemplates selectedJob={selectedJob} />);
-
-      await waitFor(() => {
-        expect(screen.getByRole("button", { name: "Use for Job" })).toBeInTheDocument();
-      });
-    });
-
-    it("does not show Use for Job button when no job", async () => {
-      renderWithProviders(<CoverLetterTemplates />);
-
-      await waitFor(() => {
-        expect(screen.getByText("Test Template")).toBeInTheDocument();
-      });
-
-      expect(screen.queryByRole("button", { name: "Use for Job" })).not.toBeInTheDocument();
-    });
-
-    it("fills template and copies when Use for Job is clicked", async () => {
-      renderWithProviders(<CoverLetterTemplates selectedJob={selectedJob} />);
-
-      await waitFor(() => {
-        expect(screen.getByRole("button", { name: "Use for Job" })).toBeInTheDocument();
-      });
-
-      fireEvent.click(screen.getByRole("button", { name: "Use for Job" }));
-
-      await waitFor(() => {
-        expect(navigator.clipboard.writeText).toHaveBeenCalled();
-        const writtenContent = (navigator.clipboard.writeText as ReturnType<typeof vi.fn>).mock.calls[0][0];
-        expect(writtenContent).toContain("Acme Inc");
-        expect(writtenContent).toContain("Frontend Developer");
-      });
-    });
-
-    it("shows success toast with placeholder warning", async () => {
-      renderWithProviders(<CoverLetterTemplates selectedJob={selectedJob} />);
-
-      await waitFor(() => {
-        expect(screen.getByRole("button", { name: "Use for Job" })).toBeInTheDocument();
-      });
-
-      fireEvent.click(screen.getByRole("button", { name: "Use for Job" }));
-
-      await waitFor(() => {
-        expect(mockToast.success).toHaveBeenCalledWith(
-          "Draft copied",
-          "Review any blanks before sending"
-        );
-      });
-    });
-
-    it("uses plain recovery copy when filled template copying fails", async () => {
-      (navigator.clipboard.writeText as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
-        new Error("copy denied"),
-      );
-
-      renderWithProviders(<CoverLetterTemplates selectedJob={selectedJob} />);
-
-      await waitFor(() => {
-        expect(screen.getByRole("button", { name: "Use for Job" })).toBeInTheDocument();
-      });
-
-      fireEvent.click(screen.getByRole("button", { name: "Use for Job" }));
-
-      await waitFor(() => {
-        expect(mockToast.error).toHaveBeenCalledWith(
-          "Could not copy template",
-          "Give JobSentinel clipboard permission, then copy again. The template text is still saved.",
-        );
-      });
-      expect(toastErrorText()).not.toContain("Failed to copy");
-    });
-  });
-
 });

@@ -8,7 +8,6 @@ import { useToast } from '../../shared/toast/useToast';
 import { useUndo } from '../../shared/undo/useUndo';
 import { LoadingSpinner } from '../../ui/LoadingSpinner';
 import { logError } from '../../shared/errorReporting/logger';
-import type { JobForTemplate } from './coverLetterTemplate';
 import { getUserFriendlyError } from '../../shared/errorReporting/messages';
 import { CoverLetterReviewChecklist } from './CoverLetterReviewChecklist';
 import {
@@ -24,12 +23,7 @@ function getTemplateErrorAction(error: unknown): string {
   return friendly.action ?? friendly.message;
 }
 
-interface CoverLetterTemplatesProps {
-  /** Optional job to enable "Use for Job" template button */
-  selectedJob?: JobForTemplate | null;
-}
-
-export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selectedJob }: CoverLetterTemplatesProps = {}) {
+export const CoverLetterTemplates = memo(function CoverLetterTemplates() {
   const [templates, setTemplates] = useState<CoverLetterTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -248,18 +242,6 @@ export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selecte
     }
   };
 
-  const handleUseForJob = async (filledContent: string) => {
-    try {
-      await navigator.clipboard.writeText(filledContent);
-      toast.success(
-        'Draft copied',
-        'Review any blanks before sending'
-      );
-    } catch {
-      toast.error('Could not copy template', CLIPBOARD_RECOVERY_MESSAGE);
-    }
-  };
-
   const showEditor = isCreating || editingTemplate;
 
   if (loading) {
@@ -397,11 +379,9 @@ export const CoverLetterTemplates = memo(function CoverLetterTemplates({ selecte
               <TemplatePreview
                 key={template.id}
                 template={template}
-                selectedJob={selectedJob}
                 onEdit={() => setEditingTemplate(template)}
                 onDelete={() => setDeleteConfirm(template.id)}
                 onCopy={() => handleCopyTemplate(template)}
-                onUseForJob={selectedJob ? handleUseForJob : undefined}
               />
             ))}
           </div>

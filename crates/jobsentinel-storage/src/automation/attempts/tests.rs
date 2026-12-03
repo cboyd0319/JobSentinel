@@ -171,3 +171,29 @@ async fn every_detected_ats_platform_can_be_recorded() {
         );
     }
 }
+
+#[tokio::test]
+async fn daily_attempt_count_ignores_earlier_days() {
+    let manager = AutomationManager::new(crate::test_support::migrated_pool().await);
+    sqlx::query("INSERT INTO jobs (hash, title, company, url, score, source) VALUES ('job', 'Role', 'Co', 'https://example.com', 0.5, 'manual')")
+        .execute(&manager.db)
+        .await
+        .unwrap();
+    let old = manager
+        .create_attempt("job", AtsPlatform::Lever)
+        .await
+        .unwrap();
+    manager
+        .create_attempt("job", AtsPlatform::Lever)
+        .await
+        .unwrap();
+    sqlx::query(
+        "UPDATE application_attempts SET created_at = datetime('now', '-2 days') WHERE id = ?",
+    )
+    .bind(old)
+    .execute(&manager.db)
+    .await
+    .unwrap();
+
+    assert_eq!(manager.count_attempts_created_today().await.unwrap(), 1);
+}

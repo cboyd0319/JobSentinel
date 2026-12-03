@@ -73,12 +73,11 @@ export default function ApplicationsPage({
   const [showAnalytics, setShowAnalytics] = useState(false);
   const [showInterviews, setShowInterviews] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
-  const dragStartColumnRef = useRef<StatusKey | null>(null);
+  const dragStartAppsRef = useRef<ApplicationsByStatus | null>(null);
   const fetchRequest = useRef(0);
   const toast = useToast();
   const { pushAction } = useUndo();
 
-  // Accessibility IDs (SSR-safe)
   const appStatusId = useId();
   const appNotesId = useId();
 
@@ -98,7 +97,6 @@ export default function ApplicationsPage({
     const request = ++fetchRequest.current;
     try {
       setLoading(true);
-      // Use cached invoke with short TTL (5s) - data changes frequently via drag/drop
       const [appsData, remindersData] = await Promise.all([
         cachedInvoke<ApplicationsByStatus>("get_applications_kanban", undefined, 5_000),
         cachedInvoke<PendingReminder[]>("get_pending_reminders", undefined, 10_000),
@@ -139,7 +137,14 @@ export default function ApplicationsPage({
   const handleDragStart = (event: DragStartEvent) => {
     const appId = event.active.id as number;
     setActiveId(appId);
-    dragStartColumnRef.current = findColumnForApp(appId);
+    dragStartAppsRef.current = applications;
+  };
+
+  // Undo the optimistic drag-over move when the drag is cancelled or dropped outside a column.
+  const handleDragCancel = () => {
+    setActiveId(null);
+    if (dragStartAppsRef.current) setApplications(dragStartAppsRef.current);
+    dragStartAppsRef.current = null;
   };
 
   const handleDragOver = (event: DragOverEvent) => {
@@ -173,13 +178,17 @@ export default function ApplicationsPage({
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
+    if (!over) {
+      handleDragCancel();
+      return;
+    }
     setActiveId(null);
-    const oldColumn = dragStartColumnRef.current;
-    dragStartColumnRef.current = null;
-
-    if (!over || !applications) return;
-
     const activeId = active.id as number;
+    const oldColumn = findColumnForApplication(dragStartAppsRef.current, activeId);
+    dragStartAppsRef.current = null;
+
+    if (!applications) return;
+
     const newColumn = findColumnForApp(activeId);
 
     if (!newColumn || !oldColumn) return;
@@ -190,16 +199,13 @@ export default function ApplicationsPage({
       .find((candidate) => candidate.id === activeId);
     if (!app) return;
 
-    // Persist the change to backend
     try {
       await safeInvokeWithToast("update_application_status", { applicationId: activeId, status: newColumn }, toast, {
         logContext: "Update application status",
       });
-      // Invalidate cache after mutation
       invalidateCacheByCommand("get_applications_kanban");
       const newLabel = STATUS_COLUMNS.find((c) => c.key === newColumn)?.label;
 
-      // Push undoable action
       pushAction({
         type: "status",
         description: `Moved ${app.job_title} to ${newLabel}`,
@@ -215,8 +221,7 @@ export default function ApplicationsPage({
         },
       });
     } catch {
-      // Error already logged and shown to user via safeInvokeWithToast
-      // Revert by refetching
+      // Already shown by safeInvokeWithToast; refetch to revert the optimistic move.
       invalidateCacheByCommand("get_applications_kanban");
       fetchData();
     }
@@ -242,22 +247,21 @@ export default function ApplicationsPage({
   };
 
   const handleAddNotes = async () => {
-    if (!selectedApp || !notes.trim()) return;
+    if (!selectedApp) return;
     const appId = selectedApp.id;
     const appTitle = selectedApp.job_title;
-    const previousNotes = selectedApp.notes;
-    const newNotes = notes;
+    const previousNotes = selectedApp.notes ?? "";
+    // Saving a blank field clears the note.
+    const newNotes = notes.trim() ? notes : "";
 
     try {
       await safeInvokeWithToast("add_application_notes", { applicationId: appId, notes: newNotes }, toast, {
         logContext: "Add application notes",
       });
-      // Invalidate cache after mutation
       invalidateCacheByCommand("get_applications_kanban");
       closeApplicationDetail();
       fetchData();
 
-      // Push undoable action
       pushAction({
         type: "notes",
         description: `Updated notes for ${appTitle}`,
@@ -282,7 +286,6 @@ export default function ApplicationsPage({
       await safeInvokeWithToast("complete_reminder", { reminderId }, toast, {
         logContext: "Complete reminder",
       });
-      // Invalidate cache after mutation
       invalidateCacheByCommand("get_pending_reminders");
       toast.success("Reminder completed", "Marked as done");
       fetchData();
@@ -330,7 +333,6 @@ export default function ApplicationsPage({
   const getActiveApp = (): Application | null =>
     findApplicationById(applications, activeId);
 
-  // Memoized application stats to avoid recalculating on every render
   const stats = useMemo(() => getApplicationStats(applications), [applications]);
 
   const hasTrackedApplications = useMemo(
@@ -373,7 +375,6 @@ export default function ApplicationsPage({
           onImportJob={onImportJob}
         />
 
-        {/* Reminders */}
         {reminders.length > 0 && (
           <Card className="mb-6 dark:bg-surface-800" data-testid="pending-reminders">
             <h2 className="font-display text-display-sm text-surface-900 dark:text-white mb-4">
@@ -408,13 +409,13 @@ export default function ApplicationsPage({
           </Card>
         )}
 
-        {/* Drag and Drop Kanban Board */}
         <DndContext
           sensors={sensors}
           collisionDetection={APPLICATION_DRAG_COLLISION_DETECTION}
           onDragStart={handleDragStart}
           onDragOver={handleDragOver}
           onDragEnd={handleDragEnd}
+          onDragCancel={handleDragCancel}
         >
           <div className="pb-4" data-testid="kanban-board">
             {!hasTrackedApplications && (

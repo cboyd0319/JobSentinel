@@ -1,6 +1,5 @@
 // Defines application summary contracts, chart labels and the local weekly plan helpers.
 import { readStorageValue, removeStorageValue, writeStorageValue } from "../../shared/browserStorage";
-import { getJobSourceGuidance } from "../../shared/jobSourceGuidance";
 
 export interface StatusCounts {
   to_apply: number;
@@ -22,36 +21,18 @@ export interface WeeklyData {
   count: number;
 }
 
-export interface SourceStats {
-  source: string;
-  count: number;
-  response_rate: number;
-}
-
-export interface CompanyResponseStats {
-  company: string;
-  applications: number;
-  responses: number;
-  avg_days: number | null;
-}
-
 export interface ApplicationStats {
   total: number;
   by_status: StatusCounts;
   response_rate: number;
   offer_rate: number;
   weekly_applications: WeeklyData[];
-  by_source?: SourceStats[];
-  avg_response_days?: number;
-  company_response_times?: CompanyResponseStats[];
 }
 
 export interface WeeklyGoal {
   target: number;
   weekStart: string;
 }
-
-export type DateRange = "all" | "30" | "60" | "90";
 
 const WEEKLY_GOALS_KEY = "jobsentinel_weekly_goals";
 
@@ -83,16 +64,6 @@ export const STATUS_LABELS: Record<string, string> = {
   rejected: "Not Selected",
   ghosted: "No Response",
   withdrawn: "Withdrawn",
-};
-
-export const SOURCE_COLORS: Record<string, string> = {
-  linkedin: "#0A66C2",
-  greenhouse: "#3AB549",
-  lever: "#5B21B6",
-  jobswithgpt: "#F59E0B",
-  glassdoor: "#00A264",
-  direct: "#6B7280",
-  other: "#9CA3AF",
 };
 
 export function getWeeklyGoal(): WeeklyGoal | null {
@@ -149,8 +120,4 @@ export function getCurrentWeekApplications(weeklyData: WeeklyData[], now = new D
   const week = Math.floor((dayOfYear + 7 - mondayBasedWeekday) / 7);
   const key = `${now.getUTCFullYear()}-${String(week).padStart(2, "0")}`;
   return weeklyData.find((entry) => entry.week === key)?.count ?? 0;
-}
-
-export function getSourceDisplayName(source: string): string {
-  return getJobSourceGuidance(source).label;
 }

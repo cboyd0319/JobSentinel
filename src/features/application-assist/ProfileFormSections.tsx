@@ -1,3 +1,5 @@
+// Renders the Application Assist profile form sections and their small icons.
+
 import { Button } from "../../ui/Button";
 import { HelpIcon } from "../../ui/HelpIcon";
 import { Input } from "../../ui/Input";
@@ -297,16 +299,12 @@ export function WorkAuthorizationSection({
 
 interface ReviewPaceSectionProps {
   maxApplicationsPerDay: number;
-  requireManualApproval: boolean;
   setMaxApplicationsPerDay: (value: number) => void;
-  setRequireManualApproval: (value: boolean) => void;
 }
 
 export function ReviewPaceSection({
   maxApplicationsPerDay,
-  requireManualApproval,
   setMaxApplicationsPerDay,
-  setRequireManualApproval,
 }: ReviewPaceSectionProps) {
   const hasStandardReviewPace = REVIEW_PACE_OPTIONS.some(
     (option) => option === maxApplicationsPerDay,
@@ -344,7 +342,7 @@ export function ReviewPaceSection({
             </select>
           </div>
           <p className="text-xs text-surface-500 dark:text-surface-400">
-            Use a pace you can review carefully. JobSentinel never submits applications for you.
+            After this many prepared forms in a day, Prepare Form waits until tomorrow. JobSentinel never submits applications for you.
           </p>
           {!hasStandardReviewPace && maxApplicationsPerDay > 0 && (
             <p className="text-xs text-amber-600 dark:text-amber-400">
@@ -352,22 +350,6 @@ export function ReviewPaceSection({
             </p>
           )}
         </div>
-        <label className="flex items-start gap-3 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={requireManualApproval}
-            onChange={(e) => setRequireManualApproval(e.target.checked)}
-            className="mt-1 w-4 h-4 rounded border-surface-300 text-sentinel-500 focus-visible:ring-sentinel-500"
-          />
-          <div>
-            <span className="text-surface-700 dark:text-surface-300 font-medium">
-              Ask me before each form
-            </span>
-            <p className="text-sm text-surface-500 dark:text-surface-400">
-              Review every application before JobSentinel prepares details (recommended)
-            </p>
-          </div>
-        </label>
       </div>
     </section>
   );

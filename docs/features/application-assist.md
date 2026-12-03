@@ -52,7 +52,7 @@ Before using Application Assist, fill in your information:
 
 1. Open **Application Assist** in the sidebar.
 2. Fill out your profile.
-3. Keep **Ask me before each form** enabled.
+3. Choose how many forms you want to review per day.
 
 ### Contact Info
 
@@ -73,10 +73,13 @@ Before using Application Assist, fill in your information:
 
 ### Review Pace
 
-- **Applications to review per day** - a guardrail against spending too much
-  energy on forms in one day.
-- **Ask me before each form** - shows a preview before JobSentinel prepares
-  details on a form. Keep this on unless you have a clear reason to change it.
+- **Applications to review per day** - after this many prepared forms in one
+  day, **Prepare Form** stops and asks you to apply manually or come back
+  tomorrow. Every prepared form counts, including ones that failed or that you
+  did not submit.
+
+Every **Prepare Form** shows a preview first, and JobSentinel never submits, so
+there is no setting to turn review off.
 
 ### Resume File
 
@@ -305,13 +308,14 @@ verification.
 
 ### Review Pace
 
-The default daily review pace protects your time and attention. Keep it at a
-level where every application can still be reviewed carefully.
+The daily review pace, 10 by default, protects your time and attention. Once
+you reach it, Prepare Form refuses new forms until the next local day. Keep it
+at a level where every application can still be reviewed carefully.
 
 ### Manual Review
 
-Manual review is enabled by default. You see a preview before JobSentinel
-prepares details on any form.
+Manual review is always on. You see a preview before JobSentinel prepares
+details on any form.
 
 ### No Final Submit
 

@@ -36,6 +36,10 @@ interface ApplyButtonProps {
 const APPLICATION_PLATFORM_HELP = "Recognized application form";
 
 function getSafeFormPreparationError(error: unknown) {
+  // The backend's daily review pace refusal is plain guidance with no private details.
+  if (typeof error === "string" && error.includes("daily review pace")) {
+    return { title: "Daily review pace reached", message: error, action: undefined };
+  }
   const friendly = getUserFriendlyError(error);
   return {
     title: friendly.title,

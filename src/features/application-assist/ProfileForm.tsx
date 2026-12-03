@@ -1,3 +1,5 @@
+// Edits the saved Application Assist profile, resume file and daily review pace.
+
 import { useState, useEffect, useCallback, useMemo, useRef, memo } from "react";
 import { invoke } from "../../platform/tauri";
 import { Button } from "../../ui/Button";
@@ -48,7 +50,6 @@ export const ProfileForm = memo(function ProfileForm({ onSaved }: ProfileFormPro
   const [usWorkAuthorized, setUsWorkAuthorized] = useState(true);
   const [requiresSponsorship, setRequiresSponsorship] = useState(false);
   const [maxApplicationsPerDay, setMaxApplicationsPerDay] = useState(10);
-  const [requireManualApproval, setRequireManualApproval] = useState(true);
 
   // Track original values for dirty detection
   const [originalValues, setOriginalValues] = useState<FormSnapshot | null>(null);
@@ -106,10 +107,9 @@ export const ProfileForm = memo(function ProfileForm({ onSaved }: ProfileFormPro
       resumeFileMarkedForClear ||
       usWorkAuthorized !== originalValues.usWorkAuthorized ||
       requiresSponsorship !== originalValues.requiresSponsorship ||
-      maxApplicationsPerDay !== originalValues.maxApplicationsPerDay ||
-      requireManualApproval !== originalValues.requireManualApproval
+      maxApplicationsPerDay !== originalValues.maxApplicationsPerDay
     );
-  }, [originalValues, fullName, email, phone, linkedinUrl, githubUrl, portfolioUrl, websiteUrl, selectedResumeFileToken, resumeFileMarkedForClear, usWorkAuthorized, requiresSponsorship, maxApplicationsPerDay, requireManualApproval]);
+  }, [originalValues, fullName, email, phone, linkedinUrl, githubUrl, portfolioUrl, websiteUrl, selectedResumeFileToken, resumeFileMarkedForClear, usWorkAuthorized, requiresSponsorship, maxApplicationsPerDay]);
 
   // Compute if form has unsaved changes
   const isDirty = useMemo(() => hasPendingChanges(), [hasPendingChanges]);
@@ -136,7 +136,6 @@ export const ProfileForm = memo(function ProfileForm({ onSaved }: ProfileFormPro
         setUsWorkAuthorized(data.usWorkAuthorized);
         setRequiresSponsorship(data.requiresSponsorship);
         setMaxApplicationsPerDay(data.maxApplicationsPerDay);
-        setRequireManualApproval(data.requireManualApproval);
         // Store original values for dirty detection
         setOriginalValues({
           fullName: data.fullName,
@@ -149,7 +148,6 @@ export const ProfileForm = memo(function ProfileForm({ onSaved }: ProfileFormPro
           usWorkAuthorized: data.usWorkAuthorized,
           requiresSponsorship: data.requiresSponsorship,
           maxApplicationsPerDay: data.maxApplicationsPerDay,
-          requireManualApproval: data.requireManualApproval,
         });
       } else {
         // New profile - track initial empty state
@@ -164,7 +162,6 @@ export const ProfileForm = memo(function ProfileForm({ onSaved }: ProfileFormPro
           usWorkAuthorized: true,
           requiresSponsorship: false,
           maxApplicationsPerDay: 10,
-          requireManualApproval: true,
         });
         setSavedResumeFileName("");
         setSelectedResumeFileToken("");
@@ -267,7 +264,8 @@ export const ProfileForm = memo(function ProfileForm({ onSaved }: ProfileFormPro
         us_work_authorized: usWorkAuthorized,
         requires_sponsorship: requiresSponsorship,
         max_applications_per_day: maxApplicationsPerDay,
-        require_manual_approval: requireManualApproval,
+        // Every prepared form is previewed and submitted by the user, so this stays on.
+        require_manual_approval: true,
       };
 
       await invoke("upsert_application_profile", { input });
@@ -293,7 +291,6 @@ export const ProfileForm = memo(function ProfileForm({ onSaved }: ProfileFormPro
         usWorkAuthorized,
         requiresSponsorship,
         maxApplicationsPerDay,
-        requireManualApproval,
       });
       onSaved?.();
     } catch (error: unknown) {
@@ -320,7 +317,6 @@ export const ProfileForm = memo(function ProfileForm({ onSaved }: ProfileFormPro
     usWorkAuthorized,
     requiresSponsorship,
     maxApplicationsPerDay,
-    requireManualApproval,
     validateField,
     hasPendingChanges,
     showError,
@@ -429,9 +425,7 @@ export const ProfileForm = memo(function ProfileForm({ onSaved }: ProfileFormPro
 
         <ReviewPaceSection
           maxApplicationsPerDay={maxApplicationsPerDay}
-          requireManualApproval={requireManualApproval}
           setMaxApplicationsPerDay={setMaxApplicationsPerDay}
-          setRequireManualApproval={setRequireManualApproval}
         />
 
         {/* Save Button */}

@@ -1,3 +1,5 @@
+// Loads the application summary and hosts the analytics dashboard modal.
+
 import { useEffect, useState, useCallback, memo } from "react";
 import { cachedInvoke } from "../../platform/tauri";
 import { Modal } from "../../ui/Modal";
@@ -7,7 +9,6 @@ import {
   saveWeeklyGoal,
   STATUS_LABELS,
   type ApplicationStats,
-  type DateRange,
   type WeeklyGoal,
 } from "./analyticsPanelModel";
 import { AnalyticsDashboard } from "./AnalyticsDashboard";
@@ -20,7 +21,6 @@ export const AnalyticsPanel = memo(function AnalyticsPanel({ onClose }: Analytic
   const [stats, setStats] = useState<ApplicationStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [dateRange, setDateRange] = useState<DateRange>('all');
   const [weeklyGoal, setWeeklyGoal] = useState<WeeklyGoal | null>(null);
   const [showGoalInput, setShowGoalInput] = useState(false);
   const [goalInput, setGoalInput] = useState('');
@@ -44,12 +44,9 @@ export const AnalyticsPanel = memo(function AnalyticsPanel({ onClose }: Analytic
     setLoading(true);
     setError(null);
     try {
-      // Pass date range filter if not 'all'
-      const days = parseInt(dateRange, 10);
-      const params = dateRange !== 'all' && !isNaN(days) ? { days } : undefined;
       const data = await cachedInvoke<ApplicationStats>(
         "get_application_stats",
-        params,
+        undefined,
         30_000
       );
       setStats(data);
@@ -59,7 +56,7 @@ export const AnalyticsPanel = memo(function AnalyticsPanel({ onClose }: Analytic
     } finally {
       setLoading(false);
     }
-  }, [dateRange]);
+  }, []);
 
   useEffect(() => {
     fetchStats();
@@ -172,11 +169,9 @@ export const AnalyticsPanel = memo(function AnalyticsPanel({ onClose }: Analytic
       closeButtonLabel="Close application summary"
     >
       <AnalyticsDashboard
-        dateRange={dateRange}
         goalInput={goalInput}
         handleExportCSV={handleExportCSV}
         handleSetGoal={handleSetGoal}
-        setDateRange={setDateRange}
         setGoalInput={setGoalInput}
         setShowGoalInput={setShowGoalInput}
         showGoalInput={showGoalInput}

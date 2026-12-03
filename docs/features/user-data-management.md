@@ -50,9 +50,10 @@ are optional. They are used only after the user configures them.
 
 ### Cover Letter Templates
 
-Templates help users avoid starting from a blank page. JobSentinel can fill
-known placeholders such as company name, job title, hiring contact, department,
-location, and listed pay range.
+Templates help users avoid starting from a blank page. The editor can insert
+blanks for company, job title, location, hiring manager, two skills, years of
+experience, your name, and date. **Copy** keeps those blanks as written, so you
+replace each one yourself before sending.
 
 The user always reviews the result. JobSentinel does not submit the letter.
 The templates page shows a **Cover Letter Review** checklist backed by

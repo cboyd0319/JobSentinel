@@ -1,3 +1,4 @@
+// Wraps Application Assist page locators and actions for Playwright journeys.
 import { expect, Locator, Page } from "@playwright/test";
 import { BasePage } from "./BasePage";
 
@@ -71,10 +72,6 @@ export class OneClickApplyPage extends BasePage {
 
   get maxApplicationsSelect(): Locator {
     return this.page.getByLabel("Applications to review per day");
-  }
-
-  get manualApprovalCheckbox(): Locator {
-    return this.page.getByLabel(/Ask me before each form/);
   }
 
   get saveProfileButton(): Locator {

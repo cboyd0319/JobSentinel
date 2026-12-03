@@ -1,3 +1,4 @@
+// Tests ApplyButton error, refusal and recovery states while preparing a form.
 import { describe, it, expect, beforeEach } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -44,6 +45,30 @@ describe("ApplyButton", () => {
 
       await waitFor(() => {
         expect(screen.getByRole("dialog")).toHaveTextContent(/safe support report/i);
+      });
+    });
+
+    it("shows the daily review pace refusal as written", async () => {
+      const user = userEvent.setup();
+      const paceError =
+        "You prepared 10 application forms today, your daily review pace. Apply manually, or raise the pace in Application Assist.";
+      mockInvoke.mockImplementation((cmd) => {
+        if (cmd === "detect_ats_platform") return Promise.resolve(mockAtsDetection);
+        if (cmd === "has_application_profile") return Promise.resolve(true);
+        if (cmd === "is_browser_running") return Promise.resolve(false);
+        if (cmd === "fill_application_form") return Promise.reject(paceError);
+        return Promise.resolve(null);
+      });
+
+      renderWithToast(<ApplyButton job={mockJob} />);
+      await waitFor(() => {
+        expect(screen.getByRole("button", { name: /prepare form/i })).not.toBeDisabled();
+      });
+      await user.click(screen.getByRole("button", { name: /prepare form/i }));
+      await user.click(await screen.findByRole("button", { name: /prepare details/i }));
+
+      await waitFor(() => {
+        expect(screen.getByRole("dialog")).toHaveTextContent(paceError);
       });
     });
 
