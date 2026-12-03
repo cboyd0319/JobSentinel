@@ -64,7 +64,7 @@ Use [current status](../harness/current-status.md) for current release gates and
 | Setup and saved searches | Start from plain job goals, locations, pay floors, work modes, and reviewed source choices | Local only, sensitive | [Quick Start](../user/QUICK_START.md), [local data](user-data-management.md) |
 | Job discovery and source checks | Check approved public job sources, official feeds, and employer career pages within source limits | Local storage; source requests only after user configuration or opt-in | [Job Sources](job-sources.md), [Job Source Status](job-source-status.md) |
 | Company careers discovery | Classify employer career pages and route them to native source support, Browser Import, pasted links, or manual entry | Local classification, then user-approved source action | [Job Sources](job-sources.md) |
-| Restricted-source Workbench | Help users work from user-opened restricted sites with acknowledgement, visible-page import, local ledger actions, and no stored auth material | Local only after user action; no cookies, tokens, browser storage, or hidden page state | [Job Sources](job-sources.md), [Browser Import Button](browser-import.md) |
+| Restricted-source Workbench | Help users work from user-opened restricted sites with acknowledgement, local ledger actions, and no stored auth material | Local only after user action; no cookies, tokens, browser storage, or hidden page state | [Job Sources](job-sources.md), [Browser Import Button](browser-import.md) |
 | Browser Import | Send visible jobs from a user-opened browser page into a local review queue | Local one-use import detail; reviewed records stay local | [Browser Import Button](browser-import.md) |
 | Dashboard and job cards | Show fit, source, pay, freshness, posting-risk, reminders, and next actions | Local job records and public posting details | [Fit Review](smart-scoring.md), [Ghost Detection](ghost-detection.md), [Pay Protection](pay-protection.md) |
 | Fit review | Sort and explain jobs using titles, work words, salary, location, company preferences, freshness, and optionally reviewed resume skills | Local only | [Fit Review](smart-scoring.md), [Remote And Work-Mode Matching](remote-preference-scoring.md), [Synonym Matching](synonym-matching.md) |
@@ -94,9 +94,9 @@ convenience downloader own model identity or scoring semantics.
 | --- | --- |
 | Governed model lock | `crates/jobsentinel-local-ai/models.lock.toml` pins Qwen3 embedding, Qwen3 reranker, MiniLM fallback, revisions, hashes, sizes, licenses, backends, instructions, thresholds, and stale-vector rules. |
 | Dense retrieval | Qwen3-Embedding-0.6B retrieves resume and job passages that are meaningfully related. |
-| Lexical grounding | BM25 and exact skill taxonomy matches keep tools, credentials, role terms, and hard requirements concrete. |
+| Lexical grounding | Exact skill taxonomy matches and conservative local term rules keep tools, credentials, role terms, and hard requirements concrete. No BM25 index is used. |
 | Bounded reranking | Qwen3-Reranker-0.6B reranks top candidates so direct evidence can beat keyword-only near misses. |
-| Evidence and blockers | The hybrid scorer records dense, BM25, exact skill, required-coverage, seniority, reranker, blocker, and provenance signals. |
+| Evidence and blockers | Saved resume matches score exact skill, required-coverage, and seniority signals, cap scores when required skill, experience, or education evidence is missing, and list the signals used. Qwen3 dense and reranker scores appear only in cited semantic review, not in saved match scores. |
 | Privacy fallback | If governed model files are unavailable, JobSentinel falls back to deterministic local matching and marks diagnostics accordingly. |
 
 ## Job Sources And Access

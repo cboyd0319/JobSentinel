@@ -192,6 +192,7 @@ function App() {
     return (
       <ErrorBoundary>
         <SkipToContent />
+        <NativeFileDropReview />
         <div className="min-h-screen" id="main-content" tabIndex={-1}>
           <Suspense
             fallback={<PageLoader message="Getting JobSentinel ready..." />}

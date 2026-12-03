@@ -1,7 +1,8 @@
 /** Verifies startup recovery routing, repair actions, and encrypted restore copy. */
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App, { StartupRecovery } from "./App";
 import * as supportReport from "../shared/errorReporting/supportReport";
@@ -70,6 +71,36 @@ describe("App startup recovery", () => {
     expect(await screen.findByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
     expect(mockInvoke).toHaveBeenCalledWith("is_first_run");
     expect(mockInvoke.mock.calls.some(([command]) => command === "complete_setup")).toBe(false);
+  });
+
+  it("reviews a native file drop during first-run setup", async () => {
+    mockInvoke.mockResolvedValueOnce(true);
+
+    render(
+      <ToastProvider>
+        <UndoProvider>
+          <App />
+        </UndoProvider>
+      </ToastProvider>,
+    );
+
+    await screen.findByRole("button", { name: "Skip for now" });
+    const subscription = vi
+      .mocked(listen)
+      .mock.calls.find(([event]) => event === "native-file-drop");
+    expect(subscription).toBeDefined();
+    await act(async () => {
+      subscription![1]({
+        event: "native-file-drop",
+        id: 1,
+        payload: { dropId: "drop-1", name: "resume.pdf", error: null },
+      });
+    });
+
+    expect(
+      await screen.findByRole("dialog", { name: "Review dropped file" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add resume" })).toBeInTheDocument();
   });
 
   it("lets users copy a safe support report from startup recovery", async () => {

@@ -1,6 +1,4 @@
-//! Public core API contract tests.
-//!
-//! Exercises public configuration and feature contracts.
+//! Exercises the public configuration and feature contracts of the application crate.
 
 mod support;
 
@@ -295,15 +293,6 @@ mod ats_commands {
         let stats = tracker.get_application_stats().await.unwrap();
         assert!(stats.total >= 0);
         assert!(stats.response_rate >= 0.0);
-    }
-
-    #[tokio::test]
-    async fn test_detect_ghosted_returns_count() {
-        let (tracker, _database, _temp_dir) = setup_ats_env().await;
-
-        // auto_detect_ghosted returns usize
-        let count = tracker.auto_detect_ghosted().await.unwrap();
-        let _ = count; // Verify method signature (usize is always >= 0)
     }
 }
 

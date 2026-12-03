@@ -114,8 +114,9 @@ application status, or sending data. Incomplete interviews remain open after
 their scheduled time so the debrief is reachable, and saved debriefs remain in
 completed interview history without an arbitrary age cutoff.
 
-The installed main window accepts one regular file drop at a time. Rust opens
-the source once without following a final symlink or Windows reparse point,
+The installed main window, including first-run setup, accepts one regular file
+drop at a time. Rust opens the source once without following a final symlink or
+Windows reparse point,
 copies bounded bytes into private app-owned staging, and sends the review surface
 only an opaque token and sanitized file name. Replacement, cancel, completion,
 and restart clean staged copies. JobSentinel does not subscribe to Tauri's
@@ -135,8 +136,10 @@ The user explicitly chooses the existing owner:
   restore for restart without changing the current session.
 
 The existing Add resume, Import Job, and Backup/Recovery controls remain the
-keyboard and non-drop paths. Source-pack drops remain with Milestone 7 because
-they require the signed-pack quarantine and installer.
+keyboard and non-drop paths. A dropped signed `.jspack` offers only
+**Verify and stage signed pack**, which uses the Milestone 7 signed-pack
+verification and stages the pack for review in Settings > Packs without
+activating it.
 
 First-run setup saves reviewed search settings, allows a disclosed session-only
 skip, and retains every choice for retry after a failed save. The case workflow

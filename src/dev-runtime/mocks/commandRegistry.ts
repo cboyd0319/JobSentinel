@@ -177,7 +177,6 @@ const commandGroups: readonly MockCommandGroup[] = [
       "add_application_notes",
       "get_pending_reminders",
       "complete_reminder",
-      "detect_ghosted_applications",
       "get_application_stats",
       "get_jobs_by_source",
       "get_salary_distribution",

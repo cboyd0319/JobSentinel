@@ -1,3 +1,5 @@
+<!-- Defines Application Assist review, saved screening answers, and manual-only protected questions. -->
+
 # Application Assist
 
 Application Assist helps you review job application forms without turning the
@@ -151,13 +153,15 @@ Suggested saved answers show the same review note before the **Use** button
 when the current question matches one of these hard screening topics.
 
 Voluntary or sensitive personal questions stay manual-only. This includes
-protected veteran status, disability, race or ethnicity, gender, sexual
-orientation, pronouns, religion, marital or family status, date of birth,
-national origin, genetic information, and voluntary self-identification. An
-answer explicitly saved in
-the local answer bank remains available there for the user's own review, but
-Application Assist does not put it in application previews, offer it as a
-suggestion, learn from its use, or prepare it in a live form.
+any veteran-status question, such as "Are you a veteran?" or protected veteran
+status, disability or disabled status, race, racial or ethnic identity, gender,
+sexual orientation, pronouns, religion, marital or family status, date of birth,
+national origin, genetic information, and voluntary self-identification.
+Experience questions such as military service or work with veterans affairs
+systems stay reviewable. An answer explicitly saved in the local answer bank
+remains available there for the user's own review, but Application Assist does
+not put it in application previews, offer it as a suggestion, learn from its
+use, or prepare it in a live form.
 
 ### Hard Question Review
 

@@ -236,7 +236,6 @@ export const urlSecurityPrivacyPaths = new Set([
 export const importBookmarkletCommandPrivacyPaths = new Set([
   "src-tauri/src/ipc/import.rs",
   "src-tauri/src/ipc/user_data.rs",
-  "src-tauri/src/ipc/scoring.rs",
   "src-tauri/src/ipc/bookmarklet.rs",
   "crates/jobsentinel-assistance/src/bookmarklet/server.rs",
 ]);
@@ -266,7 +265,6 @@ export const schedulerScraperWorkerPrivacyPaths = new Set([
 
 export const schedulerScoringPrivacyPaths = new Set([
   "crates/jobsentinel-application/src/scheduler/workers/scoring.rs",
-  "crates/jobsentinel-storage/src/scoring_config.rs",
 ]);
 
 export const scoringCachePrivacyPaths = new Set([

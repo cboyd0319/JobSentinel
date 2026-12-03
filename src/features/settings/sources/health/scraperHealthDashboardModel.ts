@@ -1,3 +1,4 @@
+// Defines job source status types, status labels, and plain-language formatting helpers.
 import { getUserFriendlyError } from "../../../../shared/errorReporting/messages";
 
 export interface ScraperHealthMetrics {
@@ -32,7 +33,7 @@ export interface ScraperRun {
   started_at: string;
   finished_at: string | null;
   duration_ms: number | null;
-  status: "running" | "success" | "error" | "rate_limited";
+  status: "running" | "success" | "failure" | "timeout";
   jobs_found: number;
   jobs_new: number;
   error_message: string | null;
@@ -152,10 +153,10 @@ export function formatSourceNextStep(scraper: ScraperHealthMetrics): string {
 
 export function formatRunStatus(status: ScraperRun["status"], retryAttempt: number): string {
   const labels: Record<ScraperRun["status"], string> = {
-    error: "Problem found",
-    rate_limited: "Waiting",
+    failure: "Problem found",
     running: "Checking",
     success: "Worked",
+    timeout: "Took too long",
   };
   const label = labels[status];
   return retryAttempt > 0 ? `${label} after another try` : label;

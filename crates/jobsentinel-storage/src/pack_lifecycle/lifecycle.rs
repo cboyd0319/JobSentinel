@@ -200,7 +200,7 @@ impl Database {
                  SELECT 1 FROM pack_releases AS interrupted
                  WHERE interrupted.publisher_key_id = pack_streams.publisher_key_id
                    AND interrupted.pack_id = pack_streams.pack_id
-                   AND interrupted.lifecycle_state IN ('staged', 'self_tested')
+                   AND interrupted.lifecycle_state = 'staged'
              )",
         )
         .bind(&now)
@@ -212,7 +212,7 @@ impl Database {
              SET lifecycle_state = 'quarantined',
                  quarantine_reason = 'interrupted',
                  updated_at = ?
-             WHERE lifecycle_state IN ('staged', 'self_tested')",
+             WHERE lifecycle_state = 'staged'",
         )
         .bind(&now)
         .execute(&mut *transaction)

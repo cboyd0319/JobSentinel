@@ -297,3 +297,24 @@ async fn failed_artifact_cleanup_is_visible_and_retryable_after_removal() {
     assert_eq!(retried.generation, pending.generation);
     assert!(!retried.cleanup_pending);
 }
+
+#[tokio::test]
+async fn restaging_a_release_awaiting_review_reports_needs_review() {
+    let database = Database::connect_migrated_memory_fixture().await.unwrap();
+    let artifact_root = tempfile::tempdir().unwrap();
+    let (publisher, envelope) = signed_source_pack(1);
+    let today = NaiveDate::from_ymd_opt(2026, 7, 20).unwrap();
+
+    for _ in 0..2 {
+        let review = stage_pack_artifact(
+            &database,
+            artifact_root.path(),
+            &envelope,
+            std::slice::from_ref(&publisher),
+            today,
+        )
+        .await
+        .unwrap();
+        assert_eq!(review.state, PackReviewState::NeedsReview);
+    }
+}

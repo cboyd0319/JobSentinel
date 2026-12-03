@@ -386,7 +386,7 @@ pub(super) async fn load_active_pack_payload(
     let stored = database
         .get_stored_pack_release(publisher_key_id, pack_id, release_sequence)
         .await?;
-    let (_, tested, _) = load_active_tested_artifact(
+    let (tested, _) = load_active_tested_artifact(
         database,
         artifact_root,
         &stored,

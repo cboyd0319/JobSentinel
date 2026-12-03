@@ -1,10 +1,10 @@
 //! Adapts reviewed application profiles, screening answers, and user-controlled assistance to Tauri.
 
-#[cfg(test)]
-use crate::application::automation::AutomationStatus;
 use crate::application::automation::{
-    ApplicationProfileInput, AtsDetector, AtsPlatform, AutomationStats, ProfileManager,
+    ApplicationProfileInput, AtsDetector, AutomationStats, ProfileManager,
 };
+#[cfg(test)]
+use crate::application::automation::{AtsPlatform, AutomationStatus};
 use crate::bootstrap::operation::State;
 use crate::bootstrap::AppState;
 use crate::desktop::sanitize_url_for_logging;
@@ -227,29 +227,6 @@ pub(crate) async fn find_answer_for_question(
 // Automation Attempt Commands
 // ============================================================================
 
-/// Create a new automation attempt for a job
-#[tauri::command]
-pub(crate) async fn create_automation_attempt(
-    job_hash: String,
-    ats_platform: String,
-    state: State<'_, AppState>,
-) -> Result<i64, String> {
-    let platform = AtsPlatform::from_str(&ats_platform);
-
-    tracing::info!(
-        job_hash_chars = job_hash.chars().count(),
-        ats_platform = platform.as_str(),
-        "Command: create_automation_attempt"
-    );
-
-    let manager = state.database.automation_manager();
-
-    manager
-        .create_attempt(&job_hash, platform)
-        .await
-        .map_err(|e| user_friendly_error("Failed to create automation attempt", e))
-}
-
 /// Get an automation attempt by ID
 #[tauri::command]
 pub(crate) async fn get_automation_attempt(
@@ -262,56 +239,6 @@ pub(crate) async fn get_automation_attempt(
     match manager.get_attempt(attempt_id).await {
         Ok(attempt) => Ok(AttemptResponse::from(attempt)),
         Err(e) => Err(user_friendly_error("Failed to get attempt", e)),
-    }
-}
-
-/// Approve an automation attempt (user reviewed and approved)
-#[tauri::command]
-pub(crate) async fn approve_automation_attempt(
-    attempt_id: i64,
-    state: State<'_, AppState>,
-) -> Result<(), String> {
-    tracing::info!("Command: approve_automation_attempt (id: {})", attempt_id);
-
-    let manager = state.database.automation_manager();
-    manager
-        .approve_attempt(attempt_id)
-        .await
-        .map_err(|e| user_friendly_error("Failed to approve attempt", e))
-}
-
-/// Cancel an automation attempt
-#[tauri::command]
-pub(crate) async fn cancel_automation_attempt(
-    attempt_id: i64,
-    state: State<'_, AppState>,
-) -> Result<(), String> {
-    tracing::info!("Command: cancel_automation_attempt (id: {})", attempt_id);
-
-    let manager = state.database.automation_manager();
-    manager
-        .update_status(
-            attempt_id,
-            crate::application::automation::AutomationStatus::Cancelled,
-            Some("Cancelled by user"),
-        )
-        .await
-        .map_err(|e| user_friendly_error("Failed to cancel attempt", e))
-}
-
-/// Get pending automation attempts (approved and ready to process)
-#[tauri::command]
-pub(crate) async fn get_pending_attempts(
-    limit: Option<usize>,
-    state: State<'_, AppState>,
-) -> Result<Vec<AttemptResponse>, String> {
-    tracing::info!("Command: get_pending_attempts");
-
-    let limit = validate_optional_command_limit_usize(limit, 10)?;
-    let manager = state.database.automation_manager();
-    match manager.get_pending_attempts(limit).await {
-        Ok(attempts) => Ok(attempts.into_iter().map(AttemptResponse::from).collect()),
-        Err(e) => Err(user_friendly_error("Failed to get pending attempts", e)),
     }
 }
 

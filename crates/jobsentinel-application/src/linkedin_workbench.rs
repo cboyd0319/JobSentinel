@@ -157,7 +157,7 @@ async fn record_event_on(
         LinkedInWorkbenchEventType::Applied => {
             let id = ensure_application(&tracker, &job_hash).await?;
             tracker
-                .update_status(id, ApplicationStatus::Applied)
+                .record_progress(id, ApplicationStatus::Applied)
                 .await?;
             application_id = Some(id);
             database.set_bookmark(job_id, true).await?;
@@ -182,7 +182,7 @@ async fn record_event_on(
         LinkedInWorkbenchEventType::Interview => {
             let id = ensure_application(&tracker, &job_hash).await?;
             tracker
-                .update_status(id, ApplicationStatus::PhoneInterview)
+                .record_progress(id, ApplicationStatus::PhoneInterview)
                 .await?;
             application_id = Some(id);
             database.set_bookmark(job_id, true).await?;

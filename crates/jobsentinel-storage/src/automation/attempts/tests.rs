@@ -1,3 +1,5 @@
+//! Tests creating automation attempts, updating their status, and marking them submitted.
+
 use super::*;
 
 #[tokio::test]
@@ -71,7 +73,7 @@ async fn test_update_attempt_status() {
 }
 
 #[tokio::test]
-async fn test_approve_and_submit() {
+async fn test_mark_submitted() {
     let pool = crate::test_support::migrated_pool().await;
     let manager = AutomationManager::new(pool.clone());
 
@@ -95,13 +97,6 @@ async fn test_approve_and_submit() {
         .await
         .unwrap();
 
-    // Approve
-    manager.approve_attempt(attempt_id).await.unwrap();
-
-    let attempt = manager.get_attempt(attempt_id).await.unwrap();
-    assert!(attempt.user_approved);
-
-    // Submit
     manager.mark_submitted(attempt_id).await.unwrap();
 
     let attempt = manager.get_attempt(attempt_id).await.unwrap();

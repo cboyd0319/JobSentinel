@@ -29,7 +29,6 @@ pub(crate) mod recovery;
 pub(crate) mod resume;
 mod resume_file_names;
 pub(crate) mod salary;
-pub(crate) mod scoring;
 pub(crate) mod semantic_matching;
 pub(crate) mod user_data;
 

@@ -1,11 +1,4 @@
-//! Job Scoring Engine
-//!
-//! Multi-factor scoring algorithm with configurable weights:
-//! - Skills: 40% (default)
-//! - Salary: 25% (default)
-//! - Location: 20% (default)
-//! - Company: 10% (default)
-//! - Recency: 5% (default)
+//! Scores jobs against user configuration with weighted skills, salary, location, company, and recency factors.
 
 mod cache;
 mod company_normalization;
@@ -17,7 +10,6 @@ pub use cache::{
     clear_score_cache, get_cached_score, invalidate_job, invalidate_resume, score_cache_stats,
     set_cached_score, ScoreCacheKey, ScoreCacheStats,
 };
-pub use jobsentinel_domain::ScoringConfig;
 pub use jobsentinel_intelligence::{JobScore, ScoreBreakdown};
 pub use remote::{detect_remote_status, score_remote_match, RemoteStatus, UserRemotePreference};
 pub use synonyms::SynonymMap;
@@ -25,7 +17,7 @@ pub use synonyms::SynonymMap;
 use crate::config::Config;
 use chrono::Utc;
 use company_normalization::company_suffix_patterns;
-use jobsentinel_domain::Job;
+use jobsentinel_domain::{Job, ScoringConfig};
 use jobsentinel_storage::Database;
 use std::sync::Arc;
 use tracing::debug;
@@ -105,12 +97,6 @@ impl ScoringEngine {
             synonym_map: SynonymMap::new(),
             database: Some(database),
         }
-    }
-
-    /// Get the current scoring configuration
-    #[must_use]
-    pub const fn scoring_config(&self) -> &ScoringConfig {
-        &self.scoring_config
     }
 
     /// Score a job

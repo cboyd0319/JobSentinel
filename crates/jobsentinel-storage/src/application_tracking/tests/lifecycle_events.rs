@@ -1,3 +1,5 @@
+//! Tests application status-change events, the applied timestamp, and interview thank-you reminders.
+
 use super::*;
 
 #[tokio::test]
@@ -40,22 +42,20 @@ async fn test_applied_status_sets_applied_at_once() {
         .await
         .unwrap();
 
-    let tracker = ApplicationTracker::new(pool);
+    let tracker = ApplicationTracker::new(pool.clone());
     let app_id = tracker.create_application("test123").await.unwrap();
 
     tracker
         .update_status(app_id, ApplicationStatus::Applied)
         .await
         .unwrap();
-    let app_first = tracker.get_application(app_id).await.unwrap();
-    assert!(app_first.applied_at.is_some());
+    sqlx::query("UPDATE applications SET applied_at = '2026-01-01T00:00:00+00:00' WHERE id = ?")
+        .bind(app_id)
+        .execute(&pool)
+        .await
+        .unwrap();
 
-    let first_applied_at = app_first.applied_at.unwrap();
-
-    // Wait a bit
-    tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
-
-    // Update to different status then back to applied
+    // A correction or undo re-enters Applied without changing the first applied date.
     tracker
         .update_status(app_id, ApplicationStatus::PhoneInterview)
         .await
@@ -65,17 +65,12 @@ async fn test_applied_status_sets_applied_at_once() {
         .await
         .unwrap();
 
-    let app_second = tracker.get_application(app_id).await.unwrap();
-    let second_applied_at = app_second.applied_at.unwrap();
-
-    // applied_at should not change - timestamps might differ slightly due to rounding
-    // So just check both exist and are within 1 second of each other
-    let diff = (first_applied_at.timestamp() - second_applied_at.timestamp()).abs();
-    assert!(
-        diff <= 1,
-        "Timestamps differ by {} seconds, expected <= 1",
-        diff
-    );
+    let applied_at: String = sqlx::query_scalar("SELECT applied_at FROM applications WHERE id = ?")
+        .bind(app_id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(applied_at, "2026-01-01T00:00:00+00:00");
 }
 
 #[tokio::test]

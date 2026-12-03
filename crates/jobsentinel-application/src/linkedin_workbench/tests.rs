@@ -452,3 +452,36 @@ async fn legitimate_clearance_and_interview_notes_are_preserved() {
         Some(notes)
     );
 }
+
+#[tokio::test]
+async fn applied_and_interview_events_never_move_a_later_stage_backward() {
+    let db = memory_db().await;
+    let tracker = db.application_tracker();
+    let event = |event_type| LinkedInWorkbenchEventInput {
+        event_type,
+        title: Some("Support Lead".to_string()),
+        company: Some("Example Co".to_string()),
+        url: Some("https://www.linkedin.com/jobs/view/333".to_string()),
+        notes: None,
+    };
+    let id = record_reviewed_event(&db, event(LinkedInWorkbenchEventType::Tracking))
+        .await
+        .unwrap()
+        .application_id
+        .expect("tracked app");
+
+    for later in [
+        ApplicationStatus::OnsiteInterview,
+        ApplicationStatus::OfferReceived,
+        ApplicationStatus::OfferAccepted,
+    ] {
+        tracker.update_status(id, later).await.unwrap();
+        for event_type in [
+            LinkedInWorkbenchEventType::Applied,
+            LinkedInWorkbenchEventType::Interview,
+        ] {
+            record_reviewed_event(&db, event(event_type)).await.unwrap();
+            assert_eq!(tracker.get_application(id).await.unwrap().status, later);
+        }
+    }
+}

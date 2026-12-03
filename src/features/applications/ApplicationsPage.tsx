@@ -1,3 +1,5 @@
+/** Renders the application tracker board, daily mission, and detail review over local tracker state. */
+
 import { useEffect, useState, useCallback, useId, useMemo, useRef } from "react";
 import {
   cachedInvoke,
@@ -72,6 +74,7 @@ export default function ApplicationsPage({
   const [showInterviews, setShowInterviews] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const dragStartColumnRef = useRef<StatusKey | null>(null);
+  const fetchRequest = useRef(0);
   const toast = useToast();
   const { pushAction } = useUndo();
 
@@ -91,6 +94,8 @@ export default function ApplicationsPage({
   );
 
   const fetchData = useCallback(async () => {
+    // Only the newest refresh may replace tracker state; mutations refresh concurrently.
+    const request = ++fetchRequest.current;
     try {
       setLoading(true);
       // Use cached invoke with short TTL (5s) - data changes frequently via drag/drop
@@ -98,16 +103,18 @@ export default function ApplicationsPage({
         cachedInvoke<ApplicationsByStatus>("get_applications_kanban", undefined, 5_000),
         cachedInvoke<PendingReminder[]>("get_pending_reminders", undefined, 10_000),
       ]);
+      if (request !== fetchRequest.current) return;
       setApplications(appsData);
       setReminders(remindersData);
     } catch (err: unknown) {
+      if (request !== fetchRequest.current) return;
       logError("Failed to fetch applications:", err);
       toast.error(
         "Could not load saved applications",
         "Save a safe support report if this keeps happening, then close and reopen JobSentinel."
       );
     } finally {
-      setLoading(false);
+      if (request === fetchRequest.current) setLoading(false);
     }
   }, [toast]);
 

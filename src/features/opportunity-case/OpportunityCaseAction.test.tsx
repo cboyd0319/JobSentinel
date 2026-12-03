@@ -23,7 +23,6 @@ const caseFile = {
   source: {
     name: "Employer careers page",
     last_seen_at: "2026-07-21T12:00:00Z",
-    connectivity_required: true,
     stale: true,
   },
   posting_risk: {
@@ -218,7 +217,7 @@ describe("OpportunityCaseAction", () => {
     expect(screen.getByText("Application materials")).toBeVisible();
     expect(screen.getByText("Screening answers")).toBeVisible();
     expect(screen.getByText("Final review")).toBeVisible();
-    expect(screen.getByText(/refresh is separate and needs a connection/i)).toBeVisible();
+    expect(screen.getByText(/Review remains available offline\. A refresh is separate and needs a connection/i)).toBeVisible();
     expect(screen.getByText(/Verify this required qualification before deciding/i)).toBeVisible();
     expect(screen.getByText(/1 reviewed claim needs confirmation/i)).toBeVisible();
     expect(screen.getByText(/employer's exact wording and current records for citizenship/i)).toBeVisible();

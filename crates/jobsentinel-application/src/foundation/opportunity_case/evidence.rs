@@ -145,19 +145,20 @@ pub(super) fn build_opportunity_case_decision(
     source_stale: bool,
     evidence: &OpportunityCaseEvidenceReview,
 ) -> OpportunityCaseDecision {
-    if matches!(
-        read.outcome_status.as_deref(),
-        Some("offer_rejected" | "rejected" | "ghosted" | "withdrawn")
-    ) {
-        return decision(
-            OpportunityCaseDecisionKind::Skip,
-            "This opportunity already has a closed outcome.",
-        );
-    }
-    if read.outcome_status.as_deref() == Some("offer_accepted") {
+    let outcome = read
+        .outcome_status
+        .as_deref()
+        .and_then(|status| status.parse::<ApplicationStatus>().ok());
+    if outcome == Some(ApplicationStatus::OfferAccepted) {
         return decision(
             OpportunityCaseDecisionKind::Skip,
             "This opportunity closed with an accepted offer.",
+        );
+    }
+    if outcome.is_some_and(ApplicationStatus::is_terminal) {
+        return decision(
+            OpportunityCaseDecisionKind::Skip,
+            "This opportunity already has a closed outcome.",
         );
     }
 

@@ -66,9 +66,6 @@ export function handleMockApplicationsCommand(
         value: undefined,
       };
 
-    case "detect_ghosted_applications":
-      return withoutSave(state, 0);
-
     case "get_application_stats":
       return withoutSave(state, mockApplicationStats);
 
@@ -237,6 +234,9 @@ function updateApplicationStatus(
   const status = getArg(args, "status");
   if (applicationId === undefined || typeof status !== "string") {
     return withoutSave(state, undefined);
+  }
+  if (!APPLICATION_STATUS_KEYS.includes(status as MockApplicationStatus)) {
+    throw new Error("Invalid status");
   }
 
   return {

@@ -16,7 +16,7 @@ describe("Opportunity case mock command", () => {
     expect(result).toMatchObject({ handled: true, shouldSave: false });
     expect(result.value).toMatchObject({
       job: { job_hash: mockJobs[0].hash, title: mockJobs[0].title },
-      source: { connectivity_required: true, stale: false },
+      source: { stale: false },
       evidence: {
         confirmed_count: 0,
         current_packet_count: 0,

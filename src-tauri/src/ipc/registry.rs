@@ -45,7 +45,6 @@ macro_rules! jobsentinel_command_handlers {
             jobsentinel::ipc::ats::add_application_notes,
             jobsentinel::ipc::ats::get_pending_reminders,
             jobsentinel::ipc::ats::complete_reminder,
-            jobsentinel::ipc::ats::detect_ghosted_applications,
             jobsentinel::ipc::ats::get_application_stats,
             jobsentinel::ipc::ats::schedule_interview,
             jobsentinel::ipc::ats::get_upcoming_interviews,
@@ -118,10 +117,6 @@ macro_rules! jobsentinel_command_handlers {
             jobsentinel::ipc::salary::get_salary_benchmark,
             jobsentinel::ipc::salary::generate_negotiation_script,
             jobsentinel::ipc::salary::compare_offers,
-            jobsentinel::ipc::scoring::get_scoring_config,
-            jobsentinel::ipc::scoring::update_scoring_config,
-            jobsentinel::ipc::scoring::reset_scoring_config_cmd,
-            jobsentinel::ipc::scoring::validate_scoring_config,
             jobsentinel::ipc::semantic_matching::get_semantic_matching_diagnostics,
             jobsentinel::ipc::semantic_matching::repair_semantic_matching_model_cache,
             jobsentinel::ipc::market::get_trending_skills,
@@ -213,11 +208,7 @@ macro_rules! jobsentinel_command_handlers {
             jobsentinel::ipc::automation::record_answer_usage,
             jobsentinel::ipc::automation::get_answer_statistics,
             jobsentinel::ipc::automation::clear_answer_history,
-            jobsentinel::ipc::automation::create_automation_attempt,
             jobsentinel::ipc::automation::get_automation_attempt,
-            jobsentinel::ipc::automation::approve_automation_attempt,
-            jobsentinel::ipc::automation::cancel_automation_attempt,
-            jobsentinel::ipc::automation::get_pending_attempts,
             jobsentinel::ipc::automation::get_automation_stats,
             jobsentinel::ipc::automation::detect_ats_platform,
             jobsentinel::ipc::automation::detect_ats_from_html,
@@ -275,8 +266,6 @@ macro_rules! jobsentinel_command_handlers {
             jobsentinel::ipc::ml::remove_ml_models,
             #[cfg(feature = "embedded-ml")]
             jobsentinel::ipc::ml::get_ml_status,
-            #[cfg(feature = "embedded-ml")]
-            jobsentinel::ipc::ml::semantic_match_skills,
         ]
     };
 }

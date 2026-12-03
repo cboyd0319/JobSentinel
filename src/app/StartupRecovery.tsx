@@ -8,14 +8,7 @@ import {
   copySanitizedDebugReport,
   saveSanitizedDebugReport,
 } from "../shared/errorReporting/supportReport";
-
-type StagedRestoreStatus =
-  | "none"
-  | "incomplete"
-  | "invalid"
-  | "ready"
-  | "promoting"
-  | "promoted";
+import type { StagedRestoreStatus } from "../features/settings/support/PortableRecoveryPanel";
 
 // Recovery staging may create a missing device key, and cancelling never removes it.
 const KEY_NOTE =

@@ -359,31 +359,12 @@ async fn test_complete_reminder() {
     assert!(reminder.get::<Option<String>, _>("completed_at").is_some());
 }
 
-// ========================================
-// Interview tests
-// ========================================
-// NOTE: Interview tests are skipped because there's a schema conflict
-// between migrations 20251115010000 and 20260116000002.
-// The interviews table columns don't match the code expectations.
-// This needs to be resolved at the migration level first.
-
-mod ghosting_and_stats_tests;
-
-// ========================================
-// Status transition and event logging tests
-// ========================================
-
-mod lifecycle_events;
-
-#[path = "tests/edge_case_tests.rs"]
 mod edge_case_tests;
-#[path = "tests/reminder_tests.rs"]
+mod lifecycle_events;
 mod reminder_tests;
-#[path = "tests/stats_edge_tests.rs"]
 mod stats_edge_tests;
-#[path = "tests/status_basic_tests.rs"]
+mod stats_tests;
 mod status_basic_tests;
-#[path = "tests/status_coverage_tests.rs"]
 mod status_coverage_tests;
 
 #[tokio::test]
@@ -447,4 +428,63 @@ async fn failed_applied_reminder_rolls_back_status_and_event() {
         tracker.get_application(id).await.unwrap().status,
         ApplicationStatus::Applied
     );
+}
+
+#[tokio::test]
+async fn applied_signal_never_moves_a_later_stage_backward() {
+    let pool = crate::test_support::migrated_pool().await;
+    sqlx::query("INSERT INTO jobs (hash, title, company, url, source) VALUES ('later-stage', 'Engineer', 'Test', 'https://example.com/job', 'test')").execute(&pool).await.unwrap();
+    let tracker = ApplicationTracker::new(pool.clone());
+    let id = tracker.create_application("later-stage").await.unwrap();
+    for later in [
+        ApplicationStatus::ScreeningCall,
+        ApplicationStatus::OnsiteInterview,
+        ApplicationStatus::OfferReceived,
+        ApplicationStatus::Rejected,
+    ] {
+        tracker.update_status(id, later).await.unwrap();
+        let reminders_before: i64 =
+            sqlx::query_scalar("SELECT count(*) FROM application_reminders WHERE application_id=?")
+                .bind(id)
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        tracker.record_job_applied("later-stage").await.unwrap();
+        tracker
+            .record_progress(id, ApplicationStatus::Applied)
+            .await
+            .unwrap();
+        let reminders_after: i64 =
+            sqlx::query_scalar("SELECT count(*) FROM application_reminders WHERE application_id=?")
+                .bind(id)
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        assert_eq!(tracker.get_application(id).await.unwrap().status, later);
+        assert_eq!(reminders_after, reminders_before);
+    }
+}
+
+#[tokio::test]
+async fn interview_signal_advances_only_early_stages() {
+    let pool = crate::test_support::migrated_pool().await;
+    sqlx::query("INSERT INTO jobs (hash, title, company, url, source) VALUES ('interview-signal', 'Engineer', 'Test', 'https://example.com/job', 'test')").execute(&pool).await.unwrap();
+    let tracker = ApplicationTracker::new(pool);
+    let id = tracker
+        .create_application("interview-signal")
+        .await
+        .unwrap();
+    use ApplicationStatus::*;
+    for (current, expected) in [
+        (ToApply, PhoneInterview),
+        (Applied, PhoneInterview),
+        (ScreeningCall, PhoneInterview),
+        (TechnicalInterview, TechnicalInterview),
+        (OfferAccepted, OfferAccepted),
+        (Withdrawn, Withdrawn),
+    ] {
+        tracker.update_status(id, current).await.unwrap();
+        tracker.record_progress(id, PhoneInterview).await.unwrap();
+        assert_eq!(tracker.get_application(id).await.unwrap().status, expected);
+    }
 }

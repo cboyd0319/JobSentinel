@@ -1,3 +1,4 @@
+// Tests the mock resume analysis handlers for credential, seniority, and active-resume constraints.
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockInvoke, resetMockData } from "../../mocks/handlers";
 import { atsResume } from "./resumeAnalysisTestData";
@@ -113,6 +114,25 @@ describe("mock resume analysis constraint command handlers", () => {
           score_cap: 65,
           action: expect.stringContaining("lower-title or fewer-years"),
         }),
+      ]),
+    );
+
+    const supervisedStaffResult = await mockInvoke<AtsAnalysisResult>("analyze_resume_for_job", {
+      resume: {
+        ...atsResume,
+        experience: [
+          {
+            ...atsResume.experience[0],
+            title: "Front Desk Coordinator",
+            achievements: ["Supervised staff schedules and trained new staff."],
+          },
+        ],
+      },
+      jobDescription: "Required: staff-level experience, CRM",
+    });
+    expect(supervisedStaffResult.hard_constraint_risks).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ requirement: "staff/principal-level experience" }),
       ]),
     );
 

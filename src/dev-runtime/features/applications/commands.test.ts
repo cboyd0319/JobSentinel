@@ -66,6 +66,19 @@ describe("Applications mock commands", () => {
     );
   });
 
+  it("rejects an unknown application status like the backend", () => {
+    const state = createState();
+    const applicationId = state.applications.to_apply[0].id;
+
+    expect(() =>
+      handleMockApplicationsCommand(
+        "update_application_status",
+        { applicationId, status: "archived" },
+        state,
+      ),
+    ).toThrow("Invalid status");
+  });
+
   it("moves a completed interview and its debrief into past interviews", () => {
     const initial = createState();
     const interviewId = initial.interviews[0].id;

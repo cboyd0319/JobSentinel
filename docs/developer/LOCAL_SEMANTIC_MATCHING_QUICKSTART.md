@@ -60,13 +60,15 @@ await invoke("download_ml_model");
 ## Run local matching
 
 ```typescript
-const result = await invoke("semantic_match_skills", {
-  userSkills: ["customer support", "data entry", "scheduling"],
-  jobRequirements: ["client service", "calendar coordination", "spreadsheet work"],
+const result = await invoke("match_resume_semantic", {
+  resumeId,
+  jobHash,
+  requestId: crypto.randomUUID(),
 });
 ```
 
-Treat the result as an estimate. Show visible matched and missing items, let the
+The command compares the saved resume with the saved job and returns one
+evidence citation per matched skill. Treat the result as an estimate. Show visible matched and missing items, let the
 user edit their skills, and keep deterministic matching available.
 
 ## Test

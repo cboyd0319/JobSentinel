@@ -26,7 +26,6 @@ type CaseFile = {
   source: {
     name: string;
     last_seen_at: string;
-    connectivity_required: boolean;
     stale: boolean;
   };
   posting_risk: { score: number | null; reasons: string[] };
@@ -132,7 +131,7 @@ const evidenceKindLabels: Record<CaseFile["evidence"]["requirements"][number]["e
 
 function getPreparationRows(caseFile: CaseFile) {
   const sourceReview = caseFile.source.stale ? "The saved source may be stale." : "The saved source is current for this local review.";
-  const sourceRefresh = caseFile.source.connectivity_required ? "A refresh is separate and needs a connection." : "Review remains available offline.";
+  const sourceRefresh = "Review remains available offline. A refresh is separate and needs a connection.";
 
   let evidenceReview: string;
   if (caseFile.evidence.review_status === "no_saved_match") {
@@ -457,8 +456,7 @@ export function OpportunityCaseAction({ jobHash, MilitaryReview }: OpportunityCa
 
                 <p className="rounded-lg bg-surface-50 p-3 text-surface-600 dark:bg-surface-800 dark:text-surface-300">
                   Source: {caseFile.source.name}. Last checked <time dateTime={caseFile.source.last_seen_at}>{formatEventDate(caseFile.source.last_seen_at)}</time>.{" "}
-                  {caseFile.source.stale ? "Source may be stale. " : ""}This local case is available offline.
-                  {caseFile.source.connectivity_required ? " Source refresh needs a connection." : ""}
+                  {caseFile.source.stale ? "Source may be stale. " : ""}This local case is available offline. Source refresh needs a connection.
                 </p>
               </>
             )}

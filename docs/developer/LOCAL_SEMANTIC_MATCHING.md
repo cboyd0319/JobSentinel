@@ -296,7 +296,6 @@ These commands are registered only when the app is built with `embedded-ml`:
 | `cancel_ml_model_download` | Cancels the active governed model download |
 | `remove_ml_models` | Native-reviews and removes all cached data for the governed Qwen3 model identities, including stale revisions and incomplete app-owned staging and transfer data |
 | `get_ml_status` | Reports model id, revision, backend, model-lock hash, and whether files are available locally |
-| `semantic_match_skills` | Compares user skills with job requirements |
 | `match_resume_semantic` | Compares stored resume skills with stored job skills |
 
 The Settings surface exposes the three lifecycle commands only when diagnostics

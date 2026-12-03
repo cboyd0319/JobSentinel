@@ -1,7 +1,8 @@
 //! Adapts application, interview, reminder, and application-statistics operations to Tauri.
 
 use crate::application::ats::{
-    ApplicationStats, ApplicationStatus, ApplicationsByStatus, InterviewWithJob, PendingReminder,
+    ApplicationStats, ApplicationStatus, ApplicationsByStatus, InterviewOutcome, InterviewType,
+    InterviewWithJob, PendingReminder,
 };
 use crate::bootstrap::operation::State;
 use crate::bootstrap::AppState;
@@ -107,20 +108,6 @@ pub(crate) async fn complete_reminder(
         .map_err(|e| user_friendly_error("Failed to complete reminder", e))
 }
 
-/// Auto-detect ghosted applications
-#[tauri::command]
-pub(crate) async fn detect_ghosted_applications(
-    state: State<'_, AppState>,
-) -> Result<usize, String> {
-    tracing::info!("Command: detect_ghosted_applications");
-
-    let tracker = state.database.application_tracker();
-    tracker
-        .auto_detect_ghosted()
-        .await
-        .map_err(|e| user_friendly_error("Failed to detect ghosted", e))
-}
-
 /// Get application statistics for analytics dashboard
 #[tauri::command]
 pub(crate) async fn get_application_stats(
@@ -139,7 +126,7 @@ pub(crate) async fn get_application_stats(
 #[tauri::command]
 pub(crate) async fn schedule_interview(
     application_id: i64,
-    interview_type: String,
+    interview_type: InterviewType,
     scheduled_at: String,
     duration_minutes: i32,
     location: Option<String>,
@@ -148,11 +135,9 @@ pub(crate) async fn schedule_interview(
     notes: Option<String>,
     state: State<'_, AppState>,
 ) -> Result<i64, String> {
-    let interview_type_chars = interview_type.chars().count();
     let scheduled_at_chars = scheduled_at.chars().count();
     tracing::info!(
         application_id,
-        interview_type_chars,
         scheduled_at_chars,
         duration_minutes,
         has_location = location.is_some(),
@@ -166,7 +151,7 @@ pub(crate) async fn schedule_interview(
     tracker
         .schedule_interview(
             application_id,
-            &interview_type,
+            interview_type,
             &scheduled_at,
             duration_minutes,
             location.as_deref(),
@@ -210,21 +195,19 @@ pub(crate) async fn get_past_interviews(
 #[tauri::command]
 pub(crate) async fn complete_interview(
     interview_id: i64,
-    outcome: String,
+    outcome: InterviewOutcome,
     notes: Option<String>,
     state: State<'_, AppState>,
 ) -> Result<(), String> {
-    let outcome_chars = outcome.chars().count();
     tracing::info!(
         interview_id,
-        outcome_chars,
         has_notes = notes.is_some(),
         "Command: complete_interview"
     );
 
     let tracker = state.database.application_tracker();
     tracker
-        .complete_interview(interview_id, &outcome, notes.as_deref())
+        .complete_interview(interview_id, outcome, notes.as_deref())
         .await
         .map_err(|e| user_friendly_error("Failed to complete interview", e))
 }

@@ -1,3 +1,4 @@
+// Provides mock source health, run history, source checks, and enable state for the dev runtime.
 import { isPolicyBlockedScheduledSourceId } from "../../../../shared/restrictedSourceTaxonomy";
 
 export type MockScraperEnabledOverrides = Record<string, boolean>;
@@ -5,7 +6,7 @@ export type MockScraperEnabledOverrides = Record<string, boolean>;
 type MockScraperType = "api" | "html" | "rss" | "graphql" | "hybrid";
 type MockHealthStatus = "healthy" | "degraded" | "down" | "disabled" | "unknown";
 type MockSelectorHealth = "healthy" | "degraded" | "broken" | "unknown";
-type MockScraperRunStatus = "running" | "success" | "error" | "rate_limited";
+type MockScraperRunStatus = "running" | "success" | "failure" | "timeout";
 type MockSourceRequestOutcome = "started" | "success" | "failure" | "timeout";
 
 interface MockScraperDefinition {

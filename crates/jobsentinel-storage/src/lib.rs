@@ -1,7 +1,6 @@
 //! Exposes JobSentinel's SQLCipher-backed storage facade and bounded native evidence decoders.
 
 mod integrity;
-mod scoring_config;
 
 mod analytics_buckets;
 mod sqlite_time;
@@ -144,21 +143,6 @@ impl Database {
     #[must_use]
     pub fn user_data_manager(&self) -> user_data::UserDataManager {
         user_data::UserDataManager::new(self.pool().clone())
-    }
-
-    pub async fn load_scoring_config(&self) -> Result<jobsentinel_domain::ScoringConfig, String> {
-        scoring_config::load_scoring_config(self.pool()).await
-    }
-
-    pub async fn save_scoring_config(
-        &self,
-        config: &jobsentinel_domain::ScoringConfig,
-    ) -> Result<(), String> {
-        scoring_config::save_scoring_config(self.pool(), config).await
-    }
-
-    pub async fn reset_scoring_config(&self) -> Result<(), String> {
-        scoring_config::reset_scoring_config(self.pool()).await
     }
 
     /// Close all database connections after in-flight work completes.

@@ -43,7 +43,7 @@ current maintained surface at the time of the latest docs sweep.
 | Storage | Local SQLite with SQLx offline mode |
 | Source monitoring | 7 scheduled source adapters that stop when their source review is missing or expired, plus user-opened search links |
 | Source status | 14 source-status checks, 7 of them locally skipped for restricted sources, with plain help output |
-| Backend surface | 264 registered Tauri commands |
+| Backend surface | 255 registered Tauri commands |
 | Privacy posture | Local-first, no telemetry, external channels user-configured |
 | External AI posture | Optional, disabled by default, routed through `src/shared/externalAi/` |
 | Safe support reports | Reports can be copied or saved locally, reviewed, and shared only when the user chooses help |

@@ -1,4 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+/** Verifies daily mission routing and newest-refresh ordering on the application tracker page. */
+
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "../../app/providers/ToastProvider";
 import { UndoProvider } from "../../app/providers/UndoProvider";
@@ -162,5 +164,43 @@ describe("ApplicationsPage daily mission", () => {
 
     expect(onOpenSources).toHaveBeenCalledTimes(1);
     expect(tauri.safeInvokeWithToast).not.toHaveBeenCalled();
+  });
+
+  it("keeps the newest tracker refresh when an older refresh resolves later", async () => {
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Review quiet roles" }));
+    const dialog = await screen.findByTestId("application-detail-dialog");
+
+    const refreshes: Array<(value: ApplicationsByStatus) => void> = [];
+    tauri.cachedInvoke.mockImplementation((command: string) =>
+      command === "get_applications_kanban"
+        ? new Promise((resolve) => refreshes.push(resolve))
+        : Promise.resolve([]),
+    );
+    tauri.invoke.mockResolvedValue(undefined);
+    const status = within(dialog).getByLabelText("Status");
+    await act(async () => {
+      fireEvent.change(status, { target: { value: "screening_call" } });
+    });
+    await act(async () => {
+      fireEvent.change(status, { target: { value: "rejected" } });
+    });
+    expect(refreshes).toHaveLength(2);
+
+    const office = applications.applied[0]!;
+    await act(async () => {
+      refreshes[1]!({
+        ...applications,
+        applied: [],
+        rejected: [{ ...office, status: "rejected" }],
+      });
+    });
+    await act(async () => {
+      refreshes[0]!(applications);
+    });
+
+    expect(
+      screen.queryByRole("button", { name: "Review quiet roles" }),
+    ).not.toBeInTheDocument();
   });
 });

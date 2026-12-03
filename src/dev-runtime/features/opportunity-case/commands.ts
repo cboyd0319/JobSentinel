@@ -114,7 +114,6 @@ export function handleMockOpportunityCaseCommand(
       source: {
         name: "Saved job source",
         last_seen_at: job.created_at,
-        connectivity_required: true,
         stale: false,
       },
       posting_risk: { score: 0, reasons: [] },
