@@ -1,3 +1,5 @@
+// Finds, reviews, and merges duplicate dashboard jobs, then reloads the list.
+
 import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
 import { useToast } from "../../../shared/toast/useToast";
 import {
@@ -77,7 +79,7 @@ export function useDashboardDuplicates(
   );
 
   const handleMergeAllDuplicates = useCallback(
-    async (fetchData: () => Promise<void>) => {
+    async (fetchData: () => Promise<unknown>) => {
       const results = await Promise.allSettled(
         duplicateGroups.map((group) =>
           invoke("merge_duplicates", {

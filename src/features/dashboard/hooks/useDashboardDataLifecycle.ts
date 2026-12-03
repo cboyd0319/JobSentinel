@@ -1,4 +1,4 @@
-/** Loads dashboard jobs, status, and current search-preference context. */
+/** Loads dashboard jobs, status, and search-preference context, and alerts on background results. */
 
 import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import { useToast } from "../../../shared/toast/useToast";
@@ -6,6 +6,7 @@ import { cachedInvoke, invalidateCacheByCommand } from "../../../platform/tauri"
 import { listen } from "../../../platform/tauri/events";
 import { logError } from "../../../shared/errorReporting/logger";
 import { getDashboardLoadErrorMessage } from "../dashboardErrorCopy";
+import { notifyScrapingComplete, selectNotificationCandidates } from "../notifications";
 import type {
   DashboardPreferences,
   Job,
@@ -42,11 +43,15 @@ export function useDashboardDataLifecycle({
   setScrapingStatus,
   setStatistics,
 }: DashboardDataLifecycleOptions) {
-  const fetchDataRef = useRef<(() => Promise<void>) | null>(null);
+  const fetchDataRef = useRef<(() => Promise<Job[] | null>) | null>(null);
+  const jobsRef = useRef(jobs);
+  useEffect(() => {
+    jobsRef.current = jobs;
+  }, [jobs]);
   const loadGeneration = useRef(0);
   const toast = useToast();
 
-  const fetchData = useCallback(async () => {
+  const fetchData = useCallback(async (): Promise<Job[] | null> => {
     const generation = ++loadGeneration.current;
     try {
       setLoading(true);
@@ -57,7 +62,7 @@ export function useDashboardDataLifecycle({
         cachedInvoke<Statistics>("get_statistics", undefined, 30_000),
         cachedInvoke<ScrapingStatus>("get_scraping_status", undefined, 10_000),
       ]);
-      if (generation !== loadGeneration.current) return;
+      if (generation !== loadGeneration.current) return null;
 
       setJobs(jobsData);
       setStatistics(statsData);
@@ -69,7 +74,7 @@ export function useDashboardDataLifecycle({
           undefined,
           60_000,
         );
-        if (generation !== loadGeneration.current) return;
+        if (generation !== loadGeneration.current) return null;
         if (preferences?.autoRefresh) {
           setAutoRefreshEnabled(preferences.autoRefresh.enabled);
           setAutoRefreshInterval(preferences.autoRefresh.interval_minutes || 30);
@@ -85,10 +90,12 @@ export function useDashboardDataLifecycle({
       } catch {
         // Preferences may be unavailable during startup; use defaults.
       }
+      return jobsData;
     } catch (error: unknown) {
-      if (generation !== loadGeneration.current) return;
+      if (generation !== loadGeneration.current) return null;
       logError("Failed to fetch dashboard data:", error);
       setError(getDashboardLoadErrorMessage(error));
+      return null;
     } finally {
       if (generation === loadGeneration.current) setLoading(false);
     }
@@ -126,7 +133,11 @@ export function useDashboardDataLifecycle({
           );
           invalidateCacheByCommand("get_recent_jobs");
           invalidateCacheByCommand("get_statistics");
-          void fetchData();
+          const previousJobs = jobsRef.current;
+          void fetchData().then((currentJobs) => {
+            const candidates = currentJobs ? selectNotificationCandidates(previousJobs, currentJobs) : [];
+            if (candidates.length > 0) void notifyScrapingComplete(candidates);
+          });
         }
       },
     );
