@@ -3,8 +3,8 @@
   "feature_id": "v3-release-candidate",
   "behavior": "Repository-wide completion audit of v3 Milestones 0-6 on the candidate, plus full state-machine and harness reviews, with confirmed defects corrected before R1.",
   "result": "partial",
-  "verified_at": "2026-12-03T10:44:55Z",
-  "revision": "9ed29324a1a5c98e73a31da389d4f5e19db38421",
+  "verified_at": "2026-12-03T11:22:11Z",
+  "revision": "2b051aae14d7fac2cf0ac1fc876292bd42f448da",
   "platform": "Ubuntu 24.04.5 LTS x86_64 cloud container, Linux 6.18.44, running as root; Rust 1.97.1; Node 24.18.0",
   "scope": "Completes the coverage.remaining items of v3-retrospective-audit-2026-10-28.json for Milestones 0-6, adds a review of every persisted status machine and of the whole harness. Development verification on Linux only; not an R1, R2 or R3 pass.",
   "decisions": [
@@ -192,6 +192,13 @@
         "9ed2932"
       ],
       "result": "Resume PDF print works in Chromium; test-only adapters deleted; migration 37 makes screening-answer wording unique without case and the backend enforces length limits; Teams Workflows links get Adaptive Cards; no-op sound and interval settings removed with old configs still loading; the dashboard countdown shows the scheduler's next run."
+    },
+    {
+      "area": "All-target clippy",
+      "commits": [
+        "2b051aa"
+      ],
+      "result": "Test lint debt cleared; clippy --all-targets is now the hard gate in verify:rust and the release preflight, and QA-001 is closed."
     }
   ],
   "corrected_claims": [
@@ -204,8 +211,8 @@
     {
       "command": "npm run verify:full",
       "exit_status": 0,
-      "relevant_result": "28 of 28 steps. Script tests 1011/1011, frontend 3282/3282 in 291 files, 10 e2e smoke journeys with 0 unexpected, Rust 38 suites 3331 passed 0 failed 14 ignored.",
-      "caveat": "Run at 9ed2932 after all fix waves and the user's product decisions, 614 s on Linux x86_64 only. Lower Rust counts than earlier passes reflect deleted tests for removed adapters, settings and test-only APIs."
+      "relevant_result": "28 of 28 steps, with clippy --all-targets as a hard gate. Script tests 1011/1011, frontend 3282/3282 in 291 files, 10 e2e smoke journeys with 0 unexpected, Rust 38 suites 3331 passed 0 failed 14 ignored.",
+      "caveat": "Run on the tree committed as 2b051aa, 594 s on Linux x86_64 only. Lower Rust counts than earlier passes reflect deleted tests for removed adapters, settings and test-only APIs."
     },
     {
       "command": "npm run verify:full",
@@ -234,7 +241,6 @@
   ],
   "pending": [
     "Every reviewed scheduled-source policy is past its review window. A drafted review of current terms for all 12 sources awaits human sign-off; it recommends changes for Greenhouse, RemoteOK, USAJobs and SimplyHired and not renewing We Work Remotely, JobsWithGPT and Glassdoor until their terms can be read. No review date was changed.",
-    "Workspace clippy with --all-targets fails on existing unwrap and expect lints in test code; verify:rust does not use that lane.",
     "File-description backfill for about 1,258 unchanged files remains Milestone 13 work.",
     "The user_skills proficiency CHECK admits any text, and the manual skill form relies on that to save plain-language labels.",
     "Teams card text and the MessageCard put scraped job titles into markdown without escaping; how Teams treats escapes in Adaptive Card text was not verified.",
