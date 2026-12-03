@@ -323,12 +323,18 @@ Representative source pacing:
 | ------ | ------------- | -------------- |
 | Greenhouse | Paced, at most 1,000/hour | Official public Job Board API |
 | Lever | Paced, at most 1,000/hour | Official public Postings API |
-| USAJobs | High | Official source with user-provided access code |
-| RemoteOK | Medium | Public job feed |
-| Who Is Hiring community thread | Medium | Public community posts through Algolia HN Search |
-| WeWorkRemotely | Moderate | Public feed/page |
+| USAJobs | Review required; paced at most 60/hour once approved | Official source with user-provided access code |
+| RemoteOK | Paced, at most 500/hour | Public job feed |
+| Who Is Hiring community thread | Paced, at most 500/hour | Public community posts through Algolia HN Search |
+| WeWorkRemotely | Paced, at most 1/hour | Public RSS feed |
 | JobsWithGPT | Disabled | Provider endpoint and usage-policy review required |
 | Built In, Dice HTML, SimplyHired, Glassdoor | Disabled | Provider policy does not authorize the retired adapters |
+
+Pacing is shared by scheduled checks, manual searches, and Settings source
+checks in the running app. A scheduled or manual search waits for a source's
+next request window only when that window opens within one minute. Otherwise
+that source stops before network access with the `rate_limited` failure kind,
+so a repeated manual search is not held open until an hourly window returns.
 
 Checks that cannot operate within source boundaries should fail closed and
 show a clear user-facing explanation.
@@ -396,8 +402,9 @@ Its token requirement and terms do not authorize JobSentinel's job-search
 workflow. The exact persisted manifest and policy gate every RSS request, map
 legacy category settings to reviewed feed URLs, reject all other categories,
 pace one request per hour with burst one, and disable automatic retries. Policy
-drift, unexpected access controls, attribution loss, parser drift, and stale
-review stop the source before network access.
+drift and stale review stop the source before network access. Unexpected access
+controls or parser drift fail the current check, and items without a canonical
+WWR listing link are skipped instead of stored.
 
 Who Is Hiring community checks use the
 [Algolia HN Search API](https://hn.algolia.com/api) to locate only the monthly

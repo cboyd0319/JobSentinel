@@ -22,11 +22,10 @@ fn scraper_failure_kind(error: &ScraperError) -> &'static str {
         ScraperError::HttpStatus { .. } => "http_status",
         ScraperError::ParseError { .. } => "parse_error",
         ScraperError::SelectorNotFound { .. } => "selector_not_found",
-        ScraperError::MissingField { .. } => "missing_field",
         ScraperError::InvalidUrl { .. } => "invalid_url",
-        ScraperError::BotProtection { .. } => "bot_protection",
         ScraperError::Timeout { .. } => "timeout",
         ScraperError::InvalidConfiguration { .. } => "invalid_configuration",
+        ScraperError::RateLimited { .. } => "rate_limited",
         ScraperError::Generic { .. } => "generic",
     }
 }

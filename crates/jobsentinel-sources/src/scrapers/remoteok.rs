@@ -49,8 +49,8 @@ impl RemoteOkScraper {
         tracing::info!("Fetching jobs from RemoteOK");
 
         self.rate_limiter
-            .wait_paced("remoteok", self.request_limit_per_hour)
-            .await;
+            .acquire_paced("remoteok", self.request_limit_per_hour)
+            .await?;
 
         let url = "https://remoteok.com/api";
 

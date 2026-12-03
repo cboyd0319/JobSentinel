@@ -124,3 +124,21 @@ async fn weworkremotely_request_does_not_retry_rate_limits_or_server_errors() {
         server.verify().await;
     }
 }
+
+#[tokio::test]
+async fn exhausted_hourly_budget_stops_before_network_instead_of_waiting() {
+    let mut scraper = WeWorkRemotelyScraper::new(None, 10);
+    scraper.rate_limiter = RateLimiter::new();
+    scraper
+        .rate_limiter
+        .acquire_paced("weworkremotely", scraper.request_limit_per_hour)
+        .await
+        .unwrap();
+
+    let result = tokio::time::timeout(std::time::Duration::from_secs(1), scraper.scrape()).await;
+
+    assert!(matches!(
+        result,
+        Ok(Err(ScraperError::RateLimited { ref scraper })) if scraper == "weworkremotely"
+    ));
+}

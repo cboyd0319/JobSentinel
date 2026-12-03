@@ -177,8 +177,8 @@ impl JobScraper for LeverScraper {
 
         for company in &self.companies {
             self.rate_limiter
-                .wait_paced("lever", self.request_limit_per_hour)
-                .await;
+                .acquire_paced("lever", self.request_limit_per_hour)
+                .await?;
 
             collect_company_scrape_result(
                 self.scrape_company(company).await,

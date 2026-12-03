@@ -43,10 +43,36 @@ fn usajobs_policy_uses_a_single_request_burst() {
 
     assert_eq!(bucket.capacity, 1);
     assert!(bucket.try_take_token().is_ok());
-    assert_eq!(
-        bucket.try_take_token().unwrap_err(),
-        Duration::from_secs(60)
-    );
+    let wait = bucket.try_take_token().unwrap_err();
+    assert!(wait <= Duration::from_secs(60) && wait > Duration::from_secs(59));
+}
+
+#[tokio::test]
+async fn paced_acquire_stops_instead_of_waiting_past_the_bound() {
+    let limiter = RateLimiter::new();
+    limiter.acquire_paced("hourly", 1).await.unwrap();
+
+    let second = tokio::time::timeout(
+        Duration::from_millis(100),
+        limiter.acquire_paced("hourly", 1),
+    )
+    .await;
+
+    assert!(matches!(
+        second,
+        Ok(Err(ScraperError::RateLimited { ref scraper })) if scraper == "hourly"
+    ));
+}
+
+#[tokio::test]
+async fn paced_acquire_waits_for_a_window_within_the_bound() {
+    let limiter = RateLimiter::new();
+    limiter.acquire_paced("fast", 36_000).await.unwrap();
+    let started = Instant::now();
+
+    limiter.acquire_paced("fast", 36_000).await.unwrap();
+
+    assert!(started.elapsed() >= Duration::from_millis(50));
 }
 
 #[tokio::test]

@@ -301,6 +301,13 @@ fn scraper_failure_kind_keeps_coarse_timeout_category() {
     let error = ScraperError::Timeout { timeout_secs: 10 };
 
     assert_eq!(scraper_failure_kind(&error), "timeout");
+    let paced = ScraperError::RateLimited {
+        scraper: "weworkremotely".to_string(),
+    };
+    assert_eq!(
+        source_failure_message("We Work Remotely", scraper_failure_kind(&paced)),
+        "We Work Remotely source check failed (rate_limited)"
+    );
 }
 
 #[test]

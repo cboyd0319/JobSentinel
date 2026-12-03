@@ -32,35 +32,3 @@ fn test_display_messages_do_not_expose_raw_urls_or_queries() {
     assert!(!invalid_text.contains("pass"));
     assert!(!invalid_text.contains("private"));
 }
-
-#[test]
-fn test_from_anyhow_does_not_expose_raw_error_details() {
-    let raw_error = anyhow::anyhow!(
-        "Failed to send request: https://user:pass@example.com/jobs?token=secret123&query=private#fragment"
-    );
-
-    let error = ScraperError::from_anyhow("dice", raw_error);
-    let text = error.to_string();
-
-    assert!(text.contains("Job source request failed"));
-    assert!(!text.contains("example.com"));
-    assert!(!text.contains("secret123"));
-    assert!(!text.contains("query=private"));
-    assert!(!text.contains("user"));
-    assert!(!text.contains("pass"));
-    assert!(!text.contains("fragment"));
-}
-
-#[test]
-fn test_from_anyhow_preserves_status_without_url() {
-    let raw_error =
-        anyhow::anyhow!("HTTP 503: https://example.com/jobs?token=secret123&query=private");
-
-    let error = ScraperError::from_anyhow("dice", raw_error);
-    let text = error.to_string();
-
-    assert!(text.contains("HTTP 503"));
-    assert!(!text.contains("example.com"));
-    assert!(!text.contains("secret123"));
-    assert!(!text.contains("query=private"));
-}

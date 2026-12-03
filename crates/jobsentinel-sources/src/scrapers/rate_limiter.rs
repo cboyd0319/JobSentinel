@@ -8,7 +8,12 @@ use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 use tokio::sync::Mutex;
 
+use super::error::ScraperError;
+
 static SHARED_RATE_LIMITER: LazyLock<RateLimiter> = LazyLock::new(RateLimiter::new);
+
+/// Longest pacing delay a source check waits before stopping as rate limited.
+const MAX_PACED_WAIT: Duration = Duration::from_mins(1);
 
 /// Rate limiter using token bucket algorithm
 #[derive(Debug, Clone)]
@@ -55,15 +60,43 @@ impl RateLimiter {
     /// request limit for each call.
     #[tracing::instrument(skip(self))]
     pub async fn wait(&self, scraper_name: &str, max_requests_per_hour: u32) {
-        self.wait_with_burst(scraper_name, max_requests_per_hour, max_requests_per_hour)
+        let _ = self
+            .wait_with_burst(
+                scraper_name,
+                max_requests_per_hour,
+                max_requests_per_hour,
+                None,
+            )
             .await;
     }
 
     /// Pace requests without an initial multi-request burst.
     #[tracing::instrument(skip(self))]
     pub async fn wait_paced(&self, scraper_name: &str, max_requests_per_hour: u32) {
-        self.wait_with_burst(scraper_name, max_requests_per_hour, 1)
+        let _ = self
+            .wait_with_burst(scraper_name, max_requests_per_hour, 1, None)
             .await;
+    }
+
+    /// Pace one source request without a burst. When the next request window is
+    /// more than `MAX_PACED_WAIT` away, stop with the source's rate-limit
+    /// condition instead of holding the source check open.
+    #[tracing::instrument(skip(self))]
+    pub async fn acquire_paced(
+        &self,
+        scraper_name: &str,
+        max_requests_per_hour: u32,
+    ) -> Result<(), ScraperError> {
+        self.wait_with_burst(
+            scraper_name,
+            max_requests_per_hour,
+            1,
+            Instant::now().checked_add(MAX_PACED_WAIT),
+        )
+        .await
+        .map_err(|()| ScraperError::RateLimited {
+            scraper: scraper_name.to_string(),
+        })
     }
 
     async fn wait_with_burst(
@@ -71,7 +104,8 @@ impl RateLimiter {
         scraper_name: &str,
         max_requests_per_hour: u32,
         max_burst: u32,
-    ) {
+        deadline: Option<Instant>,
+    ) -> Result<(), ()> {
         tracing::debug!("Acquiring rate limit token for scraper");
 
         loop {
@@ -84,11 +118,18 @@ impl RateLimiter {
                 bucket.reconfigure(max_requests_per_hour, max_burst);
 
                 match bucket.try_take_token() {
-                    Ok(()) => return,
+                    Ok(()) => return Ok(()),
                     Err(wait_duration) => wait_duration,
                 }
             };
 
+            if deadline.is_some_and(|deadline| {
+                Instant::now()
+                    .checked_add(wait_duration)
+                    .is_none_or(|ready| ready > deadline)
+            }) {
+                return Err(());
+            }
             tokio::time::sleep(wait_duration).await;
         }
     }
@@ -179,8 +220,10 @@ impl TokenBucket {
             return Ok(());
         }
 
-        let wait_secs = 1.0 / self.refill_rate;
-        let wait_duration = Duration::from_secs_f64(wait_secs);
+        // The next token is due one refill interval after the last refill.
+        let wait_duration = Duration::from_secs_f64(1.0 / self.refill_rate)
+            .saturating_sub(self.last_refill.elapsed())
+            .max(Duration::from_millis(1));
 
         tracing::warn!(
             "Rate limit exhausted, waiting {:?} for token refill (refill_rate: {}/sec)",

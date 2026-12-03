@@ -158,8 +158,8 @@ impl JobScraper for GreenhouseScraper {
 
         for company in &self.companies {
             self.rate_limiter
-                .wait_paced("greenhouse", self.request_limit_per_hour)
-                .await;
+                .acquire_paced("greenhouse", self.request_limit_per_hour)
+                .await?;
 
             collect_company_scrape_result(
                 self.scrape_company(company).await,

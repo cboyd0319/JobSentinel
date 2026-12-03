@@ -208,8 +208,8 @@ impl UsaJobsScraper {
         tracing::info!("Fetching jobs from USAJobs API");
 
         self.rate_limiter
-            .wait_paced("usajobs", self.request_limit_per_hour)
-            .await;
+            .acquire_paced("usajobs", self.request_limit_per_hour)
+            .await?;
 
         let url = format!("{}{}", BASE_URL, SEARCH_ENDPOINT);
         let params = self.build_query_params(1);

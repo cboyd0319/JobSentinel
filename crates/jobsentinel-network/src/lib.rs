@@ -3,9 +3,8 @@
 mod body;
 mod external_request;
 
-pub use body::{
-    read_json_with_limit, read_text_with_limit, HttpBodyReadError, DEFAULT_MAX_HTTP_BODY_BYTES,
-};
+use body::read_text_with_limit;
+pub use body::HttpBodyReadError;
 #[cfg(any(test, feature = "test-support"))]
 #[doc(hidden)]
 pub use external_request::send_test_http_text_with_retry;

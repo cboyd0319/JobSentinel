@@ -115,8 +115,8 @@ impl WeWorkRemotelyScraper {
         tracing::info!("Fetching jobs from WeWorkRemotely");
 
         self.rate_limiter
-            .wait_paced("weworkremotely", self.request_limit_per_hour)
-            .await;
+            .acquire_paced("weworkremotely", self.request_limit_per_hour)
+            .await?;
 
         let url = self.build_url()?;
 
