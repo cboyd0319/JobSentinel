@@ -1,3 +1,5 @@
+<!-- Explains how local fit review scores jobs and shows the reasons behind each score. -->
+
 # Fit Review
 
 **Understand why a job appears high or low without turning the search into a
