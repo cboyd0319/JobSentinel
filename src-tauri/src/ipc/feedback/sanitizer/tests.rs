@@ -414,3 +414,62 @@ fn test_sanitize_error_complex_windows() {
     assert!(!output.contains("dbuser"));
     assert!(!output.contains("admin@company.com"));
 }
+
+#[test]
+fn support_reports_remove_realistic_provider_secrets() {
+    let secrets = [
+        (
+            "Authorization: Basic ",
+            "dXNlcjpodW50ZXIyLXN1cHBvcnQ=".to_string(),
+        ),
+        (
+            "x-api-key: ",
+            ["sk-", "ant-api03-AbCdEf0123456789AbCdEf0123456789"].concat(),
+        ),
+        (
+            "provider returned ",
+            ["sk-", "proj-AbCdEf0123456789AbCdEf0123"].concat(),
+        ),
+        (
+            "pasted ",
+            ["gh", "p_AbCdEf0123456789AbCdEf0123456789AbCd"].concat(),
+        ),
+        (
+            "pasted ",
+            [
+                "github_",
+                "pat_11ABCDEFG0123456789_abcdefghijklmnopqrstuvwxyz",
+            ]
+            .concat(),
+        ),
+        (
+            "models/gemini:generateContent?key=",
+            ["AI", "zaSyA-AbCdEf0123456789AbCdEf0123456"].concat(),
+        ),
+        (
+            "slack ",
+            ["xo", "xb-123456789012-1234567890123-AbCdEf0123456789"].concat(),
+        ),
+        (
+            "jwt ",
+            [
+                "eyJhbGciOiJIUzI1NiJ9",
+                ".eyJzdWIiOiIxMjM0In0.c2lnbmF0dXJlLXZhbHVl",
+            ]
+            .concat(),
+        ),
+        ("password: ", "hunter2-support".to_string()),
+        ("smtp_password: ", "hunter3-support".to_string()),
+    ];
+
+    for (prefix, secret) in secrets {
+        let input = format!("{prefix}{secret}");
+        for output in [
+            Sanitizer::sanitize(&input),
+            Sanitizer::sanitize_support_report_text(&input),
+        ] {
+            assert!(!output.contains(&secret), "{output}");
+            assert!(output.contains("[TOKEN]"), "{output}");
+        }
+    }
+}

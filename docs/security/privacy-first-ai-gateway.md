@@ -72,7 +72,9 @@ Required lifecycle:
 - Approval is exact, short-lived, single-use, and owned by the Rust and SQLite
   boundary. Renderer booleans and browser storage are not authorization.
 - Payload, provider, destination, model, category, or policy drift invalidates
-  the approval.
+  the approval. Saving changed Outside AI settings, including turning Outside
+  AI off, also stops an active send: before provider transport it fails
+  without sending, and after transport starts it is recorded as ambiguous.
 - Custom provider destinations must be public HTTPS URLs without embedded
   credentials, query parameters, or fragments.
 - Public-data-only prompts must include only job posting content or public

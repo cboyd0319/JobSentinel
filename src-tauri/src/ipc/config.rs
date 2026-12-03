@@ -173,6 +173,7 @@ pub(crate) async fn save_config(config: Value, state: State<'_, AppState>) -> Re
     tracing::info!("Command: save_config");
 
     let config_path = Config::default_path();
+    let previous_external_ai = state.config.read().await.external_ai.clone();
     save_config_to_runtime_and_path(
         config,
         state.config.as_ref(),
@@ -180,6 +181,8 @@ pub(crate) async fn save_config(config: Value, state: State<'_, AppState>) -> Re
         state.database.as_ref(),
     )
     .await?;
+    crate::ipc::external_ai::stop_outside_ai_after_settings_change(&state, &previous_external_ai)
+        .await;
 
     tracing::info!("Configuration saved successfully");
     Ok(())

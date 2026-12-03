@@ -30,38 +30,6 @@ pub(crate) struct SavedFeedbackFile {
     pub reveal_token: String,
 }
 
-/// Validate that a caller-supplied path is safe to reveal in the file manager.
-///
-/// Kept as a regression helper for the retired raw-path reveal command. The
-/// live reveal flow uses opaque tokens created by `save_feedback_file`.
-#[cfg(test)]
-fn validate_reveal_path(path: &str) -> Result<PathBuf, String> {
-    if path.is_empty() {
-        return Err("Path cannot be empty".to_string());
-    }
-
-    let canonical = PathBuf::from(path)
-        .canonicalize()
-        .map_err(|_| "File not found or inaccessible".to_string())?;
-
-    // Restrict to safe directories: home dir and app data dir
-    let home_dir = std::env::var("HOME")
-        .or_else(|_| std::env::var("USERPROFILE"))
-        .map(PathBuf::from)
-        .ok();
-    let data_dir = crate::desktop::get_data_dir();
-
-    let is_allowed = [home_dir.as_ref(), Some(&data_dir)]
-        .iter()
-        .any(|dir| dir.map(|d| canonical.starts_with(d)).unwrap_or(false));
-
-    if !is_allowed {
-        return Err("Access denied: path outside allowed directories".to_string());
-    }
-
-    Ok(canonical)
-}
-
 fn feedback_save_path(file_path: tauri_plugin_dialog::FilePath) -> Result<PathBuf, String> {
     file_path
         .into_path()
@@ -326,55 +294,6 @@ mod tests {
             format!("{}?template=feature_request.yml", base),
             "https://github.com/cboyd0319/JobSentinel/issues/new?template=feature_request.yml"
         );
-    }
-
-    // ========================================================================
-    // Security: retired raw-path reveal validation (CWE-22 Path Traversal)
-    // ========================================================================
-
-    #[test]
-    fn test_validate_reveal_path_rejects_traversal() {
-        // Path traversal with ".." should be rejected
-        let result = validate_reveal_path("/tmp/../../../etc/passwd");
-        assert!(result.is_err(), "Path traversal with .. must be rejected");
-    }
-
-    #[test]
-    fn test_validate_reveal_path_rejects_outside_home() {
-        // Paths outside user's home directory should be rejected
-        let result = validate_reveal_path("/etc/passwd");
-        assert!(result.is_err(), "Paths outside home dir must be rejected");
-    }
-
-    #[test]
-    fn test_validate_reveal_path_rejects_system_dirs() {
-        let system_paths = ["/etc/shadow", "/var/log/system.log", "/usr/bin/sudo"];
-        for path in &system_paths {
-            let result = validate_reveal_path(path);
-            assert!(result.is_err(), "System path {} must be rejected", path);
-        }
-    }
-
-    #[test]
-    fn test_validate_reveal_path_allows_home_dir() {
-        // Paths within $HOME should be allowed (if they exist)
-        if let Ok(home) = std::env::var("HOME") {
-            // Use a path we know exists
-            let result = validate_reveal_path(&home);
-            assert!(result.is_ok(), "Home dir itself should be allowed");
-        }
-    }
-
-    #[test]
-    fn test_validate_reveal_path_rejects_nonexistent() {
-        let result = validate_reveal_path("/nonexistent/path/that/does/not/exist");
-        assert!(result.is_err(), "Nonexistent paths must be rejected");
-    }
-
-    #[test]
-    fn test_validate_reveal_path_rejects_empty() {
-        let result = validate_reveal_path("");
-        assert!(result.is_err(), "Empty path must be rejected");
     }
 
     #[test]

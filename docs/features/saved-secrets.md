@@ -26,6 +26,7 @@ default.
 | Email app password | Email alerts |
 | Telegram setup code | Telegram alerts |
 | USAJobs access code | USAJobs checks |
+| Outside AI provider key | Optional Outside AI job summaries |
 
 Search preferences, alert choices, saved jobs, applications, private notes, and
 salary floors also stay in JobSentinel's encrypted local app data.
@@ -103,8 +104,9 @@ Review every support report before sharing it.
 
 ## Required guardrails
 
-- Saved secret values stay local unless you turn on an outside alert or
-  job-source connection that needs them.
+- Saved secret values stay local unless you turn on an outside alert,
+  job-source connection, or Outside AI provider that needs them.
+- JobSentinel has no action that reveals or exports saved secret values.
 - Settings can show whether a detail is saved or needs confirmation, but must
   not show the saved secret value.
 - Passive Settings status must not trigger password-store prompts.
