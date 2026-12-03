@@ -54,34 +54,3 @@ fn test_full_message_card_payload_structure() {
         "https://example.com/jobs/123"
     );
 }
-
-#[test]
-fn test_message_card_with_no_location() {
-    let mut notification = notification_fixture();
-    notification.job.location = None;
-
-    let location_value = notification.job.location.as_deref().unwrap_or("N/A");
-    assert_eq!(location_value, "N/A");
-}
-
-#[test]
-fn test_message_card_with_empty_location() {
-    let mut notification = notification_fixture();
-    notification.job.location = Some("".to_string());
-
-    let location_value = notification.job.location.as_deref().unwrap_or("N/A");
-    assert_eq!(location_value, "");
-}
-
-#[test]
-fn test_message_card_summary_format() {
-    let notification = notification_fixture();
-    let summary = format!(
-        "New job alert: {} at {}",
-        notification.job.title, notification.job.company
-    );
-    assert_eq!(
-        summary,
-        "New job alert: Care Coordinator at Community Care Network"
-    );
-}

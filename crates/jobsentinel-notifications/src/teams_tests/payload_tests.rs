@@ -1,29 +1,7 @@
+//! Tests Microsoft Teams webhook validation messages and payloads with missing optional fields.
+
 use super::super::*;
-use super::{notification_fixture, validation_webhook_test_payload};
-
-#[test]
-fn test_message_card_title_format() {
-    let notification = notification_fixture();
-    let _title = format!(
-        "🎯 High Match Job Alert ({}% Match)",
-        (notification.score.total * 100.0).round()
-    );
-    assert_eq!(_title, "🎯 High Match Job Alert (95% Match)");
-}
-
-#[test]
-fn test_message_card_activity_title_format() {
-    let notification = notification_fixture();
-    let activity_title = format!("**{}**", notification.job.title);
-    assert_eq!(activity_title, "**Care Coordinator**");
-}
-
-#[test]
-fn test_message_card_activity_subtitle_format() {
-    let notification = notification_fixture();
-    let subtitle = format!("{} • {}", notification.job.company, notification.job.source);
-    assert_eq!(subtitle, "Community Care Network • greenhouse");
-}
+use super::notification_fixture;
 
 #[test]
 fn test_validation_error_message_for_wrong_scheme() {
@@ -58,110 +36,6 @@ fn test_validation_error_message_for_malformed_url() {
 }
 
 #[test]
-fn test_score_breakdown_all_components() {
-    let notification = notification_fixture();
-    assert_eq!(notification.score.breakdown.skills, 0.40);
-    assert_eq!(notification.score.breakdown.salary, 0.25);
-    assert_eq!(notification.score.breakdown.location, 0.20);
-    assert_eq!(notification.score.breakdown.company, 0.05);
-    assert_eq!(notification.score.breakdown.recency, 0.05);
-
-    // Total should sum up
-    let sum = notification.score.breakdown.skills
-        + notification.score.breakdown.salary
-        + notification.score.breakdown.location
-        + notification.score.breakdown.company
-        + notification.score.breakdown.recency;
-    assert!((sum - 0.95).abs() < 0.01);
-}
-
-#[test]
-fn test_score_reasons_all_present() {
-    let notification = notification_fixture();
-    assert_eq!(notification.score.reasons.len(), 4);
-    assert!(notification.score.reasons[0].contains("Title matches"));
-    assert!(notification.score.reasons[1].contains("Keyword match"));
-    assert!(notification.score.reasons[2].contains("Salary"));
-    assert!(notification.score.reasons[3].contains("Remote"));
-}
-
-#[test]
-fn test_remote_job_display_true() {
-    let notification = notification_fixture();
-    assert_eq!(notification.job.remote, Some(true));
-    let remote_text = if notification.job.remote.unwrap_or(false) {
-        "✅ Yes"
-    } else {
-        "❌ No"
-    };
-    assert_eq!(remote_text, "✅ Yes");
-}
-
-#[test]
-fn test_remote_job_display_false() {
-    let mut notification = notification_fixture();
-    notification.job.remote = Some(false);
-    let remote_text = if notification.job.remote.unwrap_or(false) {
-        "✅ Yes"
-    } else {
-        "❌ No"
-    };
-    assert_eq!(remote_text, "❌ No");
-}
-
-#[test]
-fn test_theme_color_edge_case_just_below_90() {
-    let score = 0.899;
-    let theme_color = if score >= 0.9 {
-        "00FF00"
-    } else if score >= 0.8 {
-        "FFA500"
-    } else {
-        "0078D4"
-    };
-    assert_eq!(theme_color, "FFA500");
-}
-
-#[test]
-fn test_theme_color_edge_case_just_below_80() {
-    let score = 0.799;
-    let theme_color = if score >= 0.9 {
-        "00FF00"
-    } else if score >= 0.8 {
-        "FFA500"
-    } else {
-        "0078D4"
-    };
-    assert_eq!(theme_color, "0078D4");
-}
-
-#[test]
-fn test_theme_color_zero_score() {
-    let score = 0.0;
-    let theme_color = if score >= 0.9 {
-        "00FF00"
-    } else if score >= 0.8 {
-        "FFA500"
-    } else {
-        "0078D4"
-    };
-    assert_eq!(theme_color, "0078D4");
-}
-
-#[test]
-fn test_theme_color_perfect_score() {
-    let score = 1.0;
-    let theme_color = if score >= 0.9 {
-        "00FF00"
-    } else if score >= 0.8 {
-        "FFA500"
-    } else {
-        "0078D4"
-    };
-    assert_eq!(theme_color, "00FF00");
-}
-
-#[test]
 fn test_webhook_url_trailing_slash() {
     let url = "https://outlook.office.com/webhook/12345678-1234-1234-1234-123456789012/";
     let result = validate_webhook_url(url);
@@ -193,63 +67,6 @@ fn test_webhook_url_with_username_fails() {
 }
 
 #[test]
-fn test_message_card_text_formatting() {
-    let notification = notification_fixture();
-    let text = format!(
-        "**Why this matches:**\n\n{}",
-        notification.score.reasons.join("\n\n")
-    );
-    assert!(text.starts_with("**Why this matches:**"));
-    assert!(text.contains("\n\n"));
-    assert!(text.contains("Title matches"));
-}
-
-#[test]
-fn test_validation_webhook_test_payload_structure() {
-    let payload = validation_webhook_test_payload();
-
-    assert_eq!(payload["@type"], "MessageCard");
-    assert_eq!(payload["themeColor"], "00FF00");
-    assert_eq!(payload["title"], "✅ JobSentinel Webhook Test");
-    assert!(payload["text"]
-        .as_str()
-        .unwrap()
-        .contains("configured correctly"));
-}
-
-#[test]
-fn test_empty_reasons_array() {
-    let mut notification = notification_fixture();
-    notification.score.reasons = vec![];
-    let text = notification.score.reasons.join("\n\n");
-    assert_eq!(text, "");
-}
-
-#[test]
-fn test_single_reason() {
-    let mut notification = notification_fixture();
-    notification.score.reasons = vec!["Only reason".to_string()];
-    let text = notification.score.reasons.join("\n\n");
-    assert_eq!(text, "Only reason");
-}
-
-#[test]
-fn test_match_score_percentage_display() {
-    let test_cases = vec![
-        (0.0_f64, "0%"),
-        (0.5_f64, "50%"),
-        (0.75_f64, "75%"),
-        (0.9_f64, "90%"),
-        (1.0_f64, "100%"),
-    ];
-
-    for (score, expected) in test_cases {
-        let display = format!("{}%", (score * 100.0_f64).round() as i32);
-        assert_eq!(display, expected);
-    }
-}
-
-#[test]
 fn test_webhook_url_subdomain_validation() {
     let url = "https://subdomain.outlook.office.com/webhook/123";
     let result = validate_webhook_url(url);
@@ -265,24 +82,6 @@ fn test_webhook_url_path_validation_exact() {
         result.is_err(),
         "Path /webhook without trailing content should fail"
     );
-}
-
-#[test]
-fn test_notification_job_fields_present() {
-    let notification = notification_fixture();
-    assert_eq!(notification.job.title, "Care Coordinator");
-    assert_eq!(notification.job.company, "Community Care Network");
-    assert_eq!(notification.job.source, "greenhouse");
-    assert_eq!(notification.job.url, "https://example.com/jobs/123");
-    assert_eq!(notification.job.hash, "test123");
-}
-
-#[test]
-fn test_notification_score_fields_present() {
-    let notification = notification_fixture();
-    assert_eq!(notification.score.total, 0.95);
-    assert!(!notification.score.reasons.is_empty());
-    assert_eq!(notification.score.breakdown.skills, 0.40);
 }
 
 #[test]
@@ -303,21 +102,6 @@ fn test_full_payload_with_all_none_optional_fields() {
 }
 
 #[test]
-fn test_score_formatting_high_precision() {
-    let cases = vec![
-        (0.9546_f64, 95.0_f64),
-        (0.9549_f64, 95.0_f64),
-        (0.9551_f64, 96.0_f64),
-        (0.8999_f64, 90.0_f64),
-    ];
-
-    for (score, expected) in cases {
-        let rounded = (score * 100.0_f64).round();
-        assert_eq!(rounded, expected);
-    }
-}
-
-#[test]
 fn test_webhook_url_ipv6_fails() {
     let url = "https://[::1]/webhook/123";
     let result = validate_webhook_url(url);
@@ -333,19 +117,4 @@ fn test_webhook_url_path_with_double_slash() {
         result.is_err(),
         "Double slash in path should fail validation"
     );
-}
-
-#[test]
-fn test_multiple_reasons_formatting() {
-    let reasons = vec![
-        "First reason".to_string(),
-        "Second reason".to_string(),
-        "Third reason".to_string(),
-    ];
-    let text = reasons.join("\n\n");
-
-    assert!(text.contains("First reason"));
-    assert!(text.contains("Second reason"));
-    assert!(text.contains("Third reason"));
-    assert_eq!(text.matches("\n\n").count(), 2);
 }

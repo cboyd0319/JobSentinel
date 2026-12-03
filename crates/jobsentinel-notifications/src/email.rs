@@ -1,4 +1,4 @@
-//! Formats and sends bounded HTML job alerts through SMTP email.
+//! Formats bounded HTML and plain-text job alerts and sends them through async SMTP.
 
 use super::{
     notification_job_href, Notification, LOCAL_JOB_LINK_MESSAGE, LOCAL_MATCH_DETAILS_MESSAGE,
@@ -7,9 +7,9 @@ use crate::EmailConfig;
 use anyhow::{anyhow, Context, Result};
 use jobsentinel_security::encode_html_text as escape_html;
 use lettre::{
-    message::{header::ContentType, Mailbox},
+    message::{header::ContentType, Mailbox, MultiPart},
     transport::smtp::authentication::Credentials,
-    Message, SmtpTransport, Transport,
+    AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor,
 };
 
 /// Send email notification
@@ -17,69 +17,59 @@ pub async fn send_email_notification(
     config: &EmailConfig,
     notification: &Notification,
 ) -> Result<()> {
-    let job = &notification.job;
-    let score = &notification.score;
-
-    // Build email recipients
     let to_addresses: Vec<Mailbox> = config
         .to_emails
         .iter()
         .map(|email| email.parse())
         .collect::<Result<Vec<_>, _>>()
         .context("Invalid recipient email address")?;
-
-    // Parse from address
     let from_address: Mailbox = config
         .from_email
         .parse()
         .context("Invalid from email address")?;
-
-    // Generate HTML email body
-    let html_body = format_html_email(job, score);
-
-    // Generate plain text version (for email clients that don't support HTML)
-    let _text_body = format_text_email(job, score);
+    let mailer = smtp_mailer(config)?;
 
     // Send to each recipient (some SMTP servers require individual sends)
     for to_address in to_addresses {
-        // Build message
-        let email = Message::builder()
-            .from(from_address.clone())
-            .to(to_address)
-            .subject(format!(
-                "🎯 High Match Job Alert: {} at {}",
-                job.title, job.company
-            ))
-            .header(ContentType::TEXT_HTML)
-            .body(html_body.clone())
-            .context("Failed to build email message")?;
-
-        // Create SMTP client
-        let creds = Credentials::new(config.smtp_username.clone(), config.smtp_password.clone());
-
-        let mailer = if config.use_starttls {
-            // STARTTLS (port 587)
-            SmtpTransport::starttls_relay(&config.smtp_server)
-                .context("Failed to create STARTTLS relay")?
-                .credentials(creds)
-                .port(config.smtp_port)
-                .build()
-        } else {
-            // Direct TLS/SSL (port 465)
-            SmtpTransport::relay(&config.smtp_server)
-                .context("Failed to create SMTP relay")?
-                .credentials(creds)
-                .port(config.smtp_port)
-                .build()
-        };
-
-        // Send email
+        let email = build_alert_message(from_address.clone(), to_address, notification)?;
         mailer
-            .send(&email)
+            .send(email)
+            .await
             .context("Failed to send email via SMTP")?;
     }
 
     Ok(())
+}
+
+/// Build one alert with a plain-text fallback and an HTML part.
+fn build_alert_message(from: Mailbox, to: Mailbox, notification: &Notification) -> Result<Message> {
+    let (job, score) = (&notification.job, &notification.score);
+    Message::builder()
+        .from(from)
+        .to(to)
+        .subject(format!(
+            "🎯 High Match Job Alert: {} at {}",
+            job.title, job.company
+        ))
+        .multipart(MultiPart::alternative_plain_html(
+            format_text_email(job, score),
+            format_html_email(job, score),
+        ))
+        .context("Failed to build email message")
+}
+
+fn smtp_mailer(config: &EmailConfig) -> Result<AsyncSmtpTransport<Tokio1Executor>> {
+    let builder = if config.use_starttls {
+        // STARTTLS (port 587)
+        AsyncSmtpTransport::<Tokio1Executor>::starttls_relay(&config.smtp_server)
+            .context("Failed to create STARTTLS relay")?
+    } else {
+        // Direct TLS/SSL (port 465)
+        AsyncSmtpTransport::<Tokio1Executor>::relay(&config.smtp_server)
+            .context("Failed to create SMTP relay")?
+    };
+    let creds = Credentials::new(config.smtp_username.clone(), config.smtp_password.clone());
+    Ok(builder.credentials(creds).port(config.smtp_port).build())
 }
 
 /// Format email as HTML
@@ -296,23 +286,10 @@ pub async fn validate_email_config(config: &EmailConfig) -> Result<bool> {
         )
         .context("Failed to build test email")?;
 
-    // Create SMTP client
-    let creds = Credentials::new(config.smtp_username.clone(), config.smtp_password.clone());
-
-    let mailer = if config.use_starttls {
-        SmtpTransport::starttls_relay(&config.smtp_server)?
-            .credentials(creds)
-            .port(config.smtp_port)
-            .build()
-    } else {
-        SmtpTransport::relay(&config.smtp_server)?
-            .credentials(creds)
-            .port(config.smtp_port)
-            .build()
-    };
-
-    // Send test email
-    mailer.send(&email).context("Failed to send test email")?;
+    smtp_mailer(config)?
+        .send(email)
+        .await
+        .context("Failed to send test email")?;
 
     Ok(true)
 }

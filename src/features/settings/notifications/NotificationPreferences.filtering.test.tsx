@@ -95,6 +95,23 @@ describe("shouldNotifyForJob", () => {
       expect(shouldNotifyForJob("unknown", 0.65, DEFAULT_PREFS)).toBe(false);
     });
 
+    it("applies advanced filters to sources without per-source settings", () => {
+      const prefs: NotificationPreferences = {
+        ...DEFAULT_PREFS,
+        advancedFilters: {
+          ...DEFAULT_PREFS.advancedFilters,
+          excludeKeywords: ["Intern"],
+          excludedCompanies: ["Skipped Co"],
+          remoteOnly: true,
+        },
+      };
+      const job = { title: "Care Coordinator", company: "Open Co", remote: true };
+      expect(shouldNotifyForJob("remoteok", 0.9, prefs, job)).toBe(true);
+      expect(shouldNotifyForJob("remoteok", 0.9, prefs, { ...job, title: "Intern" })).toBe(false);
+      expect(shouldNotifyForJob("hn_hiring", 0.9, prefs, { ...job, company: "Skipped Co" })).toBe(false);
+      expect(shouldNotifyForJob("weworkremotely", 0.9, prefs, { ...job, remote: false })).toBe(false);
+    });
+
     it("normalizes source names (lowercase, no spaces)", () => {
       expect(shouldNotifyForJob("Indeed", 0.8, DEFAULT_PREFS)).toBe(true);
       expect(shouldNotifyForJob("INDEED", 0.8, DEFAULT_PREFS)).toBe(true);

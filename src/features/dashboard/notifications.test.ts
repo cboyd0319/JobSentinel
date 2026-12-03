@@ -1,5 +1,6 @@
 // Tests that dashboard desktop notifications stay count-only and respect saved alert rules.
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { invoke } from "@tauri-apps/api/core";
 import {
   notifyScrapingComplete,
   selectNotificationCandidates,
@@ -31,6 +32,8 @@ const isPermissionGranted = vi.mocked(notificationPlugin.isPermissionGranted);
 const requestPermission = vi.mocked(notificationPlugin.requestPermission);
 const sendNotification = vi.mocked(notificationPlugin.sendNotification);
 const loadPreferences = vi.mocked(loadNotificationPreferencesAsync);
+const mockInvoke = vi.mocked(invoke);
+const desktopConfig = (desktop: object) => ({ alerts: { desktop } });
 const job: Job = {
   id: 1,
   title: "Private Role",
@@ -49,6 +52,8 @@ describe("desktop notification privacy", () => {
     isPermissionGranted.mockResolvedValue(true);
     requestPermission.mockResolvedValue("granted");
     loadPreferences.mockResolvedValue(DEFAULT_PREFERENCES);
+    mockInvoke.mockResolvedValue(desktopConfig({ enabled: true }));
+    vi.spyOn(document, "hasFocus").mockReturnValue(false);
   });
 
   it("keeps search-complete notifications count-only", async () => {
@@ -78,6 +83,26 @@ describe("desktop notification privacy", () => {
 
     expect(isPermissionGranted).not.toHaveBeenCalled();
     expect(sendNotification).not.toHaveBeenCalled();
+  });
+
+  it("does not notify when desktop alerts are turned off", async () => {
+    mockInvoke.mockResolvedValue(desktopConfig({ enabled: false }));
+
+    await notifyScrapingComplete([job]);
+
+    expect(sendNotification).not.toHaveBeenCalled();
+  });
+
+  it("notifies while focused only when show_when_focused is on", async () => {
+    vi.mocked(document.hasFocus).mockReturnValue(true);
+    await notifyScrapingComplete([job]);
+    expect(sendNotification).not.toHaveBeenCalled();
+
+    mockInvoke.mockResolvedValue(
+      desktopConfig({ enabled: true, show_when_focused: true }),
+    );
+    await notifyScrapingComplete([job]);
+    expect(sendNotification).toHaveBeenCalledOnce();
   });
 
   it("does not repeat unchanged jobs", () => {

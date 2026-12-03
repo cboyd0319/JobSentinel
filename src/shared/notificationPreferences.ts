@@ -184,18 +184,11 @@ export function shouldNotifyForJob(
   const sourceKey = source.toLowerCase().replace(/\s+/g, "") as SourceKey;
   if (sourceKey === "linkedin") return false;
 
-  const sourceConfig = prefs[sourceKey];
-  const scorePercent = score * 100;
+  const sourceConfig = prefs[sourceKey] as SourceNotificationConfig | undefined;
+  if (sourceConfig && !sourceConfig.enabled) return false;
 
-  if (!sourceConfig) {
-    // Unknown source, use default threshold
-    return scorePercent >= 70;
-  }
-
-  if (!sourceConfig.enabled) return false;
-
-  // Score is 0-1, threshold is 0-100
-  if (scorePercent < sourceConfig.minScoreThreshold) return false;
+  // Score is 0-1, threshold is 0-100; sources without settings use 70
+  if (score * 100 < (sourceConfig?.minScoreThreshold ?? 70)) return false;
 
   // Apply advanced filters if job info is provided
   if (job && prefs.advancedFilters) {

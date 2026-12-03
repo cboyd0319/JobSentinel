@@ -1,5 +1,6 @@
-// Sends count-only desktop notifications for new dashboard matches, and skips them when unavailable.
+// Sends count-only desktop notifications for new dashboard matches, honoring saved desktop alert settings.
 
+import { safeInvoke } from "../../platform/tauri";
 import {
   isPermissionGranted,
   requestPermission,
@@ -11,6 +12,10 @@ import {
   shouldNotifyForJob,
 } from "../../shared/notificationPreferences";
 import type { Job } from "./types";
+
+interface DesktopAlertConfig {
+  alerts?: { desktop?: { enabled?: boolean; show_when_focused?: boolean } };
+}
 
 /**
  * Return whether notifications can be sent, asking for permission when it is not yet granted.
@@ -56,14 +61,20 @@ export async function notifyScrapingComplete(
 ): Promise<void> {
   let matchingJobs: Job[];
   try {
-    const preferences = await loadNotificationPreferencesAsync();
+    const [preferences, config] = await Promise.all([
+      loadNotificationPreferencesAsync(),
+      safeInvoke<DesktopAlertConfig | null>("get_config", {}, { silent: true }),
+    ]);
+    const desktop = config?.alerts?.desktop;
+    if (desktop?.enabled === false) return;
+    if (!desktop?.show_when_focused && document.hasFocus()) return;
     matchingJobs = jobs.filter(
       (job) =>
         job.score !== null &&
         shouldNotifyForJob(job.source, job.score, preferences, job),
     );
   } catch (error: unknown) {
-    logError("Failed to load notification preferences:", error);
+    logError("Failed to load notification settings:", error);
     return;
   }
 

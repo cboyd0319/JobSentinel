@@ -1,3 +1,5 @@
+//! Tests Discord webhook validation boundaries for hosts, schemes, and paths.
+
 use super::*;
 
 #[test]
@@ -8,180 +10,6 @@ fn test_webhook_url_subdomain() {
 }
 
 #[test]
-fn test_score_reasons_with_special_characters() {
-    let mut notification = notification_fixture();
-    notification.score.reasons = vec![
-        "Case management & scheduling".to_string(),
-        "$200k+ salary".to_string(),
-        "Remote (100%)".to_string(),
-    ];
-
-    let reasons_text = notification.score.reasons.join("\n");
-    assert!(reasons_text.contains("&"));
-    assert!(reasons_text.contains("$"));
-    assert!(reasons_text.contains("("));
-}
-
-#[test]
-fn test_embed_inline_field_boolean() {
-    let notification = notification_fixture();
-
-    let field = json!({
-        "name": "📍 Location",
-        "value": notification.job.location.as_deref().unwrap_or("N/A"),
-        "inline": true
-    });
-
-    assert_eq!(field["inline"], true);
-}
-
-#[test]
-fn test_embed_non_inline_field() {
-    let notification = notification_fixture();
-
-    let field = json!({
-        "name": "✨ Why this matches",
-        "value": notification.score.reasons.join("\n"),
-        "inline": false
-    });
-
-    assert_eq!(field["inline"], false);
-}
-
-#[test]
-fn test_webhook_url_starts_with_validation() {
-    let urls = vec![
-        ("https://discord.com/api/webhooks/123/token", true),
-        ("https://discordapp.com/api/webhooks/123/token", true),
-        ("https://discord.co/api/webhooks/123/token", false),
-        ("https://discord.com/webhooks/123/token", false),
-    ];
-
-    for (url, should_start) in urls {
-        let starts_discord = url.starts_with("https://discord.com/api/webhooks/")
-            || url.starts_with("https://discordapp.com/api/webhooks/");
-        assert_eq!(starts_discord, should_start, "URL: {}", url);
-    }
-}
-
-#[test]
-fn test_score_boundary_just_below_80() {
-    let mut notification = notification_fixture();
-    notification.score.total = 0.79;
-
-    let color = if notification.score.total >= 0.9 {
-        0x10b981
-    } else if notification.score.total >= 0.8 {
-        0xf59e0b
-    } else {
-        0x3b82f6
-    };
-
-    assert_eq!(color, 0x3b82f6, "Score of 79% should use blue");
-}
-
-#[test]
-fn test_score_boundary_just_below_90() {
-    let mut notification = notification_fixture();
-    notification.score.total = 0.89;
-
-    let color = if notification.score.total >= 0.9 {
-        0x10b981
-    } else if notification.score.total >= 0.8 {
-        0xf59e0b
-    } else {
-        0x3b82f6
-    };
-
-    assert_eq!(color, 0xf59e0b, "Score of 89% should use yellow/amber");
-}
-
-#[test]
-fn test_perfect_score_color() {
-    let mut notification = notification_fixture();
-    notification.score.total = 1.0;
-
-    let color = if notification.score.total >= 0.9 {
-        0x10b981
-    } else if notification.score.total >= 0.8 {
-        0xf59e0b
-    } else {
-        0x3b82f6
-    };
-
-    assert_eq!(color, 0x10b981, "Perfect 100% score should use green");
-}
-
-#[test]
-fn test_very_low_score_color() {
-    let mut notification = notification_fixture();
-    notification.score.total = 0.5;
-
-    let color = if notification.score.total >= 0.9 {
-        0x10b981
-    } else if notification.score.total >= 0.8 {
-        0xf59e0b
-    } else {
-        0x3b82f6
-    };
-
-    assert_eq!(color, 0x3b82f6, "Low 50% score should use blue");
-}
-
-#[test]
-fn test_company_name_with_special_chars() {
-    let mut notification = notification_fixture();
-    notification.job.company = "Acme & Co. (USA)".to_string();
-
-    let title = format!(
-        "🎯 {} - {}",
-        notification.job.title, notification.job.company
-    );
-    assert!(title.contains("&"));
-    assert!(title.contains("("));
-    assert!(title.contains(")"));
-}
-
-#[test]
-fn test_job_title_with_special_chars() {
-    let mut notification = notification_fixture();
-    notification.job.title = "Sr. Case Manager / Team Lead".to_string();
-
-    let title = format!(
-        "🎯 {} - {}",
-        notification.job.title, notification.job.company
-    );
-    assert!(title.contains("/"));
-    assert!(title.contains("."));
-}
-
-#[test]
-fn test_remote_field_true() {
-    let notification = notification_fixture();
-    let remote_text = if notification.job.remote.unwrap_or(false) {
-        "✅ Yes"
-    } else {
-        "❌ No"
-    };
-
-    assert_eq!(remote_text, "✅ Yes");
-}
-
-#[test]
-fn test_remote_field_false() {
-    let mut notification = notification_fixture();
-    notification.job.remote = Some(false);
-
-    let remote_text = if notification.job.remote.unwrap_or(false) {
-        "✅ Yes"
-    } else {
-        "❌ No"
-    };
-
-    assert_eq!(remote_text, "❌ No");
-}
-
-#[test]
 fn test_webhook_url_with_username() {
     let url = "https://user:pass@discord.com/api/webhooks/123/token";
     let result = validate_webhook_url(url);
@@ -189,78 +17,10 @@ fn test_webhook_url_with_username() {
 }
 
 #[test]
-fn test_description_percentage_formatting() {
-    let notification = notification_fixture();
-    let percentage = (notification.score.total * 100.0).round();
-
-    assert_eq!(percentage, 95.0);
-    assert_eq!(format!("{}%", percentage), "95%");
-}
-
-#[test]
-fn test_reasons_single_item() {
-    let mut notification = notification_fixture();
-    notification.score.reasons = vec!["Perfect match".to_string()];
-
-    let reasons_text = notification.score.reasons.join("\n");
-    assert_eq!(reasons_text, "Perfect match");
-}
-
-#[test]
-fn test_reasons_multiple_items() {
-    let notification = notification_fixture();
-    let reasons_text = notification.score.reasons.join("\n");
-
-    let lines: Vec<&str> = reasons_text.split('\n').collect();
-    assert_eq!(lines.len(), 4);
-}
-
-#[test]
-fn test_location_empty_string() {
-    let mut notification = notification_fixture();
-    notification.job.location = Some("".to_string());
-
-    let location_value = notification.job.location.as_deref().unwrap_or("N/A");
-    assert_eq!(location_value, "");
-}
-
-#[test]
 fn test_webhook_validation_ftp_scheme() {
     let url = "ftp://discord.com/api/webhooks/123/token";
     let result = validate_webhook_url(url);
     assert!(result.is_err(), "FTP scheme should fail validation");
-}
-
-#[test]
-fn test_source_field_in_description() {
-    let mut notification = notification_fixture();
-    notification.job.source = "lever".to_string();
-
-    let description = format!(
-        "**{}% Match** • {}",
-        (notification.score.total * 100.0).round(),
-        notification.job.source
-    );
-    assert!(description.contains("lever"));
-}
-
-#[test]
-fn test_footer_structure() {
-    let footer = json!({
-        "text": "JobSentinel • Job Search Assistant"
-    });
-
-    assert!(footer.get("text").is_some());
-    assert_eq!(footer["text"], "JobSentinel • Job Search Assistant");
-}
-
-#[test]
-fn test_embed_url_matches_job_url() {
-    let notification = notification_fixture();
-    let embed_url = notification.job.url.clone();
-
-    assert_eq!(embed_url, "https://example.com/jobs/123");
-    assert!(embed_url.starts_with("https://"));
 }
 
 #[test]
@@ -275,28 +35,6 @@ fn test_webhook_url_localhost() {
     let url = "https://localhost/api/webhooks/123/token";
     let result = validate_webhook_url(url);
     assert!(result.is_err(), "localhost should fail validation");
-}
-
-#[test]
-fn test_embed_all_fields_present() {
-    let notification = notification_fixture();
-
-    // Verify all required fields are present in notification
-    assert!(notification.job.title.len() > 0);
-    assert!(notification.job.company.len() > 0);
-    assert!(notification.job.url.len() > 0);
-    assert!(notification.score.total > 0.0);
-    assert!(notification.score.reasons.len() > 0);
-}
-
-#[test]
-fn test_color_hex_format() {
-    let colors = vec![0x10b981, 0xf59e0b, 0x3b82f6];
-
-    for color in colors {
-        // Verify hex color is within valid range
-        assert!(color >= 0x000000 && color <= 0xFFFFFF);
-    }
 }
 
 #[test]

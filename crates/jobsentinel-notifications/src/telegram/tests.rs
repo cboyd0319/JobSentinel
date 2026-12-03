@@ -56,6 +56,16 @@ fn test_telegram_escapes_special_characters() {
 }
 
 #[test]
+fn test_telegram_escapes_every_markdown_v2_special_character() {
+    let mut notification = notification_fixture();
+    notification.job.title = "Lead_*[]()~`>#+-=|{}.!".to_string();
+
+    let message = format_telegram_message(&notification.job, &notification.score);
+
+    assert!(message.contains(r"Lead\_\*\[\]\(\)\~\`\>\#\+\-\=\|\{\}\.\!"));
+}
+
+#[test]
 fn test_telegram_handles_missing_location() {
     let mut notification = notification_fixture();
     notification.job.location = None;
@@ -84,47 +94,6 @@ fn test_telegram_keeps_match_reasons_local() {
     assert!(!message.contains("Keyword match: case management"));
     assert!(!message.contains("Salary 120%"));
     assert!(!message.contains("Remote job"));
-}
-
-#[test]
-fn test_escape_function_escapes_all_special_chars() {
-    let escape = |s: &str| -> String {
-        s.chars()
-            .map(|c| match c {
-                '_' | '*' | '[' | ']' | '(' | ')' | '~' | '`' | '>' | '#' | '+' | '-' | '='
-                | '|' | '{' | '}' | '.' | '!' => format!("\\{}", c),
-                _ => c.to_string(),
-            })
-            .collect()
-    };
-
-    let input = "Test_*[]()~`>#+-=|{}.!";
-    let output = escape(input);
-
-    // All special characters should be escaped
-    assert_eq!(
-        output,
-        "Test\\_\\*\\[\\]\\(\\)\\~\\`\\>\\#\\+\\-\\=\\|\\{\\}\\.\\!"
-    );
-}
-
-#[test]
-fn test_escape_function_preserves_normal_chars() {
-    let escape = |s: &str| -> String {
-        s.chars()
-            .map(|c| match c {
-                '_' | '*' | '[' | ']' | '(' | ')' | '~' | '`' | '>' | '#' | '+' | '-' | '='
-                | '|' | '{' | '}' | '.' | '!' => format!("\\{}", c),
-                _ => c.to_string(),
-            })
-            .collect()
-    };
-
-    let input = "Hello World 123";
-    let output = escape(input);
-
-    // Normal characters should remain unchanged
-    assert_eq!(output, "Hello World 123");
 }
 
 #[test]
@@ -320,38 +289,6 @@ fn test_telegram_message_salary_min_only() {
 }
 
 #[test]
-fn test_telegram_escape_special_chars_comprehensive() {
-    let escape = |s: &str| -> String {
-        s.chars()
-            .map(|c| match c {
-                '_' | '*' | '[' | ']' | '(' | ')' | '~' | '`' | '>' | '#' | '+' | '-' | '='
-                | '|' | '{' | '}' | '.' | '!' => format!("\\{}", c),
-                _ => c.to_string(),
-            })
-            .collect()
-    };
-
-    let test_str = "Test (parentheses) and-dash!";
-    let escaped = escape(test_str);
-
-    // Check specific chars are escaped
-    assert!(escaped.contains("\\("));
-    assert!(escaped.contains("\\)"));
-    assert!(escaped.contains("\\-"));
-    assert!(escaped.contains("\\!"));
-}
-
-#[test]
-fn test_telegram_api_url_format() {
-    let bot_token = "123456789:ABCdefGHIjklMNOpqrsTUVwxyz";
-    let expected_url = format!("https://api.telegram.org/bot{}/sendMessage", bot_token);
-
-    assert!(expected_url.starts_with("https://api.telegram.org/bot"));
-    assert!(expected_url.ends_with("/sendMessage"));
-    assert!(expected_url.contains("123456789:ABC"));
-}
-
-#[test]
 fn test_remote_badge_with_none() {
     let mut notification = notification_fixture();
     notification.job.remote = None;
@@ -396,14 +333,4 @@ fn test_validate_bot_token_minimum_length() {
     let token = "1:12345678901234567890"; // Exactly 20 chars in token part
     let result = validate_bot_token(token);
     assert!(result.is_ok(), "Token with exactly 20 chars should pass");
-}
-
-#[test]
-fn test_telegram_message_score_formatting() {
-    let test_cases = vec![(0.95, "95%"), (0.90, "90%"), (1.00, "100%"), (0.0, "0%")];
-
-    for (score, expected) in test_cases {
-        let formatted = format!("{:.0}%", score * 100.0);
-        assert_eq!(formatted, expected);
-    }
 }
