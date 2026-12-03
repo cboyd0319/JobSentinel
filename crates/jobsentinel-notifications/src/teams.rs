@@ -19,6 +19,22 @@ fn validate_webhook_url(url: &str) -> Result<bool> {
         .map_err(|_| anyhow!("Paste the full Teams connection link copied from Teams."))
 }
 
+/// Swaps link and tag punctuation in scraped text for look-alikes, because Teams renders
+/// markdown in every card field and documents no escape syntax.
+fn plain_text(text: &str) -> String {
+    text.chars()
+        .map(|c| match c {
+            '[' => '\u{FF3B}',
+            ']' => '\u{FF3D}',
+            '(' => '\u{FF08}',
+            ')' => '\u{FF09}',
+            '<' => '\u{FF1C}',
+            '>' => '\u{FF1E}',
+            other => other,
+        })
+        .collect()
+}
+
 fn build_teams_payload(notification: &Notification) -> serde_json::Value {
     let job = &notification.job;
     let score = &notification.score;
@@ -29,17 +45,17 @@ fn build_teams_payload(notification: &Notification) -> serde_json::Value {
     let mut payload = json!({
         "@type": "MessageCard",
         "@context": "https://schema.org/extensions",
-        "summary": format!("New job alert: {} at {}", job.title, job.company),
+        "summary": format!("New job alert: {} at {}", plain_text(&job.title), plain_text(&job.company)),
         "themeColor": theme_color,
         "title": format!("🎯 High Match Job Alert ({}% Match)", (score.total * 100.0).round()),
         "sections": [
             {
-                "activityTitle": format!("**{}**", job.title),
-                "activitySubtitle": format!("{} • {}", job.company, job.source),
+                "activityTitle": format!("**{}**", plain_text(&job.title)),
+                "activitySubtitle": format!("{} • {}", plain_text(&job.company), plain_text(&job.source)),
                 "facts": [
                     {
                         "name": "Location:",
-                        "value": job.location.as_deref().unwrap_or("N/A")
+                        "value": job.location.as_deref().map_or_else(|| "N/A".to_string(), plain_text)
                     },
                     {
                         "name": "Salary:",
@@ -96,12 +112,12 @@ fn build_teams_workflow_payload(notification: &Notification) -> serde_json::Valu
             },
             {
                 "type": "TextBlock",
-                "text": format!("**{}**", job.title),
+                "text": format!("**{}**", plain_text(&job.title)),
                 "wrap": true
             },
             {
                 "type": "TextBlock",
-                "text": format!("{} • {}", job.company, job.source),
+                "text": format!("{} • {}", plain_text(&job.company), plain_text(&job.source)),
                 "isSubtle": true,
                 "wrap": true
             },
@@ -110,7 +126,7 @@ fn build_teams_workflow_payload(notification: &Notification) -> serde_json::Valu
                 "facts": [
                     {
                         "title": "Location:",
-                        "value": job.location.as_deref().unwrap_or("N/A")
+                        "value": job.location.as_deref().map_or_else(|| "N/A".to_string(), plain_text)
                     },
                     {
                         "title": "Salary:",

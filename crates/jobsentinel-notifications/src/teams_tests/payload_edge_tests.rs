@@ -98,3 +98,21 @@ fn test_webhook_url_validation_error_messages_specificity() {
         );
     }
 }
+
+#[test]
+fn test_scraped_text_cannot_form_markdown_links_or_tags() {
+    let mut notification = notification_fixture();
+    notification.job.title = "Engineer [apply here](https://evil.example)".to_string();
+    notification.job.company = "<b>Acme</b>".to_string();
+    notification.job.location = Some("[Remote](https://evil.example)".to_string());
+
+    for payload in [
+        build_teams_payload(&notification),
+        build_teams_workflow_payload(&notification),
+    ] {
+        let text = payload.to_string();
+        assert!(!text.contains("](https://evil.example)"), "{text}");
+        assert!(!text.contains("<b>"), "{text}");
+        assert!(text.contains("Engineer ［apply here］（https://evil.example）"), "{text}");
+    }
+}
