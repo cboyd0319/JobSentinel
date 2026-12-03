@@ -165,45 +165,6 @@ mod job_hash_tests {
     }
 }
 
-mod alert_sent_tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn test_mark_alert_sent_updates_flag() {
-        let db = crate::test_support::migrated_database().await;
-
-        let job = create_test_job("alert", "Test Job", 0.9);
-        let id = db.upsert_job(&job).await.unwrap();
-
-        // Initially should be false
-        let before = db.get_job_by_id(id).await.unwrap().unwrap();
-        assert!(!before.immediate_alert_sent);
-
-        // Mark alert sent
-        db.mark_alert_sent(id).await.unwrap();
-
-        // Should be true now
-        let after = db.get_job_by_id(id).await.unwrap().unwrap();
-        assert!(after.immediate_alert_sent);
-    }
-
-    #[tokio::test]
-    async fn test_mark_alert_sent_idempotent() {
-        let db = crate::test_support::migrated_database().await;
-
-        let job = create_test_job("alert_idem", "Test Job", 0.9);
-        let id = db.upsert_job(&job).await.unwrap();
-
-        // Mark multiple times
-        db.mark_alert_sent(id).await.unwrap();
-        db.mark_alert_sent(id).await.unwrap();
-        db.mark_alert_sent(id).await.unwrap();
-
-        let job = db.get_job_by_id(id).await.unwrap().unwrap();
-        assert!(job.immediate_alert_sent);
-    }
-}
-
 #[path = "tests/job_connection_tests.rs"]
 mod job_connection_tests;
 

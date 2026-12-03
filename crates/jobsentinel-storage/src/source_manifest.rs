@@ -2,15 +2,14 @@
 
 use anyhow::{anyhow, Result};
 use chrono::Utc;
-use jobsentinel_domain::{
-    foundation::{GraphProvenance, SourceGraphLink, SourceRelation},
-    source_manifest::{parse_source_manifest, SourceManifest},
-};
+use jobsentinel_domain::source_manifest::{parse_source_manifest, SourceManifest};
 use sqlx::FromRow;
 
-use crate::{
-    foundation::{enum_text, parse_enum},
-    Database,
+use crate::{foundation::enum_text, Database};
+#[cfg(any(test, feature = "test-support"))]
+use {
+    crate::foundation::parse_enum,
+    jobsentinel_domain::foundation::{GraphProvenance, SourceGraphLink, SourceRelation},
 };
 
 const MAX_SOURCE_MANIFEST_BYTES: usize = 64 * 1024;
@@ -23,6 +22,7 @@ struct SourceManifestRow {
     manifest_json: String,
 }
 
+#[cfg(any(test, feature = "test-support"))]
 #[derive(FromRow)]
 struct SourceGraphLinkRow {
     link_id: String,
@@ -147,6 +147,7 @@ impl Database {
             .map_err(|_| anyhow!("stored source manifest is invalid"))
     }
 
+    #[cfg(any(test, feature = "test-support"))]
     pub async fn list_source_graph_links(&self, source_id: &str) -> Result<Vec<SourceGraphLink>> {
         let rows = sqlx::query_as::<_, SourceGraphLinkRow>(
             "SELECT link_id, source_id, relation, related_id, provenance, provenance_ref
@@ -161,6 +162,7 @@ impl Database {
     }
 }
 
+#[cfg(any(test, feature = "test-support"))]
 fn source_graph_link_from_row(row: SourceGraphLinkRow) -> Result<SourceGraphLink> {
     let link = SourceGraphLink {
         link_id: row.link_id,

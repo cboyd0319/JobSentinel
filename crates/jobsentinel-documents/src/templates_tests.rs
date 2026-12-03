@@ -1,4 +1,4 @@
-// Tests resume template listing, HTML rendering, and plain-text export coverage.
+// Tests resume template listing and HTML rendering coverage.
 
 use super::*;
 use crate::structured_resume::{
@@ -240,25 +240,11 @@ fn test_all_html_templates_include_profile_links() {
 }
 
 #[test]
-fn test_render_plain_text() {
-    let resume = create_test_resume();
-    let text = crate::ResumeExporter::export_text(&resume);
-
-    assert!(text.contains("Jordan Lee"));
-    assert!(text.contains("jordan@example.com"));
-    assert!(text.contains("SUMMARY"));
-    assert!(text.contains("EXPERIENCE"));
-    assert!(text.contains("EDUCATION"));
-    assert!(text.contains("SKILLS"));
-}
-
-#[test]
-fn test_render_html_and_text_include_certifications_and_projects() {
+fn test_render_html_includes_certifications_and_projects() {
     let mut resume = create_test_resume();
     add_certification_and_project(&mut resume);
 
     let html = TemplateRenderer::render_html(&resume, TemplateId::Classic);
-    let text = crate::ResumeExporter::export_text(&resume);
 
     assert!(html.contains("CERTIFICATIONS"));
     assert!(html.contains("Certified Community Health Worker"));
@@ -266,10 +252,6 @@ fn test_render_html_and_text_include_certifications_and_projects() {
     assert!(html.contains("PROJECTS"));
     assert!(html.contains("Clinic Intake Redesign"));
     assert!(html.contains("Scheduling, Patient intake"));
-    assert!(text.contains("CERTIFICATIONS"));
-    assert!(text.contains("Certified Community Health Worker"));
-    assert!(text.contains("PROJECTS"));
-    assert!(text.contains("Clinic Intake Redesign"));
 }
 
 #[test]

@@ -70,25 +70,6 @@ impl Database {
         .await
     }
 
-    /// Get jobs by minimum score
-    pub async fn get_jobs_by_score(
-        &self,
-        min_score: f64,
-        limit: i64,
-    ) -> Result<Vec<Job>, sqlx::Error> {
-        let rows = sqlx::query_as::<_, JobRow>(
-            "SELECT * FROM jobs WHERE score >= ? AND hidden = 0 ORDER BY score DESC, created_at DESC LIMIT ?",
-        )
-        .bind(min_score)
-        .bind(limit)
-        .fetch_all(self.pool())
-        .await?
-        ;
-        let jobs = jobs_from_rows(rows)?;
-
-        Ok(jobs)
-    }
-
     /// Get jobs by source
     pub async fn get_jobs_by_source(
         &self,

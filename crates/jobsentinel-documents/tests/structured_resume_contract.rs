@@ -1,3 +1,5 @@
+//! Verifies the canonical structured resume model works across renderers, exporters, and analysis.
+
 use jobsentinel_documents::{
     AtsAnalyzer, ResumeAnalysisInput, ResumeExporter, StructuredResume, TemplateId,
     TemplateRenderer,
@@ -62,7 +64,6 @@ fn renderer_and_html_export_share_the_canonical_model() {
 fn exporters_accept_the_canonical_model() {
     let resume: StructuredResume = serde_json::from_str(STRUCTURED_RESUME_FIXTURE).unwrap();
 
-    assert!(ResumeExporter::export_text(&resume).contains("Jordan Lee"));
     assert!(ResumeExporter::export_docx(&resume, TemplateId::Professional).is_ok());
 }
 

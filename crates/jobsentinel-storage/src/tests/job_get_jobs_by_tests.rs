@@ -1,29 +1,9 @@
+//! Verifies job lookups by source and recent-job ordering.
+
 use super::*;
 
 mod get_jobs_by_functions {
     use super::*;
-
-    #[tokio::test]
-    async fn test_get_jobs_by_score_boundary() {
-        let db = crate::test_support::migrated_database().await;
-
-        // Job exactly at threshold
-        let job1 = create_test_job("exact", "Exact Match", 0.8);
-        db.upsert_job(&job1).await.unwrap();
-
-        // Job above threshold
-        let job2 = create_test_job("above", "Above Match", 0.81);
-        db.upsert_job(&job2).await.unwrap();
-
-        // Job below threshold
-        let job3 = create_test_job("below", "Below Match", 0.79);
-        db.upsert_job(&job3).await.unwrap();
-
-        let results = db.get_jobs_by_score(0.8, 10).await.unwrap();
-        // Should include jobs with score >= 0.8
-        assert_eq!(results.len(), 2);
-        assert!(results.iter().all(|j| j.score.unwrap() >= 0.8));
-    }
 
     #[tokio::test]
     async fn test_get_jobs_by_source_case_sensitive() {

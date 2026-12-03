@@ -1,7 +1,6 @@
 //! Core application tracking functionality
 
 use super::types::*;
-use crate::sqlite_time::parse_sqlite_datetime;
 use anyhow::Result;
 use chrono::Utc;
 use serde_json::Value as JsonValue;
@@ -39,38 +38,31 @@ impl ApplicationTracker {
     }
 
     /// Get application by ID
+    #[cfg(any(test, feature = "test-support"))]
     pub async fn get_application(&self, application_id: i64) -> Result<Application> {
-        let row = sqlx::query!(
-            r#"
-            SELECT id, job_hash, status, applied_at, last_contact, next_followup,
-                   notes, recruiter_name, recruiter_email, recruiter_phone,
-                   salary_expectation, created_at, updated_at
-            FROM applications
-            WHERE id = ?
-            "#,
-            application_id
-        )
-        .fetch_one(&self.db)
-        .await?;
-
+        use crate::sqlite_time::parse_sqlite_datetime;
+        let row = sqlx::query("SELECT * FROM applications WHERE id = ?")
+            .bind(application_id)
+            .fetch_one(&self.db)
+            .await?;
+        let time = |column: &str| {
+            row.get::<Option<String>, _>(column)
+                .and_then(|value| parse_sqlite_datetime(&value).ok())
+        };
         Ok(Application {
-            id: row.id,
-            job_hash: row.job_hash,
-            status: row.status.parse()?,
-            applied_at: row.applied_at.and_then(|s| parse_sqlite_datetime(&s).ok()),
-            last_contact: row
-                .last_contact
-                .and_then(|s| parse_sqlite_datetime(&s).ok()),
-            next_followup: row
-                .next_followup
-                .and_then(|s| parse_sqlite_datetime(&s).ok()),
-            notes: row.notes,
-            recruiter_name: row.recruiter_name,
-            recruiter_email: row.recruiter_email,
-            recruiter_phone: row.recruiter_phone,
-            salary_expectation: row.salary_expectation,
-            created_at: parse_sqlite_datetime(&row.created_at)?,
-            updated_at: parse_sqlite_datetime(&row.updated_at)?,
+            id: row.get("id"),
+            job_hash: row.get("job_hash"),
+            status: row.get::<String, _>("status").parse()?,
+            applied_at: time("applied_at"),
+            last_contact: time("last_contact"),
+            next_followup: time("next_followup"),
+            notes: row.get("notes"),
+            recruiter_name: row.get("recruiter_name"),
+            recruiter_email: row.get("recruiter_email"),
+            recruiter_phone: row.get("recruiter_phone"),
+            salary_expectation: row.get("salary_expectation"),
+            created_at: parse_sqlite_datetime(row.get("created_at"))?,
+            updated_at: parse_sqlite_datetime(row.get("updated_at"))?,
         })
     }
 

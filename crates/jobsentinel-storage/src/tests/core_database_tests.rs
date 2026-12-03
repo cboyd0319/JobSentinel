@@ -1,3 +1,5 @@
+//! Verifies core job persistence, alert claims, and job query behavior.
+
 use super::*;
 
 #[tokio::test]
@@ -218,25 +220,6 @@ async fn test_upsert_job_description_too_long() {
 }
 
 #[tokio::test]
-async fn test_mark_alert_sent() {
-    let db = crate::test_support::migrated_database().await;
-
-    let job = create_test_job("hash_alert", "Test Job", 0.95);
-    let id = db.upsert_job(&job).await.unwrap();
-
-    // Initially should be false
-    let before = db.get_job_by_id(id).await.unwrap().unwrap();
-    assert!(!before.immediate_alert_sent);
-
-    // Mark as sent
-    db.mark_alert_sent(id).await.unwrap();
-
-    // Verify it was marked
-    let after = db.get_job_by_id(id).await.unwrap().unwrap();
-    assert!(after.immediate_alert_sent);
-}
-
-#[tokio::test]
 async fn test_claim_immediate_alert_is_atomic() {
     let db = crate::test_support::migrated_database().await;
 
@@ -281,46 +264,6 @@ async fn test_get_recent_jobs() {
             "Jobs should be ordered by created_at DESC"
         );
     }
-}
-
-#[tokio::test]
-async fn test_get_jobs_by_score() {
-    let db = crate::test_support::migrated_database().await;
-
-    // Insert jobs with various scores
-    db.upsert_job(&create_test_job("high1", "High Match 1", 0.95))
-        .await
-        .unwrap();
-    db.upsert_job(&create_test_job("high2", "High Match 2", 0.92))
-        .await
-        .unwrap();
-    db.upsert_job(&create_test_job("medium", "Medium Match", 0.75))
-        .await
-        .unwrap();
-    db.upsert_job(&create_test_job("low", "Low Match", 0.50))
-        .await
-        .unwrap();
-
-    // Get jobs with score >= 0.9
-    let high_score_jobs = db.get_jobs_by_score(0.9, 10).await.unwrap();
-
-    assert_eq!(
-        high_score_jobs.len(),
-        2,
-        "Should return 2 high-scoring jobs"
-    );
-    for job in &high_score_jobs {
-        assert!(
-            job.score.unwrap() >= 0.9,
-            "All jobs should have score >= 0.9"
-        );
-    }
-
-    // Verify ordering (highest score first)
-    assert!(
-        high_score_jobs[0].score.unwrap() >= high_score_jobs[1].score.unwrap(),
-        "Jobs should be ordered by score DESC"
-    );
 }
 
 #[tokio::test]

@@ -1,4 +1,4 @@
-//! Tests resume HTML, DOCX, and plain-text exports.
+//! Tests resume HTML and DOCX exports.
 
 use super::*;
 use crate::structured_resume::{
@@ -59,18 +59,6 @@ fn create_test_resume() -> StructuredResume {
 }
 
 #[test]
-fn test_export_text() {
-    let resume = create_test_resume();
-    let text = ResumeExporter::export_text(&resume);
-
-    assert!(text.contains("Jordan Lee"));
-    assert!(text.contains("jordan.lee@example.com"));
-    assert!(text.contains("Harbor Community Services"));
-    assert!(text.contains("State University"));
-    assert!(text.contains("Scheduling"));
-}
-
-#[test]
 fn test_export_docx() {
     let resume = create_test_resume();
     let result = ResumeExporter::export_docx(&resume, TemplateId::Professional);
@@ -120,32 +108,4 @@ fn test_format_contact_line() {
 fn test_template_id_default() {
     let template = TemplateId::default();
     assert!(matches!(template, TemplateId::Professional));
-}
-
-#[test]
-fn test_empty_resume() {
-    let resume = StructuredResume {
-        personal: ResumePersonalInfo {
-            name: "Empty User".to_string(),
-            email: "empty@example.com".to_string(),
-            phone: Some("000-0000".to_string()),
-            location: Some("Nowhere".to_string()),
-            linkedin: None,
-            github: None,
-            website: None,
-        },
-        summary: None,
-        experience: vec![],
-        education: vec![],
-        skills: vec![],
-        certifications: vec![],
-        projects: vec![],
-        clearance: None,
-        military_info: None,
-    };
-
-    let text = ResumeExporter::export_text(&resume);
-    assert!(text.contains("Empty User"));
-    assert!(!text.contains("EXPERIENCE"));
-    assert!(!text.contains("EDUCATION"));
 }

@@ -99,8 +99,9 @@ async fn first_resume_vector_cache_handles_miss_hit_invalid_and_stale_content() 
     .await
     .unwrap();
     database
-        .store_vector(
-            &resume_vector_subject(resume_id).unwrap(),
+        .store_resume_vector_if_current(
+            resume_id,
+            &snapshot,
             &resume_vector_freshness(&model, "Rust").unwrap(),
             &model,
             &vec![0.0; model.dimension as usize],
@@ -151,8 +152,9 @@ async fn unavailable_model_purges_cache_without_rebuilding() {
     let freshness = resume_vector_freshness(&model, "Rust").unwrap();
     let subject = jobsentinel_storage::vectors::resume_vector_subject(resume_id).unwrap();
     database
-        .store_vector(
-            &subject,
+        .store_resume_vector_if_current(
+            resume_id,
+            &snapshot,
             &freshness,
             &model,
             &unit_vector(model.dimension, 0),
@@ -211,9 +213,15 @@ async fn semantic_resume_match_preserves_model_free_fallback_and_purges_cache() 
     let model = default_resume_embedding_provenance().unwrap();
     let freshness = resume_vector_freshness(&model, "Rust").unwrap();
     let subject = jobsentinel_storage::vectors::resume_vector_subject(resume_id).unwrap();
+    let snapshot = matcher
+        .get_resume_evidence_snapshot(resume_id)
+        .await
+        .unwrap()
+        .unwrap();
     database
-        .store_vector(
-            &subject,
+        .store_resume_vector_if_current(
+            resume_id,
+            &snapshot,
             &freshness,
             &model,
             &unit_vector(model.dimension, 0),
@@ -235,11 +243,6 @@ async fn semantic_resume_match_preserves_model_free_fallback_and_purges_cache() 
         result.semantic_match.runtime_profile,
         SemanticRuntimeProfile::DeterministicExact
     );
-    let snapshot = matcher
-        .get_resume_evidence_snapshot(resume_id)
-        .await
-        .unwrap()
-        .unwrap();
     assert_eq!(
         result.match_evidence,
         vec![ResumeEvidenceCitation::for_field(&snapshot, "skills.0").unwrap()]
@@ -378,7 +381,7 @@ async fn poisoned_job_input_is_rejected_before_cache_mutation() {
     let subject = resume_vector_subject(resume_id).unwrap();
     let vector = unit_vector(model.dimension, 0);
     database
-        .store_vector(&subject, &freshness, &model, &vector)
+        .store_resume_vector_if_current(resume_id, &snapshot, &freshness, &model, &vector)
         .await
         .unwrap();
 

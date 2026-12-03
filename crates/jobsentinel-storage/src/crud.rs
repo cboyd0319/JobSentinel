@@ -327,15 +327,6 @@ impl Database {
         Ok(exists.is_some())
     }
 
-    /// Mark job as having sent immediate alert
-    pub async fn mark_alert_sent(&self, job_id: i64) -> Result<(), sqlx::Error> {
-        sqlx::query("UPDATE jobs SET immediate_alert_sent = 1 WHERE id = ?")
-            .bind(job_id)
-            .execute(self.pool())
-            .await?;
-        Ok(())
-    }
-
     /// Atomically claim immediate alert delivery for a job hash.
     pub async fn claim_immediate_alert(&self, job_hash: &str) -> Result<bool, sqlx::Error> {
         let result = sqlx::query(

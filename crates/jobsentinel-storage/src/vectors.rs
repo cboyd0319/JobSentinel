@@ -28,6 +28,7 @@ pub fn resume_vector_subject(resume_id: i64) -> Result<String, sqlx::Error> {
 }
 
 impl Database {
+    #[cfg(test)]
     pub async fn store_vector(
         &self,
         subject_id: &str,
