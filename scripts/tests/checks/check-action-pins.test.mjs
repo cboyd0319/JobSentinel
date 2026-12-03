@@ -1,3 +1,4 @@
+// Verifies workflow action pin parsing, pin consistency, and latest stable tag checks.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -73,6 +74,17 @@ test("action pin check accepts full SHA pins with stable comments", async () => 
     ]);
 
     assert.deepEqual(collectActionPinViolations(root), []);
+  });
+});
+
+test("action pin check rejects two versions of one action across workflows", async () => {
+  await withFixture(async (root) => {
+    writeWorkflow(root, [`- uses: actions/setup-node@${setupNodeSha} # v6.4.0`]);
+    writeFixtureFile(root, ".github/workflows/release.yml", `- uses: actions/setup-node@${checkoutSha} # v6.3.0\n`);
+
+    assert.deepEqual(collectActionPinViolations(root), [
+      `.github/workflows/release.yml:1 actions/setup-node must match .github/workflows/ci.yml:6 for actions/setup-node; found ${checkoutSha} # v6.3.0, expected ${setupNodeSha} # v6.4.0`,
+    ]);
   });
 });
 

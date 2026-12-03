@@ -1,3 +1,4 @@
+// Verifies the harness session snapshot is derived from canonical state and git history.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -80,6 +81,8 @@ test("session summary is derived only from canonical state", () => {
     assert.match(formatHarnessSessionSummary(summary), /Active feature: one/);
     assert.match(formatHarnessSessionSummary(summary), /- npm test/);
     assert.match(formatHarnessSessionSummary(summary), /two: A verified prerequisite is missing/);
+    const withoutTrigger = { ...summary, activeFeature: { ...summary.activeFeature, nextTrigger: undefined } };
+    assert.doesNotMatch(formatHarnessSessionSummary(withoutTrigger), /undefined/);
   });
 });
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Checks that workflow actions use one full-SHA pin with a stable version comment, and optionally the latest stable tag.
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -112,11 +113,12 @@ export function collectActionPinViolations(root = defaultRoot) {
       );
     }
 
-    const key = `${actionLabel(action)}#${action.comment}`;
+    // One pin per action across workflows, so a partial update cannot leave an older version behind.
+    const key = actionLabel(action);
     const previous = seenLabels.get(key);
-    if (previous && previous.ref !== action.ref) {
+    if (previous && (previous.ref !== action.ref || previous.comment !== action.comment)) {
       violations.push(
-        `${actionLocation(action)} must match ${previous.path}:${previous.line} for ${key}; found ${action.ref}, expected ${previous.ref}`,
+        `${actionLocation(action)} must match ${previous.path}:${previous.line} for ${key}; found ${action.ref} # ${action.comment}, expected ${previous.ref} # ${previous.comment}`,
       );
     } else {
       seenLabels.set(key, action);

@@ -1,3 +1,5 @@
+<!-- Pull request checklist for change type, privacy and security, testing, and harness evidence. -->
+
 ## Description
 
 <!-- Brief description of the changes -->
@@ -45,7 +47,7 @@
 - [ ] Follows the DRY ladder in `docs/harness/engineering-principles.md`: no new
   dependency, abstraction, or duplication that a smaller change would avoid
 - [ ] Required sensors from `docs/harness/verification-matrix.md` ran
-- [ ] Public GitHub wiki impact was reviewed against docs/harness/manifest.json.
+- [ ] Public GitHub wiki impact was reviewed per `docs/harness/change-contract.md`.
 - [ ] Agent-facing docs stayed short and linked to source-of-truth docs
 - [ ] Known gaps were recorded in `docs/plans/tech-debt-tracker.md` or the PR
 

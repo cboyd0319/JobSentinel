@@ -99,6 +99,15 @@ test("retired-command scan fails on a missing canonical reference instead of ski
   });
 });
 
+test("retired-path scan fails when a canonical reference still points at a retired path", () => {
+  withFixture((fixtureRoot) => {
+    writeFixtureFile(fixtureRoot, "docs/live.md", "Review against docs/harness/manifest.json.\n");
+    const violations = [];
+    validateRetirement(fixtureRoot, { retired_paths: ["docs/harness/manifest.json"], canonical_reference_paths: ["docs/live.md"] }, violations);
+    assert.deepEqual(violations, ["docs/live.md references retired path: docs/harness/manifest.json"]);
+  });
+});
+
 test("harness manifest names one owner per required subsystem and retired paths", () => {
   const manifest = readJson("scripts/harness/contracts/harness.json");
   const repositoryStructure = readJson("scripts/harness/contracts/repository-structure.json");
@@ -111,6 +120,7 @@ test("harness manifest names one owner per required subsystem and retired paths"
   assert.ok(manifest.required_pack.includes("init.sh"));
   assert.ok(manifest.required_pack.includes("init.ps1"));
   assert.ok(manifest.retired_commands.includes("harness:score"));
+  assert.ok(manifest.canonical_reference_paths.includes(".github/PULL_REQUEST_TEMPLATE.md"));
   assert.equal(manifest.hosted_workflows.ci_enabled, false);
   assert.equal(manifest.hosted_workflows.authoritative_ci.length, 0);
   assert.equal(manifest.canonical_requirement_exceptions[0].id, noCiExceptionId);

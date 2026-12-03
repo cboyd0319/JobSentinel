@@ -312,6 +312,9 @@ export function validateRetirement(root, manifest, violations) {
     for (const phrase of retiredPhrases) {
       if (text.includes(phrase)) violations.push(`${path} references retired command: ${phrase}`);
     }
+    for (const retired of manifest.retired_paths ?? []) {
+      if (text.includes(retired)) violations.push(`${path} references retired path: ${retired}`);
+    }
   }
 }
 

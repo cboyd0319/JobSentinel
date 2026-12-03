@@ -102,7 +102,7 @@ test("publication lint keeps the gate jobs install-free", () => {
   const action = `      - name: Third-party action\n        uses: someone/action@${"a".repeat(40)}\n\n`;
   assert(failing(release(gateStep, `${action}${gateStep}`)));
   assert(failing(release("      - name: Verify draft release assets\n", `${action}      - name: Verify draft release assets\n`)));
-  const setupNode = "        timeout-minutes: 5\n        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020";
+  const setupNode = "        timeout-minutes: 5\n        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1";
   assert(failing(release(setupNode, "        timeout-minutes: 5\n        uses: actions/setup-node@v7")));
 });
 

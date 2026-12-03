@@ -1,7 +1,5 @@
 #!/bin/bash
-# Explicit setup for documentation linting tools.
-# This syncs Vale packages and project dependencies. Set INSTALL_HOOKS=1 to
-# install the optional repository hook.
+# Syncs Vale style packages and runs init.sh; INSTALL_HOOKS=1 also installs the optional repository hook.
 
 set -e
 
@@ -24,7 +22,7 @@ echo "Vale found: $(vale --version)"
 # Sync Vale packages
 echo ""
 echo "Downloading Vale style packages..."
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 vale sync
 
 echo ""
