@@ -76,10 +76,9 @@ impl JobsWithGptScraper {
 
         tracing::info!("Querying JobsWithGPT MCP server");
 
-        // Use rate limiter (MCP server, high limit)
         self.rate_limiter
-            .wait("jobswithgpt", limits::JOBSWITHGPT)
-            .await;
+            .acquire_paced("jobswithgpt", limits::JOBSWITHGPT)
+            .await?;
 
         // Build MCP JSON-RPC request
         // MCP format: { "jsonrpc": "2.0", "method": "search", "params": {...}, "id": 1 }

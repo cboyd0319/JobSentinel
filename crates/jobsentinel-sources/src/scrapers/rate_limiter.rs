@@ -56,6 +56,7 @@ impl RateLimiter {
     /// The scraper owner supplies a stable source identifier and an hourly
     /// request limit for each call.
     #[tracing::instrument(skip(self))]
+    #[cfg(test)]
     pub async fn wait(&self, scraper_name: &str, max_requests_per_hour: u32) {
         let _ = self
             .wait_with_burst(

@@ -24,7 +24,7 @@ const SHORTCUTS = {
     title: 'Job actions',
     shortcuts: [
       { keys: ['o', 'Enter'], description: 'Open job' },
-      { keys: ['h', 'Del'], description: 'Hide job' },
+      { keys: ['h', 'Del', 'Backspace'], description: 'Hide job' },
       { keys: ['b'], description: 'Save or unsave job' },
       { keys: ['n'], description: 'Add/edit notes' },
       { keys: ['c'], description: 'Research company' },
