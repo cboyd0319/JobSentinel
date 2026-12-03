@@ -320,6 +320,40 @@ async fn rollback_restores_original_and_records_failed_restore() {
 }
 
 #[tokio::test]
+async fn interrupted_promoted_rollback_resumes_at_next_startup() {
+    let temp_dir = tempfile::tempdir().unwrap();
+    let backup = portable_backup(temp_dir.path()).await;
+    let db_path = temp_dir.path().join("primary/jobs.db");
+    let database = database_with_probe(&db_path, "current local history", false).await;
+    database
+        .stage_portable_restore(&backup, BACKUP_PASSPHRASE)
+        .await
+        .unwrap();
+    let restore_id = restore_id(&db_path);
+    database.pool().close().await;
+    drop(database);
+    Database::promote_staged_restore(&db_path).await.unwrap();
+    // Rollback publishes the original, then fails before it can retire its marker.
+    let previous = sibling(&db_path, &format!(".restore-{restore_id}.previous"));
+    std::fs::remove_file(&previous).unwrap();
+    std::fs::create_dir(&previous).unwrap();
+    std::fs::write(previous.join("held"), b"held").unwrap();
+    assert!(Database::rollback_staged_restore(&db_path).await.is_err());
+    std::fs::remove_dir_all(&previous).unwrap();
+
+    let original = Database::connect_with_staged_restore(&db_path)
+        .await
+        .unwrap();
+
+    assert!(!sibling(&db_path, ".restore-request.json").exists());
+    let value: String = sqlx::query_scalar("SELECT value FROM restore_probe")
+        .fetch_one(original.pool())
+        .await
+        .unwrap();
+    assert_eq!(value, "current local history");
+}
+
+#[tokio::test]
 async fn interrupted_promotion_recovers_original_with_or_without_published_primary() {
     for (orphan_sidecar, orphan_publish) in [
         (None, false),

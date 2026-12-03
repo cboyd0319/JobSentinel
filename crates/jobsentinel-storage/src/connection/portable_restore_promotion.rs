@@ -160,13 +160,18 @@ impl Database {
     }
 
     async fn rollback_staged_restore_owned(database_path: &Path) -> Result<bool, sqlx::Error> {
-        let Some(request) = read_restore_request(database_path)? else {
+        let Some(mut request) = read_restore_request(database_path)? else {
             return Ok(false);
         };
         if request.phase == RestorePhase::Ready {
             return Err(restore_error("Portable restore has not been promoted"));
         }
         let key = load_database_key(false).await?;
+        if request.phase == RestorePhase::Promoted {
+            // An interrupted rollback must resume at restart, not re-verify the abandoned promotion.
+            request.phase = RestorePhase::Promoting;
+            write_restore_request(database_path, &request)?;
+        }
         rollback_from_available_copy(database_path, &key, &request).await?;
         Ok(true)
     }

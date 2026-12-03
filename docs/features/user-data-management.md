@@ -191,17 +191,20 @@ scheduler, normal command surface, or tray search.
 
 The recovery surface can work without connectivity to:
 
+- report whether platform, configuration, or database recovery is required;
 - preserve malformed configuration as a new private file before resetting it;
-- inspect bounded storage, Privacy Doctor, platform-health, and queued local
-  work state;
-- create an encrypted portable backup from readable primary storage;
-- stage, inspect, cancel, or clean an encrypted restore;
+- stage an encrypted restore after a database failure, and inspect, cancel, or
+  clean staged restore work;
 - preserve and clear a malformed restore marker;
-- create a reviewed plaintext export or safe support report; and
-- inspect or repair app-owned Unix file permissions.
+- create a safe support report; and
+- repair app-owned Unix file permissions.
 
-Queued local work reports only a count and fixed capacity. It never exposes
-queued URLs or other content, and stale entries expire locally.
+Encrypted portable backup, reviewed plaintext export, storage cleanup, and the
+storage, Privacy Doctor, platform-health, and queued local work report need the
+primary database. They stay unavailable until startup recovery finishes, then
+work offline from Settings. Queued local work reports only a count and fixed
+capacity. It never exposes queued URLs or other content, and stale entries
+expire locally.
 
 Restore and repair operations fail closed on symlinks, hard links, non-regular
 files, identity changes, unreadable state, and a live database owner. Invalid
