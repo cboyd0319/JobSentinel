@@ -103,3 +103,71 @@ async fn test_mark_submitted() {
     assert_eq!(attempt.status, AutomationStatus::Submitted);
     assert!(attempt.submitted_at.is_some());
 }
+
+#[tokio::test]
+async fn every_detected_ats_platform_can_be_recorded() {
+    use AtsPlatform::{
+        AdpRecruiting, AshbyHq, BambooHr, BreezyHr, Bullhorn, Comeet, Eightfold, Freshteam,
+        Greenhouse, Icims, JazzHr, JobScore, Jobvite, Jobylon, Lever, OracleRecruiting, Personio,
+        Phenom, Pinpoint, Recruitee, Rippling, SmartRecruiters, SuccessFactors, Taleo, Teamtailor,
+        Ukg, Unknown, Workable, Workday, ZohoRecruit,
+    };
+    let platforms = [
+        Greenhouse,
+        Lever,
+        Workday,
+        SmartRecruiters,
+        Workable,
+        Recruitee,
+        Taleo,
+        Icims,
+        BambooHr,
+        AshbyHq,
+        BreezyHr,
+        JazzHr,
+        Bullhorn,
+        Jobvite,
+        Teamtailor,
+        SuccessFactors,
+        OracleRecruiting,
+        Phenom,
+        Personio,
+        Comeet,
+        Jobylon,
+        Eightfold,
+        AdpRecruiting,
+        Ukg,
+        Rippling,
+        ZohoRecruit,
+        Freshteam,
+        Pinpoint,
+        JobScore,
+        Unknown,
+    ];
+    // A new platform must be added to the list above, and so to the schema check, to compile.
+    for platform in &platforms {
+        match platform {
+            Greenhouse | Lever | Workday | SmartRecruiters | Workable | Recruitee | Taleo
+            | Icims | BambooHr | AshbyHq | BreezyHr | JazzHr | Bullhorn | Jobvite | Teamtailor
+            | SuccessFactors | OracleRecruiting | Phenom | Personio | Comeet | Jobylon
+            | Eightfold | AdpRecruiting | Ukg | Rippling | ZohoRecruit | Freshteam | Pinpoint
+            | JobScore | Unknown => {}
+        }
+    }
+    let manager = AutomationManager::new(crate::test_support::migrated_pool().await);
+    sqlx::query("INSERT INTO jobs (hash, title, company, url, score, source) VALUES ('job', 'Role', 'Co', 'https://example.com', 0.5, 'manual')")
+        .execute(&manager.db)
+        .await
+        .unwrap();
+
+    for platform in platforms {
+        let id = manager
+            .create_attempt("job", platform.clone())
+            .await
+            .unwrap();
+        assert_eq!(
+            manager.get_attempt(id).await.unwrap().ats_platform,
+            platform
+        );
+    }
+}
