@@ -237,6 +237,12 @@
       "exit_status": 0,
       "relevant_result": "Each correction added or changed a test that failed before the fix, except refactors and dead-code removal.",
       "caveat": "Recorded per commit; not repeated here."
+    },
+    {
+      "command": "axe-core color-contrast on Settings > Sources & Alerts > Browser Button in light mode (npm run dev:mock, Chromium)",
+      "exit_status": 0,
+      "relevant_result": "0 violations, 10 nodes passed, 0 incomplete; screenshot reviewed.",
+      "caveat": "Mock runtime in Chromium on Linux; disabled controls are outside axe's contrast rule."
     }
   ],
   "review": "Seven scoped adversarial reviewers (M0/M1, M2/M3 storage, M3 privacy, M4, M5, M6, state machines) and one harness reviewer; the architect re-ran focused tests for every batch and reverted one change that weakened a sensor-enforced security boundary. JobsWithGPT's attempt-before-stop ordering was traced and is unreachable: its hard-coded Disabled policy blocks authorization before the attempt, and the stop check still runs before any request. A file-by-file sweep then covered all 2,459 tracked files with eight reviewers, followed by a second wave of scoped fix agents; the architect reviewed each diff and re-ran its focused tests before committing. A third wave of fix agents closed the remaining sweep findings; each batch was diff-reviewed and focused-tested before commit. A read-only reviewer then checked all 79 third-wave findings against the head: 76 fixed, 1 not a defect, and 2 left as recorded decisions (resume print sandbox, supportReports mock location). Of the 8 earlier open findings outside that wave, 7 are fixed or recorded decisions; the user_skills proficiency CHECK lists NULL so it admits any text, and the manual skill form relies on that to save its plain-language labels, so it is recorded rather than tightened.",
@@ -248,11 +254,10 @@
     "E2E journeys beyond the smoke set on this head.",
     "PDF child Windows Job Object limits type-check against the pinned windows-sys but were not run on Windows.",
     "PDF child macOS CPU limit was not run on macOS, and macOS has no enforced data limit.",
-    "Async SMTP sending and the multipart alert were compiled and unit-tested only; no SMTP server was exercised.",
-    "Browser Import light-mode contrast was checked by class tokens, not visually."
+    "Async SMTP sending and the multipart alert were compiled and unit-tested only; no SMTP server was exercised. lettre's rustls build trusts only public web roots, so this needs a real mail account and server."
   ],
   "pending": [
-    "We Work Remotely, JobsWithGPT and Glassdoor stay past their review window because their terms could not be read on 2026-12-03; JobsWithGPT and Glassdoor are disabled, and We Work Remotely needs a readable permission page before renewal. USAJobs stays review_required pending an enablement decision.",
+    "We Work Remotely, JobsWithGPT and Glassdoor stay past their review window because their terms could not be read on 2026-12-03; JobsWithGPT and Glassdoor are disabled, and We Work Remotely needs a readable permission page before renewal. USAJobs stays review_required pending an enablement decision. A 2026-12-03 retry read We Work Remotely's feed and robots.txt (Allow: /) but its terms pages still returned 403.",
     "File-description backfill for about 1,258 unchanged files remains Milestone 13 work.",
     "Migration 37 folds only ASCII case (SQLite NOCASE), and the form's duplicate check now folds the same way; the old case-sensitive UNIQUE constraint remains alongside the new index."
   ]
