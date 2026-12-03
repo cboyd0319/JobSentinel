@@ -21,7 +21,6 @@ type CaseFile = {
     company: string;
     location: string | null;
     remote: boolean | null;
-    times_seen: number;
   };
   source: {
     name: string;
@@ -298,7 +297,6 @@ export function OpportunityCaseAction({ jobHash, MilitaryReview }: OpportunityCa
                 {caseFile.job.company}
                 {caseFile.job.location ? `, ${caseFile.job.location}` : ""}
               </p>
-              <p>{caseFile.job.times_seen > 1 ? `Seen ${caseFile.job.times_seen} times. Review duplicate postings before preparing.` : "Seen once."}</p>
             </header>
 
             <Button variant="secondary" size="sm" aria-controls="case-preparation" aria-expanded={showPreparation} onClick={() => setShowPreparation((visible) => !visible)}>

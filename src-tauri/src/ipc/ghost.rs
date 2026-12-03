@@ -1,11 +1,14 @@
 //! Adapts user posting-risk verdicts and reviewed detection settings to Tauri.
 
+use crate::application::config::Config;
 use crate::bootstrap::operation::State;
 use crate::bootstrap::AppState;
-use crate::desktop::path_label_for_logging;
-use crate::desktop::GhostConfig;
+use crate::desktop::{Database, GhostConfig};
+use crate::ipc::config::save_config_to_runtime_and_path;
 use crate::ipc::errors::user_friendly_error;
 use serde_json::Value;
+use std::path::Path;
+use tokio::sync::RwLock;
 
 /// Get current ghost detection configuration
 #[tauri::command]
@@ -55,87 +58,43 @@ pub(crate) async fn set_ghost_config(
         return Err("warning_threshold must be less than hide_threshold".to_string());
     }
 
-    // Load current config
-    let config_path = crate::application::config::Config::default_path();
-    let mut current_config = if config_path.exists() {
-        crate::application::config::Config::load(&config_path).map_err(|e| {
-            let message = user_friendly_error("Failed to load configuration", &e);
-            tracing::error!(
-                config_path = %path_label_for_logging(&config_path),
-                error = %message,
-                "Failed to load ghost configuration"
-            );
-            message
-        })?
-    } else {
-        return Err("Configuration not initialized".to_string());
-    };
-
-    // Update ghost config
-    current_config.ghost_config = Some(ghost_config);
-
-    // Save to file
-    current_config.save(&config_path).map_err(|e| {
-        let message = user_friendly_error("Failed to save configuration", &e);
-        tracing::error!(
-            config_path = %path_label_for_logging(&config_path),
-            error = %message,
-            "Failed to save ghost configuration"
-        );
-        message
-    })?;
-
-    {
-        let mut runtime_config = state.config.write().await;
-        *runtime_config = current_config;
-    }
-
-    tracing::info!("Ghost detection config updated successfully");
-    Ok(())
+    save_ghost_config_to_runtime_and_path(
+        ghost_config,
+        state.config.as_ref(),
+        &Config::default_path(),
+        state.database.as_ref(),
+    )
+    .await
 }
 
 /// Reset ghost detection configuration to defaults
 #[tauri::command]
 pub(crate) async fn reset_ghost_config(state: State<'_, AppState>) -> Result<(), String> {
     tracing::info!("Command: reset_ghost_config");
+    save_ghost_config_to_runtime_and_path(
+        GhostConfig::default(),
+        state.config.as_ref(),
+        &Config::default_path(),
+        state.database.as_ref(),
+    )
+    .await
+}
 
-    // Load current config
-    let config_path = crate::application::config::Config::default_path();
-    let mut current_config = if config_path.exists() {
-        crate::application::config::Config::load(&config_path).map_err(|e| {
-            let message = user_friendly_error("Failed to load configuration", &e);
-            tracing::error!(
-                config_path = %path_label_for_logging(&config_path),
-                error = %message,
-                "Failed to load ghost configuration"
-            );
-            message
-        })?
-    } else {
+/// Saves ghost settings through the shared configuration save path.
+async fn save_ghost_config_to_runtime_and_path(
+    ghost_config: GhostConfig,
+    runtime_config: &RwLock<Config>,
+    config_path: &Path,
+    database: &Database,
+) -> Result<(), String> {
+    if !config_path.exists() {
         return Err("Configuration not initialized".to_string());
-    };
-
-    // Reset to default
-    current_config.ghost_config = Some(GhostConfig::default());
-
-    // Save to file
-    current_config.save(&config_path).map_err(|e| {
-        let message = user_friendly_error("Failed to save configuration", &e);
-        tracing::error!(
-            config_path = %path_label_for_logging(&config_path),
-            error = %message,
-            "Failed to save ghost configuration"
-        );
-        message
-    })?;
-
-    {
-        let mut runtime_config = state.config.write().await;
-        *runtime_config = current_config;
     }
-
-    tracing::info!("Ghost detection config reset to defaults");
-    Ok(())
+    let mut config = runtime_config.read().await.clone();
+    config.ghost_config = Some(ghost_config);
+    let config = serde_json::to_value(&config)
+        .map_err(|e| user_friendly_error("Failed to serialize config", e))?;
+    save_config_to_runtime_and_path(config, runtime_config, config_path, database).await
 }
 
 // ============================================================================
@@ -170,4 +129,62 @@ pub(crate) async fn mark_job_as_ghost(
         tracing::error!(error = %message, "Failed to mark job as ghost");
         user_friendly_error("Database operation failed", e)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn ghost_config_save_uses_the_shared_config_save_path() {
+        let mut previous = Config::first_run();
+        previous.restricted_source_acknowledgements.dice = true;
+        let runtime_config = RwLock::new(previous);
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
+        let temp_dir = tempfile::tempdir().unwrap();
+        let config_path = temp_dir.path().join("config.json");
+        Config::first_run().save(&config_path).unwrap();
+        let ghost_config = GhostConfig {
+            stale_threshold_days: 30,
+            ..GhostConfig::default()
+        };
+
+        save_ghost_config_to_runtime_and_path(
+            ghost_config,
+            &runtime_config,
+            &config_path,
+            &database,
+        )
+        .await
+        .unwrap();
+
+        let runtime = runtime_config.read().await;
+        assert_eq!(
+            runtime.ghost_config.as_ref().unwrap().stale_threshold_days,
+            30
+        );
+        assert!(!runtime.restricted_source_acknowledgements.dice);
+        drop(runtime);
+        let saved = Config::load(&config_path).unwrap();
+        assert_eq!(saved.ghost_config.unwrap().stale_threshold_days, 30);
+    }
+
+    #[tokio::test]
+    async fn ghost_config_save_requires_completed_setup() {
+        let runtime_config = RwLock::new(Config::first_run());
+        let database = Database::connect_migrated_memory_fixture().await.unwrap();
+        let temp_dir = tempfile::tempdir().unwrap();
+        let config_path = temp_dir.path().join("config.json");
+
+        let result = save_ghost_config_to_runtime_and_path(
+            GhostConfig::default(),
+            &runtime_config,
+            &config_path,
+            &database,
+        )
+        .await;
+
+        assert!(result.is_err());
+        assert!(!config_path.exists());
+    }
 }

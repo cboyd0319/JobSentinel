@@ -1,3 +1,5 @@
+/** Renders Browser Import settings: receiver toggle, review list, and browser button setup. */
+
 import { useState, useEffect, useCallback } from "react";
 import { invoke } from "../../../../platform/tauri";
 import { Button } from "../../../../ui/Button";
@@ -293,7 +295,7 @@ export function BrowserImportSection() {
   if (loading && !hasLoaded) {
     return (
       <Card className="p-6" aria-busy="true">
-        <div className="text-center text-gray-400">
+        <div className="text-center text-surface-600 dark:text-surface-400">
           Loading Browser Import...
         </div>
       </Card>
@@ -304,10 +306,10 @@ export function BrowserImportSection() {
     <Card className="p-6 space-y-6">
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="text-lg font-semibold text-white mb-2">
+          <h3 className="text-lg font-semibold text-surface-900 dark:text-white mb-2">
             Install Browser Button
           </h3>
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-surface-600 dark:text-surface-400">
             Review jobs found from pages you choose, then save them locally
           </p>
         </div>
@@ -319,13 +321,13 @@ export function BrowserImportSection() {
 
       {error && (
         <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-4">
-          <p className="text-sm text-red-400">{error}</p>
+          <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
         </div>
       )}
 
       {connectionNotice && (
         <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
-          <p role="status" className="text-sm text-blue-200">
+          <p role="status" className="text-sm text-blue-800 dark:text-blue-200">
             {connectionNotice}
           </p>
         </div>
@@ -334,7 +336,7 @@ export function BrowserImportSection() {
       <div className="space-y-4">
         <div className="flex items-center gap-4">
           <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-300 mb-2">
+            <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
               Browser Import
             </label>
             <div className="flex items-center gap-3">

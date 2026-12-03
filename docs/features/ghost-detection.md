@@ -152,8 +152,8 @@ Use the posting-risk filter above your job list:
 - **Needs Review** - Show only jobs with posting-review alerts.
 
 These filters also include card warnings such as **Check posting evidence**,
-**Check role details**, **Possible scam sign**, and repeated-sighting review
-cues, so the list view and card guidance stay consistent.
+**Check role details**, and **Possible scam sign**, so the list view and card
+guidance stay consistent.
 
 Use "Lower Risk" when you are low on time or energy. Use "Needs Review" when
 you want to check old or suspicious listings before deciding what to do.

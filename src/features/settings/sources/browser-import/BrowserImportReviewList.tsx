@@ -1,3 +1,5 @@
+/** Renders browser-captured jobs waiting for user review before local save or skip. */
+
 import { Button } from "../../../../ui/Button";
 import {
   type PendingBookmarkletImport,
@@ -35,10 +37,10 @@ export function BrowserImportReviewList({
     <div className="rounded-lg border border-sentinel-500/30 bg-sentinel-500/10 p-4">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h4 className="text-sm font-semibold text-sentinel-100">
+          <h4 className="text-sm font-semibold text-sentinel-900 dark:text-sentinel-100">
             Jobs waiting for review
           </h4>
-          <p className="mt-1 text-sm text-sentinel-50/90">
+          <p className="mt-1 text-sm text-sentinel-800 dark:text-sentinel-50/90">
             These jobs are not saved yet. Check the details, then save or skip
             them.
           </p>
@@ -76,12 +78,12 @@ export function BrowserImportReviewList({
       </div>
 
       {message && (
-        <p role="status" className="mb-3 text-sm text-green-200">
+        <p role="status" className="mb-3 text-sm text-green-800 dark:text-green-200">
           {message}
         </p>
       )}
       {error && (
-        <p role="alert" className="mb-3 text-sm text-red-200">
+        <p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-200">
           {error}
         </p>
       )}
@@ -98,32 +100,32 @@ export function BrowserImportReviewList({
             return (
               <div
                 key={item.id}
-                className="rounded-lg border border-white/10 bg-gray-900/60 p-3"
+                className="rounded-lg border border-surface-200 dark:border-white/10 bg-white dark:bg-gray-900/60 p-3"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     {appliedDraft && (
-                      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-blue-300">
+                      <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300">
                         Applied draft
                       </p>
                     )}
-                    <p className="font-medium text-white">{item.title}</p>
-                    <p className="text-sm text-gray-300">
+                    <p className="font-medium text-surface-900 dark:text-white">{item.title}</p>
+                    <p className="text-sm text-surface-700 dark:text-surface-300">
                       {item.company}
                       {item.location ? ` · ${item.location}` : ""}
                       {item.remote ? " · Remote" : ""}
                     </p>
                     {item.description_preview && (
-                      <p className="mt-2 text-xs leading-5 text-gray-400">
+                      <p className="mt-2 text-xs leading-5 text-surface-600 dark:text-surface-400">
                         {item.description_preview}
                       </p>
                     )}
                     {missingDetails.length > 0 && (
-                      <p className="mt-2 text-xs font-medium text-amber-200">
+                      <p className="mt-2 text-xs font-medium text-amber-800 dark:text-amber-200">
                         Missing details: {missingDetails.join(", ")}
                       </p>
                     )}
-                    <p className="mt-2 break-all text-xs text-gray-500">
+                    <p className="mt-2 break-all text-xs text-surface-600 dark:text-surface-400">
                       {item.url}
                     </p>
                   </div>

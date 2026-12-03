@@ -1,3 +1,5 @@
+/** Shapes job-link import previews and maps import failures to safe user-facing copy. */
+
 import { getUserFriendlyError } from "../../../shared/errorReporting/messages";
 
 export interface JobImportPreview {
@@ -22,7 +24,7 @@ export interface JobImportResult {
 
 export const policyBlockedPastedLinkMessage =
   "JobSentinel cannot fetch this pasted link. Open it in your browser and use visible Browser Import or manual entry.";
-const policyBlockedCaptureMessage =
+export const policyBlockedCaptureMessage =
   "JobSentinel cannot fetch or capture this source. Open it in your browser or use manual entry.";
 
 const missingDetailLabels = new Map<string, string>([

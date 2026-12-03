@@ -1,3 +1,4 @@
+/** Verifies the job-link import modal review, source-policy, and error flows. */
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -142,6 +143,30 @@ describe("JobImportModal", () => {
     });
 
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(
+      screen.queryByLabelText(
+        /I understand this risk and want JobSentinel to check this job link/i,
+      ),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Check Job Link" }),
+    ).toBeDisabled();
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "https://www.linkedin.com/jobs/view/1",
+    "https://www.ycombinator.com/companies/example/jobs/1",
+  ])("shows the backend refusal up front for a capture-blocked link: %s", async (blockedUrl) => {
+    renderModal();
+
+    fireEvent.change(screen.getByLabelText("Job link"), {
+      target: { value: blockedUrl },
+    });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "JobSentinel cannot fetch or capture this source. Open it in your browser or use manual entry.",
+    );
     expect(
       screen.queryByLabelText(
         /I understand this risk and want JobSentinel to check this job link/i,

@@ -123,7 +123,7 @@ async fn resolve_smtp_password_for_test(
     decode_smtp_password_for_binding(&stored, &binding)
 }
 
-async fn save_config_to_runtime_and_path(
+pub(super) async fn save_config_to_runtime_and_path(
     config: Value,
     runtime_config: &RwLock<Config>,
     config_path: &Path,

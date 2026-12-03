@@ -150,10 +150,11 @@ describe("Settings: loadConfig flow", () => {
     expect(
       screen.getByText("Warn after a posting appears this many times"),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Show posting-risk warning:/)).toBeInTheDocument();
+    // The detector never reads warning or hide thresholds, so no slider offers them.
+    expect(screen.queryByText(/Show posting-risk warning:/)).not.toBeInTheDocument();
     expect(
-      screen.getByText(/Hide postings that need review:/),
-    ).toBeInTheDocument();
+      screen.queryByText(/Hide postings that need review:/),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByText("Stale Threshold (days)"),
     ).not.toBeInTheDocument();

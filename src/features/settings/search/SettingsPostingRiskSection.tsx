@@ -1,3 +1,5 @@
+/** Renders posting-risk presets and the detector thresholds the scheduler applies. */
+
 import { Button } from "../../../ui/Button";
 import { HelpIcon } from "../../../ui/HelpIcon";
 import { Input } from "../../../ui/Input";
@@ -5,8 +7,6 @@ import {
   GHOST_PRESETS,
   GHOST_PRESET_DESCRIPTIONS,
   GHOST_PRESET_LABELS,
-  formatPostingRiskHideLabel,
-  formatPostingRiskWarningLabel,
   type GhostConfig,
   type GhostPreset,
   type GhostPresetSelection,
@@ -187,73 +187,6 @@ export function SettingsPostingRiskSection({
                     text="Many legitimate jobs don't list pay. Turn this on when missing pay should trigger an earlier review warning."
                     position="right"
                   />
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <div>
-                  <label
-                    htmlFor="posting-risk-warning-threshold"
-                    className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2"
-                  >
-                    Show posting-risk warning:{" "}
-                    {formatPostingRiskWarningLabel(
-                      ghostConfig.warning_threshold,
-                    )}
-                  </label>
-                  <input
-                    id="posting-risk-warning-threshold"
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                    value={ghostConfig.warning_threshold}
-                    aria-valuetext={formatPostingRiskWarningLabel(
-                      ghostConfig.warning_threshold,
-                    )}
-                    onChange={(e) =>
-                      onGhostConfigChange({
-                        ...ghostConfig,
-                        warning_threshold: parseFloat(e.target.value),
-                      })
-                    }
-                    className="w-full h-2 bg-surface-200 dark:bg-surface-700 rounded-lg appearance-none cursor-pointer accent-sentinel-500"
-                  />
-                  <p className="text-xs text-surface-500 dark:text-surface-400 mt-1">
-                    Move left to warn sooner. Move right to warn later.
-                  </p>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="posting-risk-hide-threshold"
-                    className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2"
-                  >
-                    Hide postings that need review:{" "}
-                    {formatPostingRiskHideLabel(ghostConfig.hide_threshold)}
-                  </label>
-                  <input
-                    id="posting-risk-hide-threshold"
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                    value={ghostConfig.hide_threshold}
-                    aria-valuetext={formatPostingRiskHideLabel(
-                      ghostConfig.hide_threshold,
-                    )}
-                    onChange={(e) =>
-                      onGhostConfigChange({
-                        ...ghostConfig,
-                        hide_threshold: parseFloat(e.target.value),
-                      })
-                    }
-                    className="w-full h-2 bg-surface-200 dark:bg-surface-700 rounded-lg appearance-none cursor-pointer accent-red-500"
-                  />
-                  <p className="text-xs text-surface-500 dark:text-surface-400 mt-1">
-                    Move left to hide more flagged jobs by default. Move right
-                    to keep more visible.
-                  </p>
                 </div>
               </div>
             </>

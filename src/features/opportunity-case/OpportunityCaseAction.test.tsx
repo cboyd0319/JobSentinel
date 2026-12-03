@@ -152,7 +152,7 @@ describe("OpportunityCaseAction", () => {
       }),
     );
     expect(await screen.findByRole("heading", { name: "Office Assistant" })).toBeVisible();
-    expect(screen.getByText("Seen 2 times. Review duplicate postings before preparing.")).toBeVisible();
+    expect(screen.queryByText(/Review duplicate postings/)).not.toBeInTheDocument();
     expect(screen.getByText("Posting risk: 40%.")).toBeVisible();
     expect(screen.getByText("Verify the role on the employer site before tailoring.")).toBeVisible();
     expect(screen.getByText("Case status")).toBeVisible();

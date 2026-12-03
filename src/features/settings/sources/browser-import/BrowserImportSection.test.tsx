@@ -1,3 +1,4 @@
+/** Verifies Browser Import settings copy, controls, review list, and light-mode text tokens. */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BrowserImportSection } from "./BrowserImportSection";
@@ -418,14 +419,18 @@ describe("BrowserImportSection", () => {
       return Promise.resolve(undefined);
     });
 
-    render(<BrowserImportSection />);
+    const { container } = render(<BrowserImportSection />);
 
     expect(
       await screen.findByText(/Jobs waiting for review/i),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Principal Systems Security Engineer"),
-    ).toBeInTheDocument();
+    ).toHaveClass("text-surface-900", "dark:text-white");
+    expect(
+      screen.getByRole("heading", { name: /install browser button/i }),
+    ).toHaveClass("text-surface-900", "dark:text-white");
+    expect(container.querySelector('[class*="text-gray-"]')).toBeNull();
     expect(screen.getByText(/Example Cooperative/)).toBeInTheDocument();
     expect(
       screen.getByText(/These jobs are not saved yet/i),

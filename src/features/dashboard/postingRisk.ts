@@ -1,3 +1,5 @@
+/** Derives dashboard posting-review cues from stored risk evidence and posting text. */
+
 import jobPostingRiskTaxonomy from "../../../resources/taxonomies/job-posting-risk.json";
 
 const POSTING_RISK_SCORE_THRESHOLD = 0.5;
@@ -94,22 +96,11 @@ export function hasScamPostingReviewCue(
   return SCAM_SIGNAL_PATTERNS.some((pattern) => pattern.test(text));
 }
 
-export function hasRepeatedSightingReviewCue(
-  timesSeen: number | null | undefined,
-): boolean {
-  return (
-    typeof timesSeen === "number" &&
-    Number.isFinite(timesSeen) &&
-    timesSeen > 1
-  );
-}
-
 export function hasPostingReviewAlert(
   ghostScore: number | null | undefined,
   ghostReasons: string | null | undefined,
   title?: string,
   description?: string | null,
-  timesSeen?: number | null,
 ): boolean {
   const hasValidScore =
     typeof ghostScore === "number" &&
@@ -121,7 +112,6 @@ export function hasPostingReviewAlert(
     (hasValidScore && ghostScore >= POSTING_RISK_SCORE_THRESHOLD) ||
     hasPostingEvidenceReviewCue(ghostReasons) ||
     (title !== undefined && hasLowDetailPostingReviewCue(title, description)) ||
-    (description !== undefined && hasScamPostingReviewCue(description)) ||
-    hasRepeatedSightingReviewCue(timesSeen)
+    (description !== undefined && hasScamPostingReviewCue(description))
   );
 }

@@ -211,19 +211,6 @@ export const GHOST_PRESET_DESCRIPTIONS: Record<GhostPresetSelection, string> = {
     "Use detailed controls if you want to tune how early warnings appear.",
 };
 
-export function formatPostingRiskWarningLabel(value: number): string {
-  if (value <= 0.2) return "Very early";
-  if (value <= 0.35) return "Early";
-  if (value <= 0.5) return "Balanced";
-  return "Later";
-}
-
-export function formatPostingRiskHideLabel(value: number): string {
-  if (value <= 0.55) return "Hide more flagged jobs";
-  if (value <= 0.75) return "Balanced";
-  return "Keep more visible";
-}
-
 export function buildJobsWithGptPayload(
   config: Config,
 ): JobsWithGptPayload | null {
