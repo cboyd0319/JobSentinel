@@ -156,6 +156,19 @@
         "e9de8a9"
       ],
       "result": "The root roadmap is reconciled item by item with what v3 built; offer comparison and other claims for removed features are dropped."
+    },
+    {
+      "area": "Third wave: tooling, crates, storage and UI",
+      "commits": [
+        "5d0e9a4",
+        "ac77900",
+        "9b71210",
+        "73c43c5",
+        "176e473",
+        "cad2f79",
+        "5621d17"
+      ],
+      "result": "The Vale vocabulary loads and unused devDependencies and web-vitals are removed; the Gemini key moves from the URL to a header and skipped USAJobs checks are reported; corrupt market alert rows fail instead of vanishing; settings, dashboard and salary bugs are fixed and the frontend passphrase rule matches the backend; test-only storage APIs and the uncalled plain-text resume export are removed or compiled only for tests."
     }
   ],
   "corrected_claims": [
@@ -178,7 +191,7 @@
       "caveat": "Recorded per commit; not repeated here."
     }
   ],
-  "review": "Seven scoped adversarial reviewers (M0/M1, M2/M3 storage, M3 privacy, M4, M5, M6, state machines) and one harness reviewer; the architect re-ran focused tests for every batch and reverted one change that weakened a sensor-enforced security boundary. JobsWithGPT's attempt-before-stop ordering was traced and is unreachable: its hard-coded Disabled policy blocks authorization before the attempt, and the stop check still runs before any request. A file-by-file sweep then covered all 2,459 tracked files with eight reviewers, followed by a second wave of scoped fix agents; the architect reviewed each diff and re-ran its focused tests before committing.",
+  "review": "Seven scoped adversarial reviewers (M0/M1, M2/M3 storage, M3 privacy, M4, M5, M6, state machines) and one harness reviewer; the architect re-ran focused tests for every batch and reverted one change that weakened a sensor-enforced security boundary. JobsWithGPT's attempt-before-stop ordering was traced and is unreachable: its hard-coded Disabled policy blocks authorization before the attempt, and the stop check still runs before any request. A file-by-file sweep then covered all 2,459 tracked files with eight reviewers, followed by a second wave of scoped fix agents; the architect reviewed each diff and re-ran its focused tests before committing. A third wave of fix agents closed the remaining sweep findings; each batch was diff-reviewed and focused-tested before commit.",
   "unproven": [
     "Windows: new backup publication, Outside AI and init npm spawning changes were not compiled or run on Windows.",
     "macOS on this head.",
@@ -196,6 +209,8 @@
     "File-description backfill for about 1,258 unchanged files remains Milestone 13 work.",
     "Product decisions: Teams Workflows URLs are accepted but receive a legacy MessageCard that Workflows may not render; play_sound is not honored and conflicts with an unused per-source sound preference.",
     "Product decisions: scraping_interval_hours is now unused by the scheduler but still validated and reported by get_scraping_status; the dashboard countdown follows its own reload timer rather than scrapingStatus.next_scrape.",
-    "Screening answers: the not-found error maps to the generic page-not-found copy, wording comparison is case sensitive, and length limits are enforced only in the form."
+    "Screening answers: the not-found error maps to the generic page-not-found copy, wording comparison is case sensitive, and length limits are enforced only in the form.",
+    "Resume PDF print: the print iframe uses sandbox=\"allow-modals\", and Chromium throws SecurityError on contentWindow.print without allow-same-origin. Adding allow-same-origin (no allow-scripts) fixes it but loosens a sensor-enforced boundary, so it awaits a human decision.",
+    "Product decisions: hash normalization and dedup case rules; Workday, Phenom and Radancy adapters exist only for tests; the supportReports mock path is hardcoded in a frontend contract."
   ]
 }
