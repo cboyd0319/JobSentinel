@@ -261,13 +261,8 @@ async fn retired_source_flags_are_safe_but_payload_drift_pauses() {
         PrivacyDoctorState::LooksGood
     );
 
-    let previous = Config {
-        restricted_source_acknowledgements: Default::default(),
-        ..config.clone()
-    };
-    crate::restricted_source_consent::reconcile_restricted_source_consents(
+    crate::restricted_source_consent::refresh_restricted_source_acknowledgements(
         &database,
-        &previous,
         &mut config,
     )
     .await

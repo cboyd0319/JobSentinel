@@ -131,10 +131,8 @@ async fn save_config_to_runtime_and_path(
 ) -> Result<(), String> {
     let mut parsed_config =
         Config::from_value(config).map_err(|e| user_friendly_error("Invalid configuration", e))?;
-    let previous = runtime_config.read().await.clone();
-    jobsentinel_application::restricted_source_consent::reconcile_restricted_source_consents(
+    jobsentinel_application::restricted_source_consent::refresh_restricted_source_acknowledgements(
         database,
-        &previous,
         &mut parsed_config,
     )
     .await

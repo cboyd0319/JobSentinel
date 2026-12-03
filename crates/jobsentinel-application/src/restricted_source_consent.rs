@@ -60,14 +60,6 @@ pub async fn refresh_restricted_source_acknowledgements(
     Ok(())
 }
 
-pub async fn reconcile_restricted_source_consents(
-    database: &Database,
-    _previous: &Config,
-    requested: &mut Config,
-) -> Result<(), FoundationError> {
-    refresh_restricted_source_acknowledgements(database, requested).await
-}
-
 fn consent_context(
     config: &Config,
     source_id: &str,
@@ -281,10 +273,7 @@ mod tests {
 
     use crate::Config;
 
-    use super::{
-        reconcile_restricted_source_consents, refresh_restricted_source_acknowledgements,
-        review_restricted_source_consent,
-    };
+    use super::{refresh_restricted_source_acknowledgements, review_restricted_source_consent};
 
     async fn database() -> Database {
         let database = Database::connect_migrated_memory_fixture().await.unwrap();
@@ -326,8 +315,7 @@ mod tests {
     #[tokio::test]
     async fn provider_policy_retirement_cannot_be_overridden_by_local_consent() {
         let database = database().await;
-        let previous = dice_config();
-        let mut requested = previous.clone();
+        let mut requested = dice_config();
         requested.builtin.enabled = true;
         requested.simplyhired.enabled = true;
         requested.glassdoor.enabled = true;
@@ -336,7 +324,7 @@ mod tests {
         requested.restricted_source_acknowledgements.simplyhired = true;
         requested.restricted_source_acknowledgements.glassdoor = true;
 
-        reconcile_restricted_source_consents(&database, &previous, &mut requested)
+        refresh_restricted_source_acknowledgements(&database, &mut requested)
             .await
             .unwrap();
 

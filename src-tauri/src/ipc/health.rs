@@ -88,18 +88,13 @@ async fn set_config_backed_scraper_enabled_in_runtime_and_path(
     config_path: &Path,
     database: &Database,
 ) -> Result<bool, String> {
-    let previous = {
-        let config = runtime_config.read().await;
-        config.clone()
-    };
-    let mut next_config = previous.clone();
+    let mut next_config = runtime_config.read().await.clone();
 
     if !apply_config_backed_scraper_toggle(&mut next_config, scraper_name, enabled) {
         return Ok(false);
     }
-    jobsentinel_application::restricted_source_consent::reconcile_restricted_source_consents(
+    jobsentinel_application::restricted_source_consent::refresh_restricted_source_acknowledgements(
         database,
-        &previous,
         &mut next_config,
     )
     .await
