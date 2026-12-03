@@ -156,6 +156,28 @@ async fn invalid_saved_notification_filters_fail_without_resetting_preferences()
 }
 
 #[tokio::test]
+async fn invalid_saved_notification_sources_fail_without_resetting_preferences() {
+    let database = crate::test_support::migrated_database().await;
+    let manager = database.user_data_manager();
+    sqlx::query(
+        "UPDATE notification_preferences SET source_configs = '{\"indeed\":7}' WHERE id = 1",
+    )
+    .execute(database.pool())
+    .await
+    .unwrap();
+    let error = manager.get_notification_preferences().await.unwrap_err();
+    assert!(error
+        .to_string()
+        .contains("Saved notification sources are invalid"));
+    let stored: String =
+        sqlx::query_scalar("SELECT source_configs FROM notification_preferences WHERE id = 1")
+            .fetch_one(database.pool())
+            .await
+            .unwrap();
+    assert_eq!(stored, "{\"indeed\":7}");
+}
+
+#[tokio::test]
 async fn settings_restore_rolls_back_both_collections_on_search_failure() {
     let database = crate::test_support::migrated_database().await;
     let manager = database.user_data_manager();

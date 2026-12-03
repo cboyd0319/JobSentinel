@@ -64,11 +64,6 @@ pub(super) async fn query_user_skills(db: &SqlitePool, resume_id: i64) -> Result
 }
 
 impl ResumeMatcher {
-    /// Return the normalized skill names stored for a job.
-    pub async fn get_job_skill_names(&self, job_hash: &str) -> Result<Vec<String>> {
-        self.job_matcher.get_job_skills(job_hash).await
-    }
-
     /// Update an existing user skill
     pub async fn update_user_skill(
         &self,

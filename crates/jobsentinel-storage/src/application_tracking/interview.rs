@@ -132,10 +132,7 @@ impl ApplicationTracker {
             .collect()
     }
 
-    /// Update interview outcome with optional post-interview notes
-    ///
-    /// Note: post_notes is stored in the post_interview_notes column added via migration.
-    /// The column exists in the DB but SQLx compile-time checking requires schema regeneration.
+    /// Update interview outcome; `None` notes keep the existing post-interview notes.
     pub async fn complete_interview(
         &self,
         interview_id: i64,

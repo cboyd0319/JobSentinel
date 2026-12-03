@@ -401,7 +401,7 @@ impl Database {
 
     /// Configure SQLite PRAGMA settings compatible with in-memory databases (tests).
     ///
-    /// Applies the same integrity and performance settings as [`configure_pragmas`]
+    /// Applies the same integrity and performance settings as `connect_encrypted_pool`
     /// except for features that require a real file (WAL, mmap, auto_vacuum).
     /// Most importantly, this enables `foreign_keys = ON` so that FK violations
     /// are caught in tests the same way they would be in production.

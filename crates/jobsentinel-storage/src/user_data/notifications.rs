@@ -1,4 +1,4 @@
-//! Persists notification preferences and rejects invalid saved filters without resetting them.
+//! Persists notification preferences and rejects invalid saved sources or filters without resetting them.
 
 use super::*;
 
@@ -25,9 +25,10 @@ impl UserDataManager {
 
         match row {
             Some(r) => {
-                // Parse source configs
-                let source_configs: SourceConfigs =
-                    serde_json::from_str(&r.source_configs).unwrap_or_default();
+                let source_configs: SourceConfigs = serde_json::from_str(&r.source_configs)
+                    .map_err(|_| {
+                        sqlx::Error::Protocol("Saved notification sources are invalid".into())
+                    })?;
 
                 // Parse advanced filters
                 let advanced_filters: AdvancedFilters = serde_json::from_str(&r.advanced_filters)
