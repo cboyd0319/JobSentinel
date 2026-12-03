@@ -210,7 +210,8 @@ opt-level = 3
 lto = "thin"
 strip = "symbols"
 codegen-units = 1
-panic = "abort"
+# Unwind so a panicking parser on untrusted input fails its own task, not the whole app.
+panic = "unwind"
 overflow-checks = true
 
 # Keep host-side proc macros loadable on current Apple linker toolchains while
