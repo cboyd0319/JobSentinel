@@ -392,8 +392,10 @@ export default function Dashboard({
             renderApplicationAssistAction={
               renderApplicationAssistAction && onNavigate
                 ? (job) =>
-                    renderApplicationAssistAction(job, () =>
-                      onNavigate("automation"),
+                    renderApplicationAssistAction(
+                      job,
+                      () => onNavigate("automation"),
+                      () => void handleOpenJob(job),
                     )
                 : undefined
             }
@@ -443,12 +445,14 @@ export default function Dashboard({
         onClose={() => jobOps.setDuplicatesModalOpen(false)}
         onMerge={jobOps.handleMergeDuplicates}
         onMergeAll={() => jobOps.handleMergeAllDuplicates(fetchData)}
+        onOpenJob={handleOpenJob}
       />
 
       <DashboardCompareModal
         isOpen={jobOps.compareModalOpen}
         onClose={() => jobOps.setCompareModalOpen(false)}
         comparedJobs={jobOps.comparedJobs}
+        onOpenJob={handleOpenJob}
       />
 
       <DashboardLinkedInWorkbenchModal

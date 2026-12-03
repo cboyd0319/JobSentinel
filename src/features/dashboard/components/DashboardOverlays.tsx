@@ -9,7 +9,7 @@ import { Modal, ModalFooter } from "../../../ui/Modal";
 import ComponentErrorBoundary from "../errors/ComponentErrorBoundary";
 import ModalErrorBoundary from "../errors/ModalErrorBoundary";
 import { CheckCircleIcon } from "./DashboardIcons";
-import type { DuplicateGroup } from "../types";
+import type { DuplicateGroup, Job } from "../types";
 import { DuplicateGroupCard } from "./DuplicateGroupCard";
 import type { CompanyResearchTarget, RenderCompanyResearch } from "../../../shared/companyResearch";
 
@@ -36,12 +36,14 @@ export function DashboardDuplicateGroupsModal({
   onClose,
   onMerge,
   onMergeAll,
+  onOpenJob,
 }: {
   isOpen: boolean;
   duplicateGroups: DuplicateGroup[];
   onClose: () => void;
   onMerge: (primaryId: number, jobIds: number[]) => void;
   onMergeAll: () => void;
+  onOpenJob: (job: Job) => void;
 }) {
   return (
     <Modal
@@ -70,6 +72,7 @@ export function DashboardDuplicateGroupsModal({
                   key={group.primary_id}
                   group={group}
                   onMerge={onMerge}
+                  onOpenJob={onOpenJob}
                 />
               ))}
             </div>

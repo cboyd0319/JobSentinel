@@ -62,6 +62,8 @@ type CaseFile = {
 
 interface OpportunityCaseActionProps {
   jobHash: string;
+  /** Opens this job's own saved listing; omitted when the saved URL is not safe to open. */
+  onOpenJob?: () => void;
   MilitaryReview: ComponentType<{
     isOpen: boolean;
     match: MilitaryReviewMatch | null;
@@ -181,7 +183,7 @@ function getPreparationRows(caseFile: CaseFile) {
   ];
 }
 
-export function OpportunityCaseAction({ jobHash, MilitaryReview }: OpportunityCaseActionProps) {
+export function OpportunityCaseAction({ jobHash, onOpenJob, MilitaryReview }: OpportunityCaseActionProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [caseFile, setCaseFile] = useState<CaseFile | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -297,6 +299,11 @@ export function OpportunityCaseAction({ jobHash, MilitaryReview }: OpportunityCa
                 {caseFile.job.company}
                 {caseFile.job.location ? `, ${caseFile.job.location}` : ""}
               </p>
+              {onOpenJob && (
+                <Button variant="secondary" size="sm" className="mt-2" onClick={onOpenJob} aria-label={`View job: ${caseFile.job.title} at ${caseFile.job.company}`}>
+                  View job
+                </Button>
+              )}
             </header>
 
             <Button variant="secondary" size="sm" aria-controls="case-preparation" aria-expanded={showPreparation} onClick={() => setShowPreparation((visible) => !visible)}>

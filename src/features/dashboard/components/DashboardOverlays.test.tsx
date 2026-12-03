@@ -1,13 +1,58 @@
-/** Verifies Dashboard overlay composition and exact research context. */
+/** Verifies Dashboard overlay composition, repeated-job listing links, and exact research context. */
 
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import type { Job } from "../types";
 import {
   DashboardCompanyResearchOverlay,
+  DashboardDuplicateGroupsModal,
   DashboardLinkedInWorkbenchModal,
 } from "./DashboardOverlays";
 
 describe("Dashboard overlays", () => {
+  it("opens each possible repeated job's own listing and hides unsafe links", async () => {
+    const user = userEvent.setup();
+    const onOpenJob = vi.fn();
+    const primary: Job = {
+      id: 1,
+      title: "Customer Support Lead",
+      company: "CareBridge Services",
+      location: null,
+      url: "https://remoteok.com/remote-jobs/1",
+      source: "remoteok",
+      score: 0.85,
+      created_at: "2026-11-30T12:00:00Z",
+    };
+    const unsafeRepeat: Job = {
+      ...primary,
+      id: 2,
+      source: "greenhouse",
+      url: "javascript:alert(1)",
+    };
+
+    render(
+      <DashboardDuplicateGroupsModal
+        isOpen
+        duplicateGroups={[
+          { primary_id: 1, jobs: [primary, unsafeRepeat], sources: ["remoteok", "greenhouse"] },
+        ]}
+        onClose={vi.fn()}
+        onMerge={vi.fn()}
+        onMergeAll={vi.fn()}
+        onOpenJob={onOpenJob}
+      />,
+    );
+
+    const viewButtons = screen.getAllByRole("button", { name: /^View job: Customer Support Lead at CareBridge Services/ });
+    expect(viewButtons).toHaveLength(1);
+    await user.click(viewButtons[0]!);
+    expect(onOpenJob).toHaveBeenCalledTimes(1);
+    expect(onOpenJob).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 1, url: "https://remoteok.com/remote-jobs/1" }),
+    );
+  });
+
   it("renders the app-composed LinkedIn workbench in its modal", () => {
     render(
       <DashboardLinkedInWorkbenchModal

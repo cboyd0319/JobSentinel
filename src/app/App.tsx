@@ -236,10 +236,17 @@ function App() {
                     renderApplicationAssistAction={(
                       job,
                       onOpenApplicationAssist,
+                      onOpenJob,
                     ) => (
                       <Suspense fallback={null}>
                         <div className="flex flex-wrap items-center gap-2">
-                          {job.hash && <OpportunityCaseAction jobHash={job.hash} />}
+                          {job.hash && (
+                            <OpportunityCaseAction
+                              jobHash={job.hash}
+                              jobUrl={job.url}
+                              onOpenJob={onOpenJob}
+                            />
+                          )}
                           <ApplyButton
                             job={{
                               id: job.id,
