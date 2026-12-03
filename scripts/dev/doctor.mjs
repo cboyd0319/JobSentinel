@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { npmInvocation } from "../lib/dependency/npm-invocation.mjs";
 import { repositoryToolchainEnvironment } from "../lib/rust-toolchain.mjs";
 import { checkValeVersion } from "./vale-version.mjs";
 
@@ -48,12 +49,9 @@ export function compareVersions(actual, minimum) {
   return 0;
 }
 
-export function platformBin(command, platform = process.platform) {
-  if (platform === "win32" && command === "npm") {
-    return "npm.cmd";
-  }
-
-  return command;
+// Node rejects direct .cmd spawns on Windows (EINVAL), so npm goes through cmd.exe.
+export function platformInvocation(command, args, platform = process.platform, env = process.env) {
+  return command === "npm" ? npmInvocation(args, platform, env) : { command, args };
 }
 
 function pushResult(results, status, label, detail) {
@@ -102,11 +100,11 @@ function checkPath(results, root, relativePath, label, options = {}) {
 }
 
 function runVersionCheck(results, command, args, label, options = {}) {
-  const executable = platformBin(command, options.platform);
+  const invocation = platformInvocation(command, args, options.platform);
   const exec = options.execFileSync ?? execFileSync;
 
   try {
-    const output = exec(executable, args, {
+    const output = exec(invocation.command, invocation.args, {
       cwd: options.cwd,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
@@ -147,11 +145,11 @@ function readPinnedNpmVersion(root) {
 }
 
 function runCommandCheck(results, command, args, label, options = {}) {
-  const executable = platformBin(command, options.platform);
+  const invocation = platformInvocation(command, args, options.platform);
   const exec = options.execFileSync ?? execFileSync;
 
   try {
-    exec(executable, args, {
+    exec(invocation.command, invocation.args, {
       cwd: options.cwd,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
@@ -172,11 +170,9 @@ function runCommandCheck(results, command, args, label, options = {}) {
 
 function checkPkgConfigRequirement(results, packageNames, label, options = {}) {
   const exec = options.execFileSync ?? execFileSync;
-  const executable = platformBin("pkg-config", options.platform);
-
   for (const packageName of packageNames) {
     try {
-      exec(executable, ["--exists", packageName], {
+      exec("pkg-config", ["--exists", packageName], {
         cwd: options.cwd,
         encoding: "utf8",
         stdio: ["ignore", "pipe", "ignore"],

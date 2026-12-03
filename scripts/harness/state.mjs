@@ -1,3 +1,5 @@
+// Validates canonical feature state: one active feature, evidenced and irreversible passing, and status agreement.
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, normalize } from "node:path";
 
@@ -130,6 +132,36 @@ export function validateFeatureList(root, featureList) {
   return violations;
 }
 
+function readCommittedFeatureList(root, exec) {
+  let text;
+  try {
+    text = exec("git", ["show", `HEAD:${featureListPath}`], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  } catch {
+    // No repository, no commit, or no committed ledger: there is no earlier passing state to regress from.
+    return null;
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+// Passing is irreversible: a regression opens a new corrective feature instead of reopening or deleting one.
+function collectPassingRegressions(root, featureList, exec = execFileSync) {
+  const committed = readCommittedFeatureList(root, exec);
+  if (!Array.isArray(committed?.features)) return [];
+  const current = new Map((featureList?.features ?? []).map((feature) => [feature?.id, feature]));
+  const violations = [];
+  for (const feature of committed.features) {
+    if (feature?.status !== "passing") continue;
+    const now = current.get(feature.id);
+    if (!now) violations.push(`feature ${feature.id} was passing at HEAD and must not be removed; passing is irreversible`);
+    else if (now.status !== "passing") violations.push(`feature ${feature.id} was passing at HEAD; passing is irreversible, so record the regression as a new corrective feature`);
+  }
+  return violations;
+}
+
 export function parseProgressMarkers(text) {
   return {
     lastUpdated: /^Last updated:\s*(20\d{2}-\d{2}-\d{2})\s*$/m.exec(text)?.[1] ?? null,
@@ -138,7 +170,7 @@ export function parseProgressMarkers(text) {
   };
 }
 
-export function collectStateViolations(root) {
+export function collectStateViolations(root, options = {}) {
   const violations = [];
   for (const path of [progressPath, featureListPath]) {
     if (!existsSync(join(root, path))) violations.push(`add required state owner: ${path}`);
@@ -148,6 +180,7 @@ export function collectStateViolations(root) {
   const featureList = readJson(root, featureListPath, violations);
   if (!featureList) return violations;
   violations.push(...validateFeatureList(root, featureList));
+  violations.push(...collectPassingRegressions(root, featureList, options.execFileSync));
   const progressText = readFileSync(join(root, progressPath), "utf8");
   const markers = parseProgressMarkers(progressText);
   const active = featureList.features?.find((feature) => feature.status === "active");

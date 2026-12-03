@@ -198,8 +198,9 @@ export function collectFilesystemBloat(root, dir = root) {
   return violations;
 }
 
+// Includes untracked, nonignored files so a new file is checked before it is staged.
 export function listTrackedFiles(root) {
-  return execFileSync("git", ["ls-files"], {
+  return execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
     cwd: root,
     encoding: "utf8",
   })

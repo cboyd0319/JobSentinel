@@ -51,7 +51,8 @@ safe next action. It never repairs the machine.
 The declared active status is `active`. Exactly one feature is active. Allowed
 states are `not_started`, `active`, `blocked`, and `passing`.
 
-- `passing` requires an existing evidence pointer and is irreversible.
+- `passing` requires an existing evidence pointer and is irreversible: `npm run harness:check`
+  rejects reopening or removing a feature that is `passing` in the committed ledger.
 - A later regression creates a new corrective feature.
 - `blocked` requires a blocker and a next trigger.
 - `docs/harness/current-status.md` must name the same active feature, status, and update date as the

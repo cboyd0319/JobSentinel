@@ -1,3 +1,4 @@
+// Verifies repo-bloat privacy sensors for bookmarklet, import, scheduler, and residual core logging.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -370,10 +371,6 @@ test("checkRepoBloat rejects residual core privacy leaks", () => {
       [
         "crates/jobsentinel-sources/src/scrapers/usajobs.rs",
         'message: format!("Invalid API key: {}", e),\n',
-      ],
-      [
-        "crates/jobsentinel-sources/src/scrapers/yc_startup.rs",
-        'tracing::warn!("YC scraper: failed to parse Inertia JSON: {}", e);\n',
       ],
     ]);
 

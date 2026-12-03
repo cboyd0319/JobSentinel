@@ -95,7 +95,7 @@ test("tracked artifact checks preserve allowed generated schemas", () => {
   assert.equal(isTrackedBloat("IMPLEMENTATION_REPORT.md"), true);
 });
 
-test("listTrackedFiles returns normalized existing tracked files only", () => {
+test("listTrackedFiles returns existing tracked and untracked nonignored files", () => {
   withGitFixture((root) => {
     writeFixtureFile(root, "package.json", "{}\n");
     writeFixtureFile(root, "src/app.js", "export {};\n");
@@ -104,7 +104,17 @@ test("listTrackedFiles returns normalized existing tracked files only", () => {
       cwd: root,
     });
     rmSync(join(root, "src/deleted.js"));
+    // An unstaged new file must be scanned before it is committed.
+    writeFixtureFile(root, "src/new.js", "export {};\n");
+    writeFixtureFile(root, ".gitignore", "ignored.js\n");
+    writeFixtureFile(root, "ignored.js", "export {};\n");
 
-    assert.deepEqual(listTrackedFiles(root), ["package.json", "src/app.js"]);
+    assert.deepEqual(listTrackedFiles(root).sort(), [
+      ".gitignore",
+      "package.json",
+      "scripts/harness/contracts/repository-structure.json",
+      "src/app.js",
+      "src/new.js",
+    ]);
   });
 });

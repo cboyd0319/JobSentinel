@@ -1,3 +1,4 @@
+// Verifies the broad-audience example sensors flag engineer-first fixtures only in owned paths.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -53,14 +54,14 @@ test("broad audience fixtures reject generic technical scraper examples", () => 
   withFixture((root) => {
     writeFixtureFile(
       root,
-      "crates/jobsentinel-sources/src/scrapers/glassdoor.rs",
+      "crates/jobsentinel-sources/src/scrapers/weworkremotely.rs",
       "Senior Rust Engineer at TechCorp",
     );
 
     assert.equal(
       hasEngineerFirstAudienceExamples(
         root,
-        "crates/jobsentinel-sources/src/scrapers/glassdoor.rs",
+        "crates/jobsentinel-sources/src/scrapers/weworkremotely.rs",
       ),
       true,
     );

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-
+// Runs the declared, project-local initialization sequence shared by init.sh and init.ps1.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { npmInvocation } from "../lib/dependency/npm-invocation.mjs";
 import { repositoryToolchainEnvironment } from "../lib/rust-toolchain.mjs";
 
 const scriptPath = fileURLToPath(import.meta.url);
@@ -22,21 +23,18 @@ export function parseInitArgs(argv) {
   return options;
 }
 
-export function npmCommand(platform = process.platform) {
-  return platform === "win32" ? "npm.cmd" : "npm";
-}
-
+// Windows npm is a .cmd shim that Node refuses to spawn without a shell, so npmInvocation wraps it in cmd.exe.
 export function initializationSteps(options = {}) {
-  const npm = npmCommand(options.platform);
+  const npm = (args) => npmInvocation(args, options.platform ?? process.platform, options.env ?? process.env);
   return [
-    { command: npm, args: ["--version"] },
+    npm(["--version"]),
     { command: process.execPath, args: ["scripts/dev/doctor.mjs", "--preflight"] },
     ...(options.install === false
       ? []
-      : [{ command: npm, args: ["ci", "--ignore-scripts", options.offline ? "--offline" : "--prefer-offline", "--no-audit", "--no-fund"] }]),
+      : [npm(["ci", "--ignore-scripts", options.offline ? "--offline" : "--prefer-offline", "--no-audit", "--no-fund"])]),
     { command: process.execPath, args: ["scripts/dev/doctor.mjs"] },
-    { command: npm, args: ["run", "harness:check"] },
-    { command: npm, args: ["run", "test:smoke"] },
+    npm(["run", "harness:check"]),
+    npm(["run", "test:smoke"]),
   ];
 }
 
@@ -72,12 +70,16 @@ export function runInitialization(root = defaultRoot, options = {}) {
       ? "Synchronizing locked project dependencies from the local npm cache only. No global tools or hooks are installed."
       : "Synchronizing locked project dependencies. No global tools or hooks are installed.");
   }
-  for (const step of initializationSteps({ ...options, platform: options.platform ?? process.platform })) {
+  const platform = options.platform ?? process.platform;
+  for (const step of initializationSteps({ ...options, platform, env })) {
     run(step.command, step.args, root, env, options);
   }
   log("Start command: npm run tauri:dev");
   log("Runtime smoke command: npm run test:e2e:smoke");
-  if (options.runStart) run(npmCommand(options.platform), ["run", "tauri:dev"], root, env, options);
+  if (options.runStart) {
+    const start = npmInvocation(["run", "tauri:dev"], platform, env);
+    run(start.command, start.args, root, env, options);
+  }
 }
 
 if (process.argv[1] === scriptPath) {

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Launches the shared Node initializer (scripts/harness/init.mjs) on macOS and Linux.
 
 set -euo pipefail
 

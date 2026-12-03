@@ -1,22 +1,11 @@
-import { spawnSync } from "node:child_process";
-import { preparePlaywrightEnv } from "./run-playwright.mjs";
+// Regenerates documentation screenshots through the repository Playwright runner.
+import { runPlaywright } from "./run-playwright.mjs";
 
-const npxCommand = process.platform === "win32" ? "npx.cmd" : "npx";
-const args = [
-  "--no-install",
-  "playwright",
-  "test",
-  "tests/e2e/playwright/screenshots.spec.ts",
-  "--project=chromium",
-  ...process.argv.slice(2),
-];
+const args = ["test", "tests/e2e/playwright/screenshots.spec.ts", "--project=chromium", ...process.argv.slice(2)];
 
-const result = spawnSync(npxCommand, args, {
-  stdio: "inherit",
-  env: await preparePlaywrightEnv({
-    ...process.env,
-    UPDATE_DOC_SCREENSHOTS: "1",
-  }),
-});
-
-process.exit(result.status ?? 1);
+try {
+  process.exitCode = await runPlaywright(args, { ...process.env, UPDATE_DOC_SCREENSHOTS: "1" });
+} catch (error) {
+  console.error(`Unable to start Playwright: ${error.message}`);
+  process.exitCode = 1;
+}

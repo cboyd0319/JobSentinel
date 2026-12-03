@@ -6,7 +6,6 @@ import {
   hasTailwindPostcssPlugin,
   hasUnownedStorybookAddon,
 } from "../../harness/checks/dependency-ownership.mjs";
-import { hasUnreferencedE2eTestHelper } from "../../harness/checks/e2e-helpers.mjs";
 import {
   hasResumeSuggestionCategoryDrift,
   hasStaleAtsKeywordMatchFrontendShape,
@@ -71,7 +70,6 @@ import {
   hasProductionSourceGlyphMarkers,
   hasProductionTypeErrorSuppression,
   hasRawSalaryCommandLogging,
-  hasStaticCompanyRatingFallback,
   hasStaleResumeExportPdfStub,
   hasStaleScrapeAllStub,
   hasStaleSettingsPartialSaveMessage,
@@ -87,7 +85,6 @@ const repositoryPolicies = [
   ],
   [hasUnreferencedBarrelModule, "remove unreferenced barrel module"],
   [hasRawSalaryCommandLogging, "remove raw salary command logging"],
-  [hasStaticCompanyRatingFallback, "remove stale static company ratings"],
   [
     hasFrontendFileUrlResumeImport,
     "move structured resume import file reads to backend",
@@ -118,7 +115,6 @@ const repositoryPolicies = [
     "replace notification scoring reason glyph markers",
   ],
   [hasFrontendStatusEmojiMarkers, "replace frontend status emoji markers"],
-  [hasUnreferencedE2eTestHelper, "remove unreferenced E2E test helper"],
   [hasStaleScrapeAllStub, "remove stale scrape_all scraper stub"],
   [hasStaleResumeExportPdfStub, "remove stale resume PDF export stub"],
   [hasDatabaseLogEmojiMarkers, "replace database log emoji markers"],

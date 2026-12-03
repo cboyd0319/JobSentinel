@@ -1,3 +1,4 @@
+// Verifies doctor diagnostics, version parsing, and platform-safe command invocation.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,7 +8,7 @@ import {
   compareVersions,
   formatDoctorResults,
   parseVersion,
-  platformBin,
+  platformInvocation,
   runDoctor,
   summarizeDoctorResults,
 } from "../../dev/doctor.mjs";
@@ -123,10 +124,31 @@ test("compareVersions compares major, minor, and patch values", () => {
   assert.equal(compareVersions("19.9.9", "20.0.0"), -1);
 });
 
-test("platformBin resolves npm command on Windows", () => {
-  assert.equal(platformBin("npm", "win32"), "npm.cmd");
-  assert.equal(platformBin("cargo", "win32"), "cargo");
-  assert.equal(platformBin("npm", "darwin"), "npm");
+test("platformInvocation runs the Windows npm shim through cmd.exe, never as a direct .cmd spawn", () => {
+  assert.deepEqual(platformInvocation("npm", ["--version"], "win32", {}), {
+    command: "cmd.exe",
+    args: ["/d", "/s", "/c", "npm.cmd", "--version"],
+  });
+  assert.deepEqual(platformInvocation("cargo", ["--version"], "win32"), { command: "cargo", args: ["--version"] });
+  assert.deepEqual(platformInvocation("npm", ["--version"], "darwin"), { command: "npm", args: ["--version"] });
+});
+
+test("runDoctor on Windows never spawns npm.cmd directly", () => {
+  withDoctorFixture((root) => {
+    const commands = [];
+    const exec = createMockExec();
+    runDoctor({
+      root,
+      platform: "win32",
+      nodeVersion: "v24.18.0",
+      execFileSync(command, args, options) {
+        commands.push(command);
+        return command === "cmd.exe" && args.includes("npm.cmd") ? "12.0.1" : exec(command, args, options);
+      },
+    });
+    assert.ok(commands.includes("cmd.exe"), commands.join(", "));
+    assert.ok(!commands.some((command) => /\.cmd$/i.test(command)), commands.join(", "));
+  });
 });
 
 test("summarizeDoctorResults fails only for failures", () => {

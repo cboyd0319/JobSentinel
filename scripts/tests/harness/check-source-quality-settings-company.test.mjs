@@ -1,3 +1,4 @@
+// Verifies source-quality sensors for settings saves, salary logging, and webhook validation.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -6,7 +7,6 @@ import test from "node:test";
 import {
   hasNotificationWebhookSaveWithoutValidation,
   hasRawSalaryCommandLogging,
-  hasStaticCompanyRatingFallback,
   hasStaleSettingsPartialSaveMessage,
 } from "../../harness/checks/source-quality.mjs";
 
@@ -86,34 +86,6 @@ test("source quality accepts expanded credential validation arguments", () => {
         "src/features/settings/SettingsPage.tsx",
       ),
       false,
-    );
-  });
-});
-
-test("source quality rejects static company fallback ratings", () => {
-  withFixture((root) => {
-    writeFixtureFile(
-      root,
-      "src/features/company-research/internal/directory/digitalEmployers.ts",
-      [
-        "const KNOWN_COMPANIES = {",
-        "  example: {",
-        '    industry: "Healthcare",',
-        "    glassdoorRating: 4.7,",
-        "  },",
-        "};",
-        "",
-        "async function fetchCompanyInfo(companyName) { return companyName; }",
-        "",
-      ].join("\n"),
-    );
-
-    assert.equal(
-      hasStaticCompanyRatingFallback(
-        root,
-        "src/features/company-research/internal/directory/digitalEmployers.ts",
-      ),
-      true,
     );
   });
 });

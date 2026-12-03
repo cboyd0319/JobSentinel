@@ -167,7 +167,8 @@
     "docs/harness/README.md",
     "docs/harness/harness-map.md",
     "docs/harness/verification-matrix.md",
-    "docs/plans/active/repository-residual-cleanup.md"
+    "docs/harness/change-contract.md",
+    "docs/developer/TESTING.md"
   ],
   "budget_exceptions": []
 }

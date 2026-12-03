@@ -83,11 +83,23 @@ export function summarizeHarnessPlan(root = defaultRoot, options = {}) {
   } else {
     commands.push(command("npm run harness:check", "Every diff must preserve the harness and state contract.", changedFiles));
     commands.push(command("npm run lint:file-size", "Every maintained text file is size-governed.", changedFiles));
+    commands.push(command("npm run lint:bloat", "Repository policy, privacy, docs-drift, and product-copy sensors key on individual paths.", changedFiles));
+    commands.push(command("npm run lint:language", "Language policy scans every maintained file.", changedFiles));
   }
   if (pathsWith("docs").length) commands.push(command("npm run lint:docs", "Documentation changed.", pathsWith("docs")));
   if (pathsWith("contracts").length) commands.push(command("npm run test:scripts", "Repository scripts or harness contracts changed.", pathsWith("contracts")));
   if (pathsWith("script-lint").length) commands.push(command("npm run lint:scripts", "Lintable repository scripts changed.", pathsWith("script-lint")));
-  if (pathsWith("dependencies").length) commands.push(command("npm run lint:deps", "Dependency or runtime ownership changed.", pathsWith("dependencies")));
+  if (pathsWith("dependencies").length) {
+    commands.push(command("npm run lint:deps", "Dependency or runtime ownership changed.", pathsWith("dependencies")));
+    commands.push(command("npm run lint:deps:why", "Every dependency needs a recorded rationale.", pathsWith("dependencies")));
+  }
+  if (pathsWith("code").length) {
+    commands.push(command("npm run lint:security", "Security sensors scan source, IPC, and script boundaries.", pathsWith("code")));
+    commands.push(command("npm run lint:dup", "Source duplication is ratcheted.", pathsWith("code")));
+    commands.push(command("npm run lint:tests", "Test-quality rules scan source and test roots.", pathsWith("code")));
+  }
+  if (pathsWith("ipc").length) commands.push(command("npm run lint:tauri-invokes", "Frontend invokes, command registration, or command-count claims changed.", pathsWith("ipc")));
+  if (pathsWith("actions").length) commands.push(command("npm run lint:actions", "Workflow action pins changed.", pathsWith("actions")));
   const npmDependencyPaths = pathsWith("dependencies").filter((path) => path === "package.json" || path === "package-lock.json");
   if (npmDependencyPaths.length) {
     commands.push(command("npm audit --audit-level=moderate", "npm dependency metadata changed.", npmDependencyPaths));

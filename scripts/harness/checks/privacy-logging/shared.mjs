@@ -1,3 +1,4 @@
+// Names the files each privacy-logging sensor inspects and re-exports the shared fs helpers.
 export { existsSync, readFileSync } from "node:fs";
 export { join } from "node:path";
 
@@ -26,14 +27,11 @@ export const rawPrivateQueryLoggingPaths = new Set([
 ]);
 
 export const rawScraperLoggingPaths = new Set([
-  "crates/jobsentinel-sources/src/scrapers/dice.rs",
-  "crates/jobsentinel-sources/src/scrapers/glassdoor.rs",
   "crates/jobsentinel-sources/src/scrapers/greenhouse.rs",
   "crates/jobsentinel-network/src/external_request.rs",
   "crates/jobsentinel-sources/src/scrapers/jobswithgpt.rs",
   "crates/jobsentinel-sources/src/scrapers/lever/mod.rs",
   "crates/jobsentinel-sources/src/scrapers/linkedin.rs",
-  "crates/jobsentinel-sources/src/scrapers/simplyhired.rs",
   "crates/jobsentinel-sources/src/scrapers/usajobs.rs",
 ]);
 
@@ -286,7 +284,6 @@ export const residualCorePrivacyPaths = new Set([
   "crates/jobsentinel-application/src/scheduler/mod.rs",
   "crates/jobsentinel-sources/src/scrapers/mod.rs",
   "crates/jobsentinel-sources/src/scrapers/usajobs.rs",
-  "crates/jobsentinel-sources/src/scrapers/yc_startup.rs",
 ]);
 
 export const rawAutomationQuestionLoggingPaths = new Set([

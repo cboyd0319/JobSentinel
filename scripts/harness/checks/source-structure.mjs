@@ -1,10 +1,10 @@
+// Detects stale wrappers and unreferenced barrel modules in frontend source structure.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { listTrackedFiles, normalizeRepoPath } from "./repo-artifacts.mjs";
 
 const unreferencedBarrelModules = new Set([
   "src/features/application-assist/index.ts",
-  "src/features/dashboard/components/index.ts",
 ]);
 
 function isProductionTypeScriptSource(path) {

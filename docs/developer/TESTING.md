@@ -96,14 +96,14 @@ crates/jobsentinel-*/
 - src/: owner implementation and adjacent tests
 - tests/: owner-specific integration test crates where needed
 src-tauri/
-- src/commands/: private Tauri RPC handlers and command tests
+- src/ipc/: private Tauri IPC command handlers and command tests
 ```
 
 **Note**: Large Rust modules keep most tests in separate `tests.rs` files or
 feature-specific test subdirectories. This improves code organization and keeps
 module files easier to maintain under the current
 [harness file-size policy](../harness/README.md), enforced by
-`scripts/harness/contracts/repository-structure.json` through `npm run lint:bloat`.
+`scripts/harness/contracts/repository-structure.json` through `npm run lint:file-size`.
 
 Repeated Rust setup belongs to a crate-local `test_support` owner. Keep
 scenario-specific mutations and assertions in each test, and use production
@@ -120,14 +120,14 @@ Test counts change as features move. Use fresh command output as source of truth
 | `jobsentinel-application/config` | Validation and defaults |
 | `jobsentinel-storage` | CRUD, queries, analytics, integrity checks |
 | `jobsentinel-notifications` | Slack, Discord, Teams, Telegram, email |
-| `commands` | Tauri RPC handler behavior |
-| `core/scoring` | Scoring config and score calculations |
-| `core/scheduler` | Lifecycle, workers, shutdown |
-| `core/scrapers/*` | Parser behavior, rate limiting, error handling |
-| `core/ats` | Application tracking |
-| `core/resume` | Parser, matcher, builder, export |
-| `core/salary` | Benchmarks, prediction, offer comparison |
-| `core/market_intelligence` | Trends, alerts, analytics |
+| `src-tauri/src/ipc` | Tauri IPC command behavior |
+| `jobsentinel-application/scoring` | Scoring config and score calculations |
+| `jobsentinel-application/scheduler` | Lifecycle, workers, shutdown |
+| `jobsentinel-sources/scrapers` | Parser behavior, rate limiting, error handling |
+| `jobsentinel-storage/application_tracking` | Application tracking |
+| `jobsentinel-documents` and `jobsentinel-storage/resume` | Parser, matcher, builder, export |
+| `jobsentinel-storage/salary` | Benchmarks, prediction, offer comparison |
+| `jobsentinel-storage/market_intelligence` | Trends, alerts, analytics |
 | `src/**/*.test.*` | App composition, feature owners, shared services, UI primitives, and development mocks |
 | `tests/e2e/playwright/*` | Browser-level user flows |
 

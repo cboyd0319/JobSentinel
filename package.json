@@ -22,7 +22,7 @@
     "lint:language": "node -e 'import(\"./scripts/harness/checks/language-style.mjs\").then(({ collectLanguageStyleViolations }) => { const violations = collectLanguageStyleViolations(process.cwd()); if (violations.length) { console.error(violations.join(\"\\n\")); process.exit(1); } console.log(\"Language style check passed.\"); })'",
     "lint:sqlx": "node scripts/checks/sqlx-metadata.mjs",
     "lint:architecture": "node scripts/checks/frontend-boundaries.mjs && node scripts/checks/repository-architecture.mjs",
-    "lint:security": "node scripts/checks/security-sensors.mjs && npm run lint:secrets",
+    "lint:security": "node scripts/checks/security-sensors.mjs && npm run lint:external-ai && npm run lint:secrets",
     "lint:secrets": "node scripts/checks/secrets.mjs",
     "lint:bloat": "node scripts/checks/repo-bloat.mjs",
     "lint:file-description": "node scripts/harness/checks/file-descriptions.mjs",

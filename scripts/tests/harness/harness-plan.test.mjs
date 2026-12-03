@@ -139,3 +139,45 @@ test("paths outside the script linter do not select it", () => {
     assert.ok(!commandsFor(plan).includes("npm run lint:scripts"), `unexpected lint:scripts for ${path}`);
   }
 });
+
+test("every change runs the cheap repository-wide content sensors", () => {
+  for (const path of ["docs/features/job-sources.md", "src/app/App.tsx", "crates/jobsentinel-domain/src/lib.rs", "Cargo.toml"]) {
+    const commands = commandsFor(summarizeHarnessPlan("/repo", { changedFiles: [path] }));
+    for (const required of ["npm run lint:bloat", "npm run lint:language"]) {
+      assert.ok(commands.includes(required), `missing ${required} for ${path}`);
+    }
+  }
+});
+
+test("source changes select the security, duplication, and test-quality sensors that scan them", () => {
+  for (const path of ["src/app/App.tsx", "src-tauri/src/ipc/jobs.rs", "crates/jobsentinel-sources/src/scrapers/greenhouse.rs", "tests/e2e/playwright/smoke.spec.ts", "scripts/checks/secrets.mjs"]) {
+    const commands = commandsFor(summarizeHarnessPlan("/repo", { changedFiles: [path] }));
+    for (const required of ["npm run lint:security", "npm run lint:dup", "npm run lint:tests"]) {
+      assert.ok(commands.includes(required), `missing ${required} for ${path}`);
+    }
+  }
+});
+
+test("IPC surfaces and command-count claims select the Tauri invoke check", () => {
+  for (const path of ["src/platform/tauri/commandClient.ts", "src-tauri/src/ipc/registry.rs", "README.md", "docs/ROADMAP.md"]) {
+    assert.ok(commandsFor(summarizeHarnessPlan("/repo", { changedFiles: [path] })).includes("npm run lint:tauri-invokes"), path);
+  }
+  assert.ok(!commandsFor(summarizeHarnessPlan("/repo", { changedFiles: ["crates/jobsentinel-domain/src/lib.rs"] })).includes("npm run lint:tauri-invokes"));
+});
+
+test("resources shared with the frontend select frontend and Rust lanes", () => {
+  const commands = commandsFor(summarizeHarnessPlan("/repo", { changedFiles: ["resources/taxonomies/application-screening-aliases.json"] }));
+  for (const required of ["npm run typecheck", "npm run test:run", "npm run verify:rust"]) assert.ok(commands.includes(required), `missing ${required}`);
+});
+
+test("lockfiles, npm configuration, and manifests select dependency pins and rationale", () => {
+  for (const path of ["Cargo.lock", "package-lock.json", ".npmrc", "crates/jobsentinel-domain/Cargo.toml"]) {
+    const plan = summarizeHarnessPlan("/repo", { changedFiles: [path] });
+    for (const required of ["npm run lint:deps", "npm run lint:deps:why"]) assert.ok(commandsFor(plan).includes(required), `missing ${required} for ${path}`);
+    assert.equal(plan.workflowFlags.full, false, path);
+  }
+});
+
+test("workflow changes select the action pin check", () => {
+  assert.ok(commandsFor(summarizeHarnessPlan("/repo", { changedFiles: [".github/workflows/release.yml"] })).includes("npm run lint:actions"));
+});
