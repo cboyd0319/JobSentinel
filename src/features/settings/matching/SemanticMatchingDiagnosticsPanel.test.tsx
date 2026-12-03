@@ -227,11 +227,11 @@ describe("SemanticMatchingDiagnosticsPanel", () => {
 
     render(<SemanticMatchingDiagnosticsPanel />);
 
-    await user.click(
-      await screen.findByRole("button", {
-        name: "Set up stronger local matching",
-      }),
-    );
+    const setupButton = await screen.findByRole("button", {
+      name: "Set up stronger local matching",
+    });
+    expect(setupButton).toHaveClass("bg-sentinel-600");
+    await user.click(setupButton);
     expect(
       screen.getByText(/Built-in matching remains available/),
     ).toBeInTheDocument();

@@ -48,7 +48,7 @@ describe("PackLifecycleControls", () => {
     );
     expect(mockInvoke).toHaveBeenCalledTimes(1);
     expect(
-      screen.getByText(/exact signed permissions for release 2/i),
+      screen.getByText(/exact signed permissions for release 2 before making/i),
     ).toBeInTheDocument();
 
     await user.click(
@@ -165,7 +165,7 @@ describe("PackLifecycleControls", () => {
     );
     expect(mockInvoke).toHaveBeenCalledTimes(1);
     expect(
-      screen.getByText(/replace the active release with retained release 1/i),
+      screen.getByText(/retained release 1 after verifying/i),
     ).toBeInTheDocument();
     expect(
       within(

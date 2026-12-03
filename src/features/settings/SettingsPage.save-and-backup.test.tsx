@@ -15,7 +15,7 @@ import {
 } from "./SettingsPage.testSupport";
 import Settings from "./SettingsPage";
 
-describe("Settings — handleSave flow", () => {
+describe("Settings: handleSave flow", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

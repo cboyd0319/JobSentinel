@@ -1,3 +1,4 @@
+/** Renders optional Slack, Discord, Teams, webhook, and Telegram alert settings. */
 import type { Dispatch, SetStateAction } from "react";
 import { Badge } from "../../../ui/Badge";
 import { Button } from "../../../ui/Button";
@@ -403,7 +404,6 @@ export function SettingsChatAlertsSection({
                         ...config.alerts,
                         telegram: {
                           ...config.alerts.telegram,
-                          enabled: true,
                           chat_id: e.target.value,
                         },
                       },

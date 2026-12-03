@@ -1,5 +1,7 @@
+/** Verifies notification preference loading, filters, and saves. */
 import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import {
   DEFAULT_PREFS,
   mockInvoke,
@@ -262,6 +264,7 @@ describe("NotificationPreferences Component", () => {
 
       const input = await screen.findByLabelText("Minimum yearly pay");
       fireEvent.change(input, { target: { value: "90000" } });
+      fireEvent.blur(input);
 
       await waitFor(() => {
         expect(mockInvoke).toHaveBeenCalledWith(
@@ -275,6 +278,28 @@ describe("NotificationPreferences Component", () => {
           }),
         );
       });
+    });
+
+    it("keeps typed yearly pay digits until the field is left", async () => {
+      const user = userEvent.setup();
+      render(<NotificationPreferencesComponent />);
+
+      const input = await screen.findByLabelText("Minimum yearly pay");
+      await user.type(input, "90000");
+      expect(input).toHaveValue(90000);
+      await user.tab();
+
+      await waitFor(() => {
+        expect(mockInvoke).toHaveBeenCalledWith(
+          "save_notification_preferences",
+          expect.objectContaining({
+            prefs: expect.objectContaining({
+              advancedFilters: expect.objectContaining({ minSalary: 90 }),
+            }),
+          }),
+        );
+      });
+      expect(input).toHaveValue(90000);
     });
 
     it("renders remote only toggle", async () => {

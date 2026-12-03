@@ -1,3 +1,4 @@
+/** Defines Settings credential keys, status, vault commands, and connection validation. */
 import { invoke } from "../../../platform/tauri";
 import {
   validateDiscordWebhook,
@@ -36,12 +37,6 @@ export type CredentialKey =
   | "usajobs_api_key"
   | ExternalAiCredentialKey;
 
-export interface CredentialStatusEntry {
-  key: CredentialKey;
-  exists: boolean;
-  available?: boolean;
-}
-
 export type CredentialUnlockMode = "system" | "passphrase";
 
 export interface CredentialUnlockStatus {
@@ -71,16 +66,6 @@ export async function storeCredential(
   value: string,
 ): Promise<void> {
   await invoke("store_credential", { key, value });
-}
-
-export async function hasCredential(key: CredentialKey): Promise<boolean> {
-  return await invoke<boolean>("has_credential", { key });
-}
-
-export async function getCredentialStatusEntries(): Promise<
-  CredentialStatusEntry[]
-> {
-  return await invoke<CredentialStatusEntry[]>("get_credential_status");
 }
 
 export async function getCredentialUnlockStatus(): Promise<CredentialUnlockStatus> {
@@ -120,13 +105,6 @@ export function credentialIsExpected(
   key: CredentialKey,
 ): boolean {
   return credentialStatus[key].state === "expected";
-}
-
-export function credentialNeedsAttention(
-  credentialStatus: CredentialStatusMap,
-  key: CredentialKey,
-): boolean {
-  return credentialStatus[key].state === "needs_attention";
 }
 
 export const isValidSlackWebhook = (url: string): boolean =>

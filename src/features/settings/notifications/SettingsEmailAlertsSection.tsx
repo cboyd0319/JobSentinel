@@ -1,3 +1,4 @@
+/** Renders email alert setup, provider presets, and test-email controls. */
 import { invoke } from "../../../platform/tauri";
 import type { Dispatch, SetStateAction } from "react";
 import { useState } from "react";
@@ -43,6 +44,7 @@ export function SettingsEmailAlertsSection({
 }: SettingsEmailAlertsSectionProps) {
   const [emailProvider, setEmailProvider] = useState<EmailProvider>("custom");
   const [testingEmail, setTestingEmail] = useState(false);
+  const [toEmailsDraft, setToEmailsDraft] = useState<string | null>(null);
   const toast = useToast();
 
   const isValidFromEmail = isValidEmail(config.alerts.email?.from_email ?? "");
@@ -331,8 +333,10 @@ export function SettingsEmailAlertsSection({
             />
             <Input
               label="Send To"
-              value={config.alerts.email?.to_emails?.join(", ") ?? ""}
-              onChange={(e) =>
+              value={toEmailsDraft ?? config.alerts.email?.to_emails?.join(", ") ?? ""}
+              onBlur={() => setToEmailsDraft(null)}
+              onChange={(e) => {
+                setToEmailsDraft(e.target.value);
                 setConfig({
                   ...config,
                   alerts: {
@@ -345,8 +349,8 @@ export function SettingsEmailAlertsSection({
                         .filter(Boolean),
                     },
                   },
-                })
-              }
+                });
+              }}
               placeholder="you@email.com"
               hint="Where to receive alerts (can be the same email)"
               error={

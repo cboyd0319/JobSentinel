@@ -1,9 +1,13 @@
 /** Defines the renderer-safe persisted Settings configuration shape. */
 
 import type { ReactNode } from "react";
-import type { RestrictedSourceAcknowledgements } from "../../../shared/restrictedSourceTaxonomy";
+import {
+  normalizeRestrictedSourceAcknowledgements,
+  type RestrictedSourceAcknowledgements,
+} from "../../../shared/restrictedSourceTaxonomy";
 import {
   DEFAULT_EXTERNAL_AI_CONFIG,
+  normalizeExternalAiSettings,
   type ExternalAiProvider,
   type ExternalAiSettings,
 } from "../external-ai/externalAiProviders";
@@ -287,3 +291,53 @@ export const isValidEmail = (email: string): boolean => {
   if (!email) return true;
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 };
+
+/** Fills defaults and safety-forced values for Settings loaded from the app or a backup. */
+export function normalizeSettingsConfig(configData: Config): Config {
+  const alerts = configData.alerts;
+  const emailAlerts = alerts.email as
+    Partial<Config["alerts"]["email"]> | undefined;
+  return {
+    ...configData,
+    preferred_companies: configData.preferred_companies ?? [],
+    blocked_companies: configData.blocked_companies ?? [],
+    bookmarklet_port: configData.bookmarklet_port ?? 4321,
+    alerts: {
+      ...alerts,
+      slack: alerts.slack ?? { enabled: false },
+      email: {
+        enabled: false,
+        smtp_server: "",
+        smtp_port: 587,
+        smtp_username: "",
+        from_email: "",
+        to_emails: [],
+        use_starttls: true,
+        ...emailAlerts,
+      },
+      discord: alerts.discord ?? { enabled: false },
+      telegram: alerts.telegram ?? { enabled: false },
+      teams: alerts.teams ?? { enabled: false },
+      desktop: {
+        enabled: alerts.desktop?.enabled ?? true,
+        show_when_focused: alerts.desktop?.show_when_focused ?? false,
+        play_sound: alerts.desktop?.play_sound ?? false,
+      },
+    },
+    jobswithgpt_endpoint: configData.jobswithgpt_endpoint ?? "",
+    jobswithgpt_approval: configData.jobswithgpt_approval ?? {
+      enabled: false,
+      payload: null,
+      approved_at: null,
+    },
+    external_ai: normalizeExternalAiSettings(configData.external_ai),
+    linkedin: {
+      ...configData.linkedin,
+      enabled: false,
+    },
+    restricted_source_acknowledgements:
+      normalizeRestrictedSourceAcknowledgements(
+        configData.restricted_source_acknowledgements,
+      ),
+  };
+}

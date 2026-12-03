@@ -1,11 +1,9 @@
+/** Defines inline SVG icons used across Settings sections. */
 type SettingsSymbolIcon =
   | "bell"
   | "bolt"
-  | "briefcase"
-  | "building"
   | "chat"
   | "check"
-  | "city"
   | "clipboard"
   | "clock"
   | "company"
@@ -15,7 +13,6 @@ type SettingsSymbolIcon =
   | "home"
   | "lightbulb"
   | "location"
-  | "rocket"
   | "search"
   | "send"
   | "settings"
@@ -105,18 +102,6 @@ export function SettingsSymbol({
           />
         </svg>
       );
-    case "briefcase":
-      return (
-        <svg {...commonProps}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.8}
-            d="M10 6V5a2 2 0 012-2h0a2 2 0 012 2v1m-9 4h14M5 8h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8a2 2 0 012-2z"
-          />
-        </svg>
-      );
-    case "building":
     case "company":
       return (
         <svg {...commonProps}>
@@ -147,17 +132,6 @@ export function SettingsSymbol({
             strokeLinejoin="round"
             strokeWidth={2}
             d="M5 13l4 4L19 7"
-          />
-        </svg>
-      );
-    case "city":
-      return (
-        <svg {...commonProps}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.8}
-            d="M3 21h18M5 21V8l7-4 7 4v13M9 10h1m-1 4h1m4-4h1m-1 4h1"
           />
         </svg>
       );
@@ -258,23 +232,6 @@ export function SettingsSymbol({
             strokeLinejoin="round"
             strokeWidth={1.8}
             d="M12 10.5h.01"
-          />
-        </svg>
-      );
-    case "rocket":
-      return (
-        <svg {...commonProps}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.8}
-            d="M5 19c4.5-1 9.5-6 10.5-10.5L19 5l-3.5 1C11 7 6 12 5 16.5V19z"
-          />
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.8}
-            d="M9 15l-4 4m10-14l4 4"
           />
         </svg>
       );

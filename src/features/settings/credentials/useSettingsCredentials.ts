@@ -1,10 +1,10 @@
+/** Tracks typed credentials and passive saved-credential status for Settings. */
 import {
   useCallback,
   useState,
   type Dispatch,
   type SetStateAction,
 } from "react";
-import type { ToastContextType } from "../../../shared/toast/toastContext";
 import type { Config } from "../config/SettingsConfig";
 import type {
   CredentialKey,
@@ -113,7 +113,7 @@ function createCredentialStatusFromConfig(config: Config): CredentialStatusMap {
   return status;
 }
 
-export function useSettingsCredentials(_toast: ToastContextType) {
+export function useSettingsCredentials() {
   const [credentials, setCredentials] = useState<Credentials>(
     createEmptyCredentials,
   );

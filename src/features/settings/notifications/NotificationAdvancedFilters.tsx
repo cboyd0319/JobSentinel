@@ -1,3 +1,4 @@
+/** Edits advanced notification filters for words, companies, pay, and remote work. */
 import { useState } from "react";
 import { CompanyAutocomplete } from "./CompanyAutocomplete";
 import { HelpIcon } from "../../../ui/HelpIcon";
@@ -19,6 +20,7 @@ export function AdvancedFiltersSection({
   const [excludeInput, setExcludeInput] = useState("");
   const [favoriteCompanyInput, setFavoriteCompanyInput] = useState("");
   const [skipCompanyInput, setSkipCompanyInput] = useState("");
+  const [minSalaryDraft, setMinSalaryDraft] = useState<string | null>(null);
 
   const addKeyword = (type: "include" | "exclude", value: string) => {
     const trimmed = value.trim();
@@ -209,14 +211,17 @@ export function AdvancedFiltersSection({
             <input
               id="notification-min-salary"
               type="number"
-              value={filters.minSalary === null ? "" : filters.minSalary * 1000}
-              onChange={(e) =>
-                onChange({
-                  minSalary: e.target.value
-                    ? Math.round(parseInt(e.target.value) / 1000)
-                    : null,
-                })
-              }
+              value={minSalaryDraft ?? (filters.minSalary === null ? "" : filters.minSalary * 1000)}
+              onChange={(e) => setMinSalaryDraft(e.target.value)}
+              onBlur={() => {
+                if (minSalaryDraft === null) return;
+                const dollars = Number.parseInt(minSalaryDraft, 10);
+                onChange({ minSalary: Number.isFinite(dollars) ? Math.round(dollars / 1000) : null });
+                setMinSalaryDraft(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+              }}
               placeholder="e.g., 90000"
               className="w-full max-w-32 px-3 py-1.5 text-sm border border-surface-300 dark:border-surface-600 rounded-lg bg-white dark:bg-surface-800 text-surface-900 dark:text-surface-100"
             />

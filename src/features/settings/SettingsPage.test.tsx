@@ -13,6 +13,7 @@ import {
   makeConfig,
   makeGhostConfig,
   mockInvoke,
+  mockSelectSettingsBackupFile,
   mockToast,
   setupHappyPath,
 } from "./SettingsPage.testSupport";
@@ -22,9 +23,80 @@ vi.mock("@tauri-apps/api/event", () => ({
   listen: vi.fn(() => Promise.resolve(() => {})),
 }));
 
-describe("Settings — handleSave flow", () => {
+describe("Settings: handleSave flow", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("normalizes restored settings backups like loaded settings", async () => {
+    const user = userEvent.setup();
+    const olderBackup = { ...makeConfig(), external_ai: undefined };
+    setupHappyPath();
+    mockSelectSettingsBackupFile.mockResolvedValueOnce({
+      status: "ok",
+      backup: olderBackup,
+    });
+    render(<Settings initialTab="advanced" onClose={vi.fn()} />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "Restore Settings" }),
+    );
+
+    await waitFor(() => {
+      expect(mockToast.success).toHaveBeenCalledWith(
+        "Settings restored",
+        expect.any(String),
+      );
+    });
+    expect(screen.getByText("Outside AI")).toBeInTheDocument();
+  });
+
+  it("releases posting-risk buttons when resetting defaults fails", async () => {
+    const user = userEvent.setup();
+    setupHappyPath();
+    const happyPath = mockInvoke.getMockImplementation();
+    mockInvoke.mockImplementation(async (cmd: string, args?: unknown) => {
+      if (cmd === "reset_ghost_config") throw new Error("reset failed");
+      return happyPath?.(cmd, args);
+    });
+    render(<Settings initialTab="advanced" onClose={vi.fn()} />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "Reset to Defaults" }),
+    );
+
+    await waitFor(() => expect(mockToast.error).toHaveBeenCalled());
+    expect(
+      screen.getByRole("button", { name: "Reset to Defaults" }),
+    ).toBeEnabled();
+  });
+
+  it("shows the balanced preset after posting-risk defaults are restored", async () => {
+    const user = userEvent.setup();
+    setupHappyPath();
+    render(<Settings initialTab="advanced" onClose={vi.fn()} />);
+
+    await user.click(await screen.findByRole("button", { name: "Custom" }));
+    await user.click(screen.getByRole("button", { name: "Reset to Defaults" }));
+
+    expect(
+      await screen.findByText(/Recommended. Keeps jobs visible/),
+    ).toBeInTheDocument();
+  });
+
+  it("names the auto-search controls", async () => {
+    const user = userEvent.setup();
+    setupHappyPath();
+    render(<Settings onClose={vi.fn()} />);
+
+    await user.click(
+      await screen.findByRole("checkbox", {
+        name: "Check selected job sites on schedule",
+      }),
+    );
+    expect(
+      screen.getByRole("combobox", { name: "Refresh every:" }),
+    ).toBeInTheDocument();
   });
 
   it("moves settings tabs with arrow keys and keeps one tab stop", async () => {

@@ -1,3 +1,4 @@
+/** Renders the optional scheduled auto-search toggle and interval. */
 import { HelpIcon } from "../../../ui/HelpIcon";
 import type { Config } from "../config/SettingsConfig";
 import { RefreshIcon } from "../shared/SettingsIcons";
@@ -28,6 +29,7 @@ export function SettingsAutoSearchSection({
           <label className="relative inline-flex items-center cursor-pointer">
             <input
               type="checkbox"
+              aria-label="Check selected job sites on schedule"
               checked={config.auto_refresh?.enabled ?? false}
               onChange={(e) =>
                 onConfigChange({
@@ -49,10 +51,11 @@ export function SettingsAutoSearchSection({
         {config.auto_refresh?.enabled && (
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <label className="text-sm text-surface-700 dark:text-surface-300">
+              <label htmlFor="auto-search-interval" className="text-sm text-surface-700 dark:text-surface-300">
                 Refresh every:
               </label>
               <select
+                id="auto-search-interval"
                 value={config.auto_refresh?.interval_minutes ?? 30}
                 onChange={(e) =>
                   onConfigChange({

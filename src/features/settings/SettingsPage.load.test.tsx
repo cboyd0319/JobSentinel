@@ -1,3 +1,4 @@
+/** Verifies Settings config loading, retry, and credential-status startup behavior. */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -13,7 +14,7 @@ import {
 } from "./SettingsPage.testSupport";
 import Settings from "./SettingsPage";
 
-describe("Settings — loadConfig flow", () => {
+describe("Settings: loadConfig flow", () => {
   beforeEach(resetSettingsLoadTest);
   afterEach(cleanupSettingsLoadTest);
 
@@ -24,7 +25,7 @@ describe("Settings — loadConfig flow", () => {
     // Should show loading state
     expect(screen.getByLabelText("Loading settings")).toBeInTheDocument();
 
-    // Wait for config to load — settings title should appear
+    // Wait for config to load; settings title should appear
     await waitFor(() => {
       expect(screen.getByText("Settings")).toBeInTheDocument();
     });
@@ -245,7 +246,7 @@ describe("Settings — loadConfig flow", () => {
       expect(screen.getByText("Try Again")).toBeInTheDocument();
     });
 
-    // Click retry — should succeed this time
+    // Click retry; it should succeed this time
     await user.click(screen.getByText("Try Again"));
 
     await waitFor(() => {
@@ -299,7 +300,7 @@ describe("Settings — loadConfig flow", () => {
 
     render(<Settings onClose={vi.fn()} />);
 
-    // Should still render settings — credential checks failing should NOT block the page
+    // Should still render settings; credential checks failing should NOT block the page
     await waitFor(() => {
       expect(screen.getByText("Settings")).toBeInTheDocument();
     });

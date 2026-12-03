@@ -1,3 +1,4 @@
+/** Verifies Settings job source recommendations and retired source controls. */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -86,6 +87,7 @@ describe("Settings source setup", () => {
     const panel = sourceReview.parentElement?.parentElement;
     expect(panel).toBeInstanceOf(HTMLElement);
     const panelQueries = within(panel as HTMLElement);
+    expect(panel?.textContent).not.toContain("\u2014");
 
     expect(panelQueries.getByText("RemoteOK")).toBeInTheDocument();
     expect(panelQueries.getByText("WeWorkRemotely")).toBeInTheDocument();

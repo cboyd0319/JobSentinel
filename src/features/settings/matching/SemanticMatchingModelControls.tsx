@@ -78,7 +78,7 @@ export function SemanticMatchingModelControls({
               type="button"
               onClick={() => void onDownload()}
               disabled={modelAction !== null}
-              className="rounded-md bg-primary-600 px-3 py-1.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-md bg-sentinel-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-sentinel-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               Set up stronger local matching
             </button>

@@ -1,3 +1,4 @@
+/** Verifies company suggestions, custom entries, and keyboard selection. */
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { CompanyAutocomplete } from "./CompanyAutocomplete";
@@ -138,6 +139,15 @@ describe("CompanyAutocomplete", () => {
       fireEvent.focus(screen.getByRole("textbox"));
 
       expect(screen.getByText(/Press Enter to add "MyCustomCompany"/)).toBeInTheDocument();
+    });
+
+    it("hides the custom company hint when Enter would pick a suggestion", () => {
+      render(<CompanyAutocomplete {...defaultProps} value="may" />);
+
+      fireEvent.focus(screen.getByRole("textbox"));
+
+      expect(screen.getByText("Mayo Clinic")).toBeInTheDocument();
+      expect(screen.queryByText(/Press Enter to add/)).not.toBeInTheDocument();
     });
   });
 

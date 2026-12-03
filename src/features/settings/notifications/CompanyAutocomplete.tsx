@@ -1,3 +1,4 @@
+/** Suggests known companies and adds typed company names to notification filters. */
 import { memo, useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { COMPANY_SUGGESTIONS } from './companySuggestions';
 
@@ -196,7 +197,7 @@ export const CompanyAutocomplete = memo(function CompanyAutocomplete({
               No matching companies found
             </div>
           )}
-          {value.trim() && !suggestions.some(s => s.displayName.toLowerCase() === value.trim().toLowerCase()) && (
+          {suggestions.length === 0 && (
             <div className="px-3 py-2 border-t border-surface-200 dark:border-surface-700 text-xs text-surface-500" role="status" aria-live="polite">
               Press Enter to add "{value.trim()}" as a custom company
             </div>

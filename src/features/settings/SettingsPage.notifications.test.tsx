@@ -1,3 +1,4 @@
+/** Verifies Settings notification safeguards for chat, email, and Telegram alerts. */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -10,7 +11,7 @@ import {
 } from "./SettingsPage.testSupport";
 import Settings from "./SettingsPage";
 
-describe("Settings — notification safeguards", () => {
+describe("Settings: notification safeguards", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -136,6 +137,24 @@ describe("Settings — notification safeguards", () => {
     );
   });
 
+  it("lets users type a second email recipient", async () => {
+    const user = userEvent.setup();
+    const config = makeConfig();
+    config.alerts.email = { ...config.alerts.email, enabled: true, to_emails: [] };
+    mockInvoke.mockImplementation(async (cmd: string) => {
+      if (cmd === "get_config") return config;
+      if (cmd === "get_ghost_config") return makeGhostConfig();
+      return null;
+    });
+    render(<Settings onClose={vi.fn()} />);
+
+    await user.click(await screen.findByRole("tab", { name: "Sources & Alerts" }));
+    const sendTo = screen.getByLabelText("Send To");
+    await user.type(sendTo, "a@example.com, b@example.com");
+
+    expect(sendTo).toHaveValue("a@example.com, b@example.com");
+  });
+
   it("uses plain notification connection wording instead of service-internal jargon", async () => {
     const user = userEvent.setup();
     const config = makeConfig();
@@ -234,6 +253,26 @@ describe("Settings — notification safeguards", () => {
       "save_config",
       expect.anything(),
     );
+  });
+
+  it("keeps Telegram alerts off while the destination is edited", async () => {
+    const user = userEvent.setup();
+    setupHappyPath();
+    render(<Settings onClose={vi.fn()} />);
+
+    await user.click(await screen.findByRole("tab", { name: "Sources & Alerts" }));
+    const telegramToggle = screen.getByRole("checkbox", {
+      name: "Enable Telegram alerts",
+    });
+    await user.click(telegramToggle);
+    await user.type(
+      screen.getByPlaceholderText("Paste Telegram setup code"),
+      "setup-code",
+    );
+    await user.click(telegramToggle);
+    await user.type(screen.getByLabelText("Telegram destination"), "12345");
+
+    expect(telegramToggle).not.toBeChecked();
   });
 
   it("does not save restored secret-backed settings without confirmed saved details", async () => {

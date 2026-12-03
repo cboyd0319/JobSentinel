@@ -1,3 +1,4 @@
+/** Verifies salary checks, evidence labels, and offer review on the Salary page. */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { invoke } from "@tauri-apps/api/core";
@@ -162,6 +163,7 @@ describe("Salary", () => {
     await user.click(screen.getByRole("button", { name: "Check Pay Range" }));
 
     expect(await screen.findByText("12 salary records")).toBeInTheDocument();
+    expect(screen.getByText(/^Data updated .*2026$/)).toBeInTheDocument();
     expect(screen.getByText("Thin sample")).toBeInTheDocument();
     expect(screen.getByText(/use this as a weak signal/i)).toBeInTheDocument();
   });
