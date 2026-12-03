@@ -66,11 +66,15 @@ describe("NotificationPreferences Component", () => {
     });
 
     it("uses plain alert-pickiness labels instead of raw percentages", async () => {
+      mockInvoke.mockResolvedValue({
+        ...DEFAULT_PREFS,
+        lever: { ...DEFAULT_PREFS.lever, minScoreThreshold: 70 },
+      });
       render(<NotificationPreferencesComponent />);
 
       await waitFor(() => {
         expect(
-          screen.getByRole("slider", { name: "How picky Indeed alerts are" }),
+          screen.getByRole("slider", { name: "How picky Lever alerts are" }),
         ).toBeInTheDocument();
       });
 
@@ -131,20 +135,21 @@ describe("NotificationPreferences Component", () => {
         expect(
           screen.queryByText(/Detailed rules currently apply/i),
         ).not.toBeInTheDocument();
+        // Only sources the app can run get alert rows; saved keys for others stay untouched.
         expect(screen.queryByText("LinkedIn")).not.toBeInTheDocument();
-        expect(screen.getByText("Indeed")).toBeInTheDocument();
+        expect(screen.queryByText("Indeed")).not.toBeInTheDocument();
         expect(screen.getByText("Greenhouse")).toBeInTheDocument();
         expect(screen.getByText("Lever")).toBeInTheDocument();
-        expect(screen.getByText("Connected job source")).toBeInTheDocument();
+        expect(screen.queryByText("Connected job source")).not.toBeInTheDocument();
         expect(screen.queryByText("JobsWithGPT")).not.toBeInTheDocument();
         expect(
           screen.getByRole("checkbox", {
-            name: "Turn Indeed alerts on or off",
+            name: "Turn Greenhouse alerts on or off",
           }),
         ).toBeInTheDocument();
         expect(
           screen.getByRole("checkbox", {
-            name: "Turn Indeed alert sound on or off",
+            name: "Turn Greenhouse alert sound on or off",
           }),
         ).not.toBeChecked();
       });

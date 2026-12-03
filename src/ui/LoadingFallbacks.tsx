@@ -1,6 +1,7 @@
+// Lightweight skeleton fallbacks shown while lazy-loaded panels and modals load.
+
 import { memo } from "react";
 import { Card } from "./Card";
-import { LoadingSpinner } from "./LoadingSpinner";
 
 /**
  * Loading fallbacks for lazy-loaded components
@@ -76,45 +77,6 @@ export const WidgetSkeleton = memo(function WidgetSkeleton() {
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-pulse">
       <div className="h-80 bg-surface-100 dark:bg-surface-800 rounded-lg" />
       <div className="h-80 bg-surface-100 dark:bg-surface-800 rounded-lg" />
-    </div>
-  );
-});
-
-export const SettingsSkeleton = memo(function SettingsSkeleton() {
-  return (
-    <div className="space-y-6 p-6">
-      <div className="animate-pulse space-y-4">
-        <div className="h-10 w-64 bg-surface-200 dark:bg-surface-700 rounded" />
-        <div className="space-y-6">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="space-y-3">
-              <div className="h-6 w-32 bg-surface-200 dark:bg-surface-700 rounded" />
-              <div className="h-16 bg-surface-200 dark:bg-surface-700 rounded" />
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-});
-
-export const FormSkeleton = memo(function FormSkeleton() {
-  return (
-    <div className="space-y-4 animate-pulse">
-      {[1, 2, 3].map((i) => (
-        <div key={i} className="space-y-2">
-          <div className="h-4 w-24 bg-surface-200 dark:bg-surface-700 rounded" />
-          <div className="h-10 bg-surface-200 dark:bg-surface-700 rounded" />
-        </div>
-      ))}
-    </div>
-  );
-});
-
-export const CompactLoadingSpinner = memo(function CompactLoadingSpinner({ message }: { message?: string }) {
-  return (
-    <div className="flex items-center justify-center py-4">
-      <LoadingSpinner message={message} delay={0} />
     </div>
   );
 });

@@ -1,3 +1,5 @@
+// Formats sanitized feedback debug details and settings summaries for support reports.
+
 import {
   sanitizeContext,
   sanitizeTextForStorage,
@@ -115,10 +117,10 @@ export function formatDebugInfo(
   return lines.join("\n");
 }
 
-function formatSetState(value: boolean): string {
+export function formatSetState(value: boolean): string {
   return value ? "set" : "not set";
 }
 
-function formatTurnedOnCount(count: number): string {
+export function formatTurnedOnCount(count: number): string {
   return count === 0 ? "none" : `${count} turned on`;
 }

@@ -1,3 +1,5 @@
+// Read-only list of durable outside AI request activity recorded by the local backend.
+
 import { useEffect, useState } from "react";
 import { safeInvoke } from "../../../platform/tauri";
 
@@ -117,9 +119,10 @@ export function SettingsExternalAiRequestHistory() {
         </p>
       ) : (
         <ul className="mt-3 divide-y divide-surface-100 dark:divide-surface-800">
-          {entries.map((entry) => (
+          {entries.map((entry, index) => (
             <li
-              key={`${entry.createdAt}-${entry.providerId}-${entry.destination}`}
+              // Entries carry no id and the read-only list never reorders.
+              key={index}
               className="py-2 text-sm text-surface-700 dark:text-surface-200"
             >
               <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">

@@ -1,3 +1,5 @@
+// Settings job alert rules: global switch, quiet hours, per-source rows, and extra filters.
+
 import { useState, useEffect, useCallback, memo } from "react";
 import { Card } from "../../../ui/Card";
 import { Badge } from "../../../ui/Badge";
@@ -13,17 +15,15 @@ import {
   saveNotificationPreferencesAsync,
 } from "../../../shared/notificationPreferences";
 
-// Type for source keys only (excluding global and advancedFilters)
-type AlertSourceKey = "indeed" | "greenhouse" | "lever" | "jobswithgpt";
+// Rows only for sources the app can run; saved Indeed and connected-source keys are kept as-is.
+type AlertSourceKey = "greenhouse" | "lever";
 
 const SOURCE_INFO: Record<
   AlertSourceKey,
   { name: string; color: string; icon: string }
 > = {
-  indeed: { name: "Indeed", color: "#2557A7", icon: "I" },
   greenhouse: { name: "Greenhouse", color: "#3AB549", icon: "G" },
   lever: { name: "Lever", color: "#6B46C1", icon: "L" },
-  jobswithgpt: { name: "Connected job source", color: "#10A37F", icon: "J" },
 };
 
 type AlertPickyLabel = {

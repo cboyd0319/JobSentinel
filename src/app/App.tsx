@@ -23,8 +23,6 @@ import type { CompanyResearchPanelProps } from "../shared/companyResearch";
 import { StartupRecovery } from "./StartupRecovery";
 import { NativeFileDropReview } from "./NativeFileDropReview";
 
-export { StartupRecovery } from "./StartupRecovery";
-
 // Lazy load pages for better initial load performance
 const SetupWizard = lazy(() => import("../features/onboarding"));
 const Dashboard = lazy(() => import("../features/dashboard"));

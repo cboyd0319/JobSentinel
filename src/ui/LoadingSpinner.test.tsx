@@ -1,6 +1,8 @@
+// Verifies the loading spinner delay, sizes, animation, and accessibility.
+
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { LoadingSpinner, LoadingDots } from "./LoadingSpinner";
+import { LoadingSpinner } from "./LoadingSpinner";
 
 describe("LoadingSpinner", () => {
   describe("basic rendering", () => {
@@ -186,125 +188,6 @@ describe("LoadingSpinner", () => {
         (circle) => circle.getAttribute("stroke-dasharray") === "31.4 94.2"
       );
       expect(scanningArc).toBeInTheDocument();
-    });
-  });
-});
-
-describe("LoadingDots", () => {
-  describe("basic rendering", () => {
-    it("renders three dots", () => {
-      const { container } = render(<LoadingDots />);
-      const dots = container.querySelectorAll("span.w-1\\.5");
-      expect(dots.length).toBe(3);
-    });
-
-    it("uses inline-flex layout", () => {
-      const { container } = render(<LoadingDots />);
-      const dotsContainer = container.querySelector(".inline-flex");
-      expect(dotsContainer).toBeInTheDocument();
-    });
-
-    it("has gap between dots", () => {
-      const { container } = render(<LoadingDots />);
-      const dotsContainer = container.querySelector(".gap-1");
-      expect(dotsContainer).toBeInTheDocument();
-    });
-  });
-
-  describe("dot styling", () => {
-    it("dots are rounded", () => {
-      const { container } = render(<LoadingDots />);
-      const dots = container.querySelectorAll(".rounded-full");
-      expect(dots.length).toBe(3);
-    });
-
-    it("dots have current color background", () => {
-      const { container } = render(<LoadingDots />);
-      const dots = container.querySelectorAll(".bg-current");
-      expect(dots.length).toBe(3);
-    });
-
-    it("dots have correct size", () => {
-      const { container } = render(<LoadingDots />);
-      const dots = container.querySelectorAll("span.w-1\\.5.h-1\\.5");
-      expect(dots.length).toBe(3);
-    });
-  });
-
-  describe("animations", () => {
-    it("all dots have bounce animation", () => {
-      const { container } = render(<LoadingDots />);
-      const dots = container.querySelectorAll(".animate-bounce");
-      expect(dots.length).toBe(3);
-    });
-
-    it("first dot has no delay", () => {
-      const { container } = render(<LoadingDots />);
-      const dots = container.querySelectorAll("span.w-1\\.5");
-      expect(dots[0]).toHaveStyle({ animationDelay: "0ms" });
-    });
-
-    it("second dot has 150ms delay", () => {
-      const { container } = render(<LoadingDots />);
-      const dots = container.querySelectorAll("span.w-1\\.5");
-      expect(dots[1]).toHaveStyle({ animationDelay: "150ms" });
-    });
-
-    it("third dot has 300ms delay", () => {
-      const { container } = render(<LoadingDots />);
-      const dots = container.querySelectorAll("span.w-1\\.5");
-      expect(dots[2]).toHaveStyle({ animationDelay: "300ms" });
-    });
-
-    it("animation delays create wave effect", () => {
-      const { container } = render(<LoadingDots />);
-      const dots = container.querySelectorAll("span.w-1\\.5");
-      
-      const delay1 = (dots[0] as HTMLElement).style.animationDelay;
-      const delay2 = (dots[1] as HTMLElement).style.animationDelay;
-      const delay3 = (dots[2] as HTMLElement).style.animationDelay;
-
-      expect(delay1).toBe("0ms");
-      expect(delay2).toBe("150ms");
-      expect(delay3).toBe("300ms");
-    });
-  });
-
-  describe("integration with other components", () => {
-    it("can be used inline with text", () => {
-      const { container } = render(
-        <div>
-          Loading <LoadingDots />
-        </div>
-      );
-      expect(container.textContent).toContain("Loading");
-      const dots = container.querySelectorAll(".inline-flex");
-      expect(dots.length).toBe(1);
-    });
-
-    it("inherits text color from parent", () => {
-      const { container } = render(
-        <div className="text-blue-500">
-          <LoadingDots />
-        </div>
-      );
-      const dots = container.querySelectorAll(".bg-current");
-      expect(dots.length).toBe(3);
-    });
-  });
-
-  describe("structure", () => {
-    it("outer span contains all dots", () => {
-      const { container } = render(<LoadingDots />);
-      const outerSpan = container.querySelector(".inline-flex.gap-1");
-      const innerSpans = outerSpan?.querySelectorAll("span.w-1\\.5");
-      expect(innerSpans?.length).toBe(3);
-    });
-
-    it("maintains proper nesting", () => {
-      const { container } = render(<LoadingDots />);
-      const outerSpan = container.firstChild;
-      expect(outerSpan?.childNodes.length).toBe(3);
     });
   });
 });

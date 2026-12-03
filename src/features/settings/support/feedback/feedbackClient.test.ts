@@ -151,6 +151,36 @@ describe("feedback client", () => {
 
   });
 
+  it("reports a debug data load failure once, from the preview, not as a form error", async () => {
+    mockInvoke.mockRejectedValue(new Error("debug data unavailable"));
+    const { result } = renderHook(() => useFeedback());
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.systemInfo).toBeNull();
+    expect(result.current.error).toBeNull();
+  });
+
+  it("points a failed report save at options the modal actually offers", async () => {
+    mockInvoke.mockImplementation(async (command) => {
+      if (command === "get_system_info") return systemInfo;
+      if (command === "get_config_summary") return configSummary;
+      if (command === "get_debug_log_events") return [];
+      throw new Error("save failed");
+    });
+    const { result } = renderHook(() => useFeedback());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    act(() => {
+      result.current.setCategory("bug");
+      result.current.setDescription("Crash after search");
+    });
+
+    await act(async () => { await result.current.submitViaLocalReport(); });
+
+    expect(result.current.error).toMatch(/Open Online Help Page/);
+    expect(result.current.error).not.toMatch(/Copy the report/);
+  });
+
   it("reveals a saved feedback file through an opaque token", async () => {
     mockInvoke.mockResolvedValueOnce(undefined);
 

@@ -1,9 +1,4 @@
-/**
- * Error message utility for translating technical errors into user-friendly messages.
- *
- * This module provides human-readable error messages for non-technical users,
- * helping them understand what went wrong and what they can do about it.
- */
+// Translates technical errors into plain user-friendly messages with a suggested next step.
 
 import { sanitizeTextForStorage } from './errorReporter';
 
@@ -201,78 +196,5 @@ export function getUserFriendlyError(error: unknown): UserFriendlyError {
   return {
     ...GENERIC_ERROR,
     technical: safeTechnicalMessage,
-  };
-}
-
-/**
- * Format a user-friendly error for display
- *
- * @param error - The UserFriendlyError to format
- * @param includeAction - Whether to include the action in the output (default: true)
- * @returns A formatted string for display
- *
- * @example
- * ```typescript
- * const error = getUserFriendlyError(err);
- * console.error(formatErrorForDisplay(error));
- * ```
- */
-export function formatErrorForDisplay(error: UserFriendlyError, includeAction = true): string {
-  let result = `${error.title}\n${error.message}`;
-
-  if (includeAction && error.action) {
-    result += `\n\nWhat to do: ${error.action}`;
-  }
-
-  return result;
-}
-
-/**
- * Check if an error is network-related
- */
-export function isNetworkError(error: unknown): boolean {
-  const message = extractErrorMessage(error);
-  return NETWORK_ERRORS.some(pattern => pattern.pattern.test(message));
-}
-
-/**
- * Check if an error is database-related
- */
-export function isDatabaseError(error: unknown): boolean {
-  const message = extractErrorMessage(error);
-  return DATABASE_ERRORS.some(pattern => pattern.pattern.test(message));
-}
-
-/**
- * Check if an error is validation-related
- */
-export function isValidationError(error: unknown): boolean {
-  const message = extractErrorMessage(error);
-  return VALIDATION_ERRORS.some(pattern => pattern.pattern.test(message));
-}
-
-/**
- * Get a short error summary (title only)
- */
-export function getErrorSummary(error: unknown): string {
-  return getUserFriendlyError(error).title;
-}
-
-/**
- * Create a user-friendly error from a custom message
- *
- * Useful for creating consistent error objects in application code
- */
-export function createUserError(
-  title: string,
-  message: string,
-  action?: string,
-  technical?: string
-): UserFriendlyError {
-  return {
-    title,
-    message,
-    action,
-    technical: technical ? sanitizeTextForStorage(technical) : undefined,
   };
 }

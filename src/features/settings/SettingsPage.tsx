@@ -134,19 +134,6 @@ export default function Settings({ initialTab = "basic", linkedinWorkbench, onCl
         : false,
     [config, jobsWithGptPayload],
   );
-  const approveJobsWithGptPayload = useCallback(() => {
-    if (!config || !jobsWithGptPayload) return;
-
-    setConfig({
-      ...config,
-      jobswithgpt_approval: {
-        enabled: true,
-        payload: jobsWithGptPayload,
-        approved_at: new Date().toISOString(),
-      },
-    });
-  }, [config, jobsWithGptPayload]);
-
   const clearJobsWithGptApproval = useCallback(() => {
     if (!config) return;
 
@@ -361,7 +348,6 @@ export default function Settings({ initialTab = "basic", linkedinWorkbench, onCl
               jobsWithGptPayload={jobsWithGptPayload}
               jobsWithGptPayloadApproved={jobsWithGptPayloadApproved}
               linkedinWorkbench={linkedinWorkbench}
-              onApproveJobsWithGptPayload={approveJobsWithGptPayload}
               onClearJobsWithGptApproval={clearJobsWithGptApproval}
               setConfig={setConfig}
               setCredentials={setCredentials}

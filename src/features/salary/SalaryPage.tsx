@@ -1,5 +1,7 @@
+// Pay Protection page: pay range lookup against the salary floor, offer review, and negotiation notes.
+
 import { invoke } from "../../platform/tauri";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useToast } from "../../shared/toast/useToast";
 import { getPayFloorBenchmarkGuidance } from "../../shared/payFloorBenchmarkGuidance";
 import { logError } from "../../shared/errorReporting/logger";
@@ -40,13 +42,11 @@ export default function SalaryPage({ onBack }: SalaryPageProps) {
   const [negotiationNotes, setNegotiationNotes] = useState<string | null>(null);
   const [benchmarkLoading, setBenchmarkLoading] = useState(false);
   const [notesLoading, setNotesLoading] = useState(false);
+  // Increments whenever lookup inputs change so a late response cannot show stale pay data.
+  const benchmarkRequestRef = useRef(0);
   const toast = useToast();
 
-  const salaryFloorAmount = Number.parseInt(salaryFloor, 10);
-  const activeSalaryFloor =
-    salaryFloor.trim() !== "" && Number.isFinite(salaryFloorAmount) && salaryFloorAmount > 0
-      ? salaryFloorAmount
-      : null;
+  const activeSalaryFloor = parseSalaryAmount(salaryFloor);
   const floorGuidance = benchmark
     ? getPayFloorBenchmarkGuidance({
         salaryFloorAmount: activeSalaryFloor,
@@ -85,6 +85,8 @@ export default function SalaryPage({ onBack }: SalaryPageProps) {
     negotiationInputMessage === null;
 
   const clearBenchmarkResult = () => {
+    benchmarkRequestRef.current += 1;
+    setBenchmarkLoading(false);
     setBenchmark(null);
     setBenchmarkChecked(false);
     setNegotiationNotes(null);
@@ -105,6 +107,8 @@ export default function SalaryPage({ onBack }: SalaryPageProps) {
       return;
     }
 
+    const requestId = ++benchmarkRequestRef.current;
+    const isCurrent = () => benchmarkRequestRef.current === requestId;
     try {
       setBenchmarkLoading(true);
       const result = await invoke<SalaryBenchmark | null>("get_salary_benchmark", {
@@ -113,6 +117,7 @@ export default function SalaryPage({ onBack }: SalaryPageProps) {
         seniority,
         yearsExperience,
       });
+      if (!isCurrent()) return;
 
       if (result) {
         setBenchmark(result);
@@ -127,9 +132,9 @@ export default function SalaryPage({ onBack }: SalaryPageProps) {
       }
     } catch (error: unknown) {
       logError("Failed to get benchmark:", error);
-      toast.error("Could not check pay range", getSalaryErrorAction(error));
+      if (isCurrent()) toast.error("Could not check pay range", getSalaryErrorAction(error));
     } finally {
-      setBenchmarkLoading(false);
+      if (isCurrent()) setBenchmarkLoading(false);
     }
   }, [jobTitle, location, seniority, toast, yearsExperience]);
 

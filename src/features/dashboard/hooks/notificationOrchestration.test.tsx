@@ -381,4 +381,76 @@ describe("dashboard notification orchestration", () => {
     expect(result.current.searchCooldown).toBe(false);
     unmount();
   });
+
+  it("keeps current jobs visible when a manual search fails", async () => {
+    mocks.safeInvoke.mockImplementation((command: string) => {
+      if (command === "search_jobs") return Promise.reject(new Error("search failed"));
+      return Promise.resolve({ anyJobSourceEnabled: true });
+    });
+    const setError = vi.fn();
+    const { result, unmount } = renderHook(() =>
+      useDashboardManualSearch({
+        jobs: [previousJob],
+        setAnyJobSourceEnabled: vi.fn(),
+        setError,
+        setJobs: vi.fn(),
+        setScrapingStatus: vi.fn(),
+        setStatistics: vi.fn(),
+      }),
+    );
+
+    await act(async () => {
+      await result.current.handleSearchNow();
+    });
+
+    expect(mocks.toast.error).toHaveBeenCalledTimes(1);
+    expect(setError).not.toHaveBeenCalledWith(expect.any(String));
+    unmount();
+  });
+
+  it("counts the cooldown down to the moment search becomes available again", async () => {
+    const search = createDeferred<undefined>();
+    mockDashboardCommands(unchangedStatistics);
+    const baseImplementation = mocks.safeInvoke.getMockImplementation();
+    mocks.safeInvoke.mockImplementation((command: string, ...rest: unknown[]) =>
+      command === "search_jobs" ? search.promise : baseImplementation?.(command, ...rest),
+    );
+    const { result, unmount } = renderHook(() =>
+      useDashboardManualSearch({
+        jobs: [previousJob],
+        setAnyJobSourceEnabled: vi.fn(),
+        setError: vi.fn(),
+        setJobs: vi.fn(),
+        setScrapingStatus: vi.fn(),
+        setStatistics: vi.fn(),
+      }),
+    );
+
+    let pendingSearch: Promise<void>;
+    await act(async () => {
+      pendingSearch = result.current.handleSearchNow();
+      await Promise.resolve();
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(10_000);
+      search.resolve(undefined);
+      await pendingSearch;
+    });
+    act(() => {
+      vi.advanceTimersByTime(25_000);
+    });
+
+    expect(result.current.searchCooldown).toBe(true);
+    expect(result.current.cooldownSeconds).toBe(5);
+    await act(async () => {
+      await result.current.handleSearchNow();
+    });
+    expect(mocks.toast.info).toHaveBeenLastCalledWith("Please wait", "Search available in 5 seconds");
+
+    act(() => {
+      vi.advanceTimersByTime(5_000);
+    });
+    expect(result.current.searchCooldown).toBe(false);
+    unmount();
+  });
 });

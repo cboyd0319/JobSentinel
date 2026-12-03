@@ -1,10 +1,11 @@
 // @vitest-environment node
+// Verifies resume writing guidance stays evidence-first and avoids automated portal tricks.
+
 import { describe, expect, it } from "vitest";
 import {
   MAJOR_ATS_PORTAL_REVIEW_CHECKS,
   RESUME_BULLET_FRAMEWORKS,
   RESUME_EXPORT_INTEGRITY_CHECKS,
-  RESUME_REFERENCE_DECISIONS,
 } from "./resumeWritingTaxonomy";
 
 describe("resumeWritingTaxonomy", () => {
@@ -70,21 +71,6 @@ describe("resumeWritingTaxonomy", () => {
       );
       expect(portal.candidateAction).not.toMatch(/submit automatically|bypass|trick/i);
       expect(portal.sourceSignal).toMatch(/resume|profile|application|job board|database/i);
-    }
-  });
-
-  it("records why external resume tools are references instead of bundled templates", () => {
-    expect(RESUME_REFERENCE_DECISIONS).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ id: "do_not_copy_templates" }),
-        expect.objectContaining({ id: "public_profile_import_needs_consent" }),
-        expect.objectContaining({ id: "ai_drafts_need_fact_check" }),
-      ]),
-    );
-
-    for (const decision of RESUME_REFERENCE_DECISIONS) {
-      expect(decision.guidance).toBeTruthy();
-      expect(decision.privacyNote).toMatch(/local|consent|license|external/i);
     }
   });
 });

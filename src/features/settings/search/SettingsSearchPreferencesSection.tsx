@@ -422,10 +422,8 @@ export function SettingsSearchPreferencesSection({
         </h3>
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-1">
-              Minimum Acceptable Salary
-            </label>
             <Input
+              label="Minimum Acceptable Salary"
               type="number"
               value={config.salary_floor_usd || ""}
               onChange={(e) =>
@@ -439,10 +437,8 @@ export function SettingsSearchPreferencesSection({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-1">
-              Target Salary
-            </label>
             <Input
+              label="Target Salary"
               type="number"
               value={config.salary_target_usd || ""}
               onChange={(e) =>

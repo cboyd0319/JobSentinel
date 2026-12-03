@@ -118,6 +118,28 @@ describe("Salary", () => {
     expect(screen.queryByText("No salary data found for this combination")).not.toBeInTheDocument();
   });
 
+  it("ignores a pay range that arrives after the job title changed", async () => {
+    const user = userEvent.setup();
+    let resolveBenchmark: (value: unknown) => void = () => {};
+    mockInvoke.mockImplementationOnce(
+      () => new Promise((resolve) => {
+        resolveBenchmark = resolve;
+      }),
+    );
+    renderSalary();
+
+    await user.type(screen.getByLabelText("Job Title"), "Registered Nurse");
+    await user.type(screen.getByLabelText("Location"), "Denver, CO");
+    await user.click(screen.getByRole("button", { name: "Check Pay Range" }));
+    await user.type(screen.getByLabelText("Job Title"), " Manager");
+    resolveBenchmark(salaryBenchmark);
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Check Pay Range" })).toBeEnabled();
+    });
+    expect(screen.queryByText("Salary evidence is ready")).not.toBeInTheDocument();
+  });
+
   it("warns when the salary floor is below market evidence", async () => {
     const user = userEvent.setup();
     renderSalary();

@@ -38,7 +38,6 @@ export function useDashboardManualSearch({
   const [searchCooldown, setSearchCooldown] = useState(false);
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
   const cooldownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const cooldownTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeSearchRequestRef = useRef<number | null>(null);
   const deliveryGenerationRef = useRef(0);
   const mountedRef = useRef(true);
@@ -50,7 +49,6 @@ export function useDashboardManualSearch({
       mountedRef.current = false;
       deliveryGenerationRef.current += 1;
       if (cooldownIntervalRef.current) clearInterval(cooldownIntervalRef.current);
-      if (cooldownTimeoutRef.current) clearTimeout(cooldownTimeoutRef.current);
     };
   }, []);
 
@@ -60,11 +58,12 @@ export function useDashboardManualSearch({
 
   const handleSearchNow = async () => {
     if (showSettings) return;
-    if (searchCooldown || activeSearchRequestRef.current !== null) {
-      toast.info(
-        "Please wait",
-        `Search available in ${cooldownSeconds} seconds`,
-      );
+    if (activeSearchRequestRef.current !== null) {
+      toast.info("Please wait", "A job check is already running");
+      return;
+    }
+    if (searchCooldown) {
+      toast.info("Please wait", `Search available in ${cooldownSeconds} seconds`);
       return;
     }
 
@@ -102,22 +101,6 @@ export function useDashboardManualSearch({
       setError(null);
       toast.info("Checking job sources", "This may take a moment");
 
-      if (cooldownIntervalRef.current) clearInterval(cooldownIntervalRef.current);
-      if (cooldownTimeoutRef.current) clearTimeout(cooldownTimeoutRef.current);
-
-      cooldownIntervalRef.current = setInterval(() => {
-        setCooldownSeconds((previous) => {
-          if (previous <= 1) {
-            if (cooldownIntervalRef.current) {
-              clearInterval(cooldownIntervalRef.current);
-              cooldownIntervalRef.current = null;
-            }
-            return 0;
-          }
-          return previous - 1;
-        });
-      }, 1_000);
-
       await safeInvoke("search_jobs", undefined, {
         logContext: "Manual job search",
       });
@@ -150,15 +133,21 @@ export function useDashboardManualSearch({
         void notifyScrapingComplete(notificationCandidates);
       }
 
-      cooldownTimeoutRef.current = setTimeout(() => {
-        setSearchCooldown(false);
-        setCooldownSeconds(0);
-        cooldownTimeoutRef.current = null;
-      }, 30_000);
+      // The countdown starts once the check finishes and ends the cooldown at zero.
+      let remainingSeconds = 30;
+      cooldownIntervalRef.current = setInterval(() => {
+        remainingSeconds -= 1;
+        setCooldownSeconds(remainingSeconds);
+        if (remainingSeconds <= 0) {
+          if (cooldownIntervalRef.current) clearInterval(cooldownIntervalRef.current);
+          cooldownIntervalRef.current = null;
+          setSearchCooldown(false);
+        }
+      }, 1_000);
     } catch (error: unknown) {
       if (!canDeliver()) return;
+      // Keep the jobs already on screen; the toast explains the failed check.
       const safeError = getDashboardSearchErrorCopy(error);
-      setError(safeError.message);
       toast.error(safeError.title, safeError.message);
       setSearchCooldown(false);
       setCooldownSeconds(0);
@@ -169,9 +158,7 @@ export function useDashboardManualSearch({
           setSearching(false);
           if (!canDeliver()) {
             if (cooldownIntervalRef.current) clearInterval(cooldownIntervalRef.current);
-            if (cooldownTimeoutRef.current) clearTimeout(cooldownTimeoutRef.current);
             cooldownIntervalRef.current = null;
-            cooldownTimeoutRef.current = null;
             setSearchCooldown(false);
             setCooldownSeconds(0);
           }

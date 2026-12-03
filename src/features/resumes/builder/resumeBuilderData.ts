@@ -106,7 +106,6 @@ export interface Template {
   id: TemplateId;
   name: string;
   description: string;
-  preview_image: string;
 }
 
 export interface StructuredSkill {

@@ -1,3 +1,5 @@
+// Saved details lock settings: passphrase lock setup, unlock, and return to the system lock.
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "../../../ui/Button";
 import { HelpIcon } from "../../../ui/HelpIcon";
@@ -68,7 +70,7 @@ export function SettingsCredentialLockSection() {
 
   const enableError = useMemo(() => {
     if (!newPassphrase && !confirmPassphrase) return null;
-    if (newPassphrase.trim().length < MIN_PASSPHRASE_CHARS) {
+    if (newPassphrase.replace(/\s/g, "").length < MIN_PASSPHRASE_CHARS) {
       return "Use at least 12 non-space characters.";
     }
     if (confirmPassphrase && newPassphrase !== confirmPassphrase) {
@@ -272,9 +274,8 @@ export function SettingsCredentialLockSection() {
             className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]"
             onSubmit={(event) => {
               event.preventDefault();
-              if (status?.unlocked) {
-                void handleDisable();
-              } else {
+              // Enter only unlocks; returning to the system lock needs an explicit click.
+              if (!status?.unlocked) {
                 void handleUnlock();
               }
             }}
@@ -290,26 +291,23 @@ export function SettingsCredentialLockSection() {
             <div className="flex flex-col gap-2 sm:flex-row md:items-end">
               {!status.unlocked && (
                 <Button
-                  type="button"
+                  type="submit"
                   size="sm"
                   loading={activeAction === "unlock"}
                   loadingText="Unlocking..."
                   disabled={!currentPassphrase || isBusy}
-                  onClick={() => void handleUnlock()}
                 >
                   Unlock Saved Details
                 </Button>
               )}
               <Button
-                type={status.unlocked ? "submit" : "button"}
+                type="button"
                 variant="secondary"
                 size="sm"
                 loading={activeAction === "disable"}
                 loadingText="Restoring..."
                 disabled={!currentPassphrase || isBusy}
-                onClick={
-                  status.unlocked ? undefined : () => void handleDisable()
-                }
+                onClick={() => void handleDisable()}
               >
                 Use System Lock
               </Button>

@@ -1,3 +1,5 @@
+// Vim-style keyboard navigation and job actions for the dashboard job list.
+
 import { useCallback, useEffect, useState, useRef } from "react";
 
 interface UseKeyboardNavigationOptions<T> {
@@ -33,7 +35,7 @@ interface UseKeyboardNavigationResult {
  *
  * Actions:
  * - o/Enter: open/select item
- * - h/Delete: hide item
+ * - h/Delete/Backspace: hide item
  * - b: toggle bookmark
  * - n: open notes
  * - c: research company
@@ -41,7 +43,7 @@ interface UseKeyboardNavigationResult {
  *
  * Global:
  * - /: focus search input
- * - r: refresh/reload jobs
+ * - r (no modifiers): refresh/reload jobs
  */
 export function useDashboardKeyboardNavigation<T>({
   items,
@@ -59,6 +61,17 @@ export function useDashboardKeyboardNavigation<T>({
 }: UseKeyboardNavigationOptions<T>): UseKeyboardNavigationResult {
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const [isKeyboardActive, setIsKeyboardActive] = useState(false);
+  // Mirrors the latest selection so key handlers never run side effects inside state updaters.
+  const selectedIndexRef = useRef(-1);
+  const isKeyboardActiveRef = useRef(false);
+  const selectIndex = useCallback((index: number) => {
+    selectedIndexRef.current = index;
+    setSelectedIndex(index);
+  }, []);
+  const setKeyboardActive = useCallback((active: boolean) => {
+    isKeyboardActiveRef.current = active;
+    setIsKeyboardActive(active);
+  }, []);
 
   // Store items and callbacks in refs to avoid dependency array issues
   const itemsRef = useRef(items);
@@ -116,190 +129,101 @@ export function useDashboardKeyboardNavigation<T>({
         return;
       }
 
-      if (event.key === "r" && refreshCb) {
+      const noModifiers = !event.metaKey && !event.ctrlKey && !event.altKey;
+
+      if (event.key === "r" && noModifiers && refreshCb) {
         event.preventDefault();
         event.stopPropagation();
         refreshCb();
         return;
       }
 
-      if (event.metaKey || event.ctrlKey || event.altKey || currentItems.length === 0) {
+      if (!noModifiers || currentItems.length === 0) {
         return;
       }
 
+      const lastIndex = currentItems.length - 1;
+      const currentIndex = Math.min(selectedIndexRef.current, lastIndex);
+      const currentItem = currentIndex >= 0 ? currentItems[currentIndex] : undefined;
       let handled = false;
+
+      const moveTo = (index: number) => {
+        event.preventDefault();
+        handled = true;
+        setKeyboardActive(true);
+        selectIndex(index);
+      };
+
+      const actOnCurrent = (callback?: (item: T, index: number) => void) => {
+        if (currentItem === undefined || !callback) return false;
+        event.preventDefault();
+        handled = true;
+        callback(currentItem, currentIndex);
+        return true;
+      };
 
       switch (event.key) {
         case "j":
-        case "ArrowDown": {
-          event.preventDefault();
-          handled = true;
-          setIsKeyboardActive(true);
-          setSelectedIndex((prev) => {
-            if (prev === -1) return 0;
-            if (prev >= currentItems.length - 1) {
-              return wrapAround ? 0 : prev;
-            }
-            return prev + 1;
-          });
+        case "ArrowDown":
+          moveTo(
+            currentIndex === -1 ? 0 : currentIndex < lastIndex ? currentIndex + 1 : wrapAround ? 0 : currentIndex,
+          );
           break;
-        }
 
         case "k":
-        case "ArrowUp": {
-          event.preventDefault();
-          handled = true;
-          setIsKeyboardActive(true);
-          setSelectedIndex((prev) => {
-            if (prev === -1) return currentItems.length - 1;
-            if (prev <= 0) {
-              return wrapAround ? currentItems.length - 1 : prev;
-            }
-            return prev - 1;
-          });
+        case "ArrowUp":
+          moveTo(
+            currentIndex === -1 ? lastIndex : currentIndex > 0 ? currentIndex - 1 : wrapAround ? lastIndex : currentIndex,
+          );
           break;
-        }
 
         case "o":
-        case "Enter": {
-          setSelectedIndex((currentIndex) => {
-            if (currentIndex >= 0 && currentIndex < currentItems.length) {
-              event.preventDefault();
-              handled = true;
-              const item = currentItems[currentIndex];
-              if (item) {
-                if (openCb) {
-                  openCb(item, currentIndex);
-                } else if (selectCb) {
-                  selectCb(item, currentIndex);
-                }
-              }
-            }
-            return currentIndex;
-          });
+        case "Enter":
+          actOnCurrent(openCb ?? selectCb);
           break;
-        }
 
         case "h":
         case "Delete":
-        case "Backspace": {
-          setSelectedIndex((currentIndex) => {
-            if (currentIndex >= 0 && currentIndex < currentItems.length && hideCb) {
-              event.preventDefault();
-              handled = true;
-              const item = currentItems[currentIndex];
-              if (item) {
-                hideCb(item, currentIndex);
-              }
-              // Move selection after hide
-              if (currentIndex >= currentItems.length - 1) {
-                return Math.max(0, currentItems.length - 2);
-              }
-            }
-            return currentIndex;
-          });
-          break;
-        }
-
-        case "Escape": {
-          setSelectedIndex((currentIndex) => {
-            setIsKeyboardActive((active) => {
-              if (currentIndex !== -1 || active) {
-                event.preventDefault();
-                handled = true;
-              }
-              return false;
-            });
-            return -1;
-          });
-          break;
-        }
-
-        case "Home": {
-          if (currentItems.length > 0) {
-            event.preventDefault();
-            handled = true;
-            setIsKeyboardActive(true);
-            setSelectedIndex(0);
+        case "Backspace":
+          // Move selection up when the last item is hidden
+          if (actOnCurrent(hideCb) && currentIndex === lastIndex) {
+            selectIndex(Math.max(0, lastIndex - 1));
           }
           break;
-        }
 
-        case "End": {
-          if (currentItems.length > 0) {
+        case "Escape":
+          if (currentIndex !== -1 || isKeyboardActiveRef.current) {
             event.preventDefault();
             handled = true;
-            setIsKeyboardActive(true);
-            setSelectedIndex(currentItems.length - 1);
           }
+          setKeyboardActive(false);
+          selectIndex(-1);
           break;
-        }
 
-        // Action shortcuts
-        case "b": {
-          // Toggle bookmark
-          setSelectedIndex((currentIndex) => {
-            if (currentIndex >= 0 && currentIndex < currentItems.length && bookmarkCb) {
-              event.preventDefault();
-              handled = true;
-              const item = currentItems[currentIndex];
-              if (item) {
-                bookmarkCb(item, currentIndex);
-              }
-            }
-            return currentIndex;
-          });
+        case "Home":
+          moveTo(0);
           break;
-        }
 
-        case "n": {
-          // Open notes
-          setSelectedIndex((currentIndex) => {
-            if (currentIndex >= 0 && currentIndex < currentItems.length && notesCb) {
-              event.preventDefault();
-              handled = true;
-              const item = currentItems[currentIndex];
-              if (item) {
-                notesCb(item, currentIndex);
-              }
-            }
-            return currentIndex;
-          });
+        case "End":
+          moveTo(lastIndex);
           break;
-        }
 
-        case "c": {
-          // Research company
-          setSelectedIndex((currentIndex) => {
-            if (currentIndex >= 0 && currentIndex < currentItems.length && researchCb) {
-              event.preventDefault();
-              handled = true;
-              const item = currentItems[currentIndex];
-              if (item) {
-                researchCb(item, currentIndex);
-              }
-            }
-            return currentIndex;
-          });
+        case "b":
+          actOnCurrent(bookmarkCb);
           break;
-        }
 
-        case "x": {
+        case "n":
+          actOnCurrent(notesCb);
+          break;
+
+        case "c":
+          actOnCurrent(researchCb);
+          break;
+
+        case "x":
           // Toggle selection for bulk operations
-          setSelectedIndex((currentIndex) => {
-            if (currentIndex >= 0 && currentIndex < currentItems.length && toggleSelectCb) {
-              event.preventDefault();
-              handled = true;
-              const item = currentItems[currentIndex];
-              if (item) {
-                toggleSelectCb(item, currentIndex);
-              }
-            }
-            return currentIndex;
-          });
+          actOnCurrent(toggleSelectCb);
           break;
-        }
-
       }
 
       // Only stop propagation for keys we actually handle
@@ -307,13 +231,13 @@ export function useDashboardKeyboardNavigation<T>({
         event.stopPropagation();
       }
     },
-    [enabled, wrapAround]
+    [enabled, wrapAround, selectIndex, setKeyboardActive]
   );
 
   // Mouse click deactivates keyboard mode
   const handleMouseDown = useCallback(() => {
-    setIsKeyboardActive(false);
-  }, []);
+    setKeyboardActive(false);
+  }, [setKeyboardActive]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -336,7 +260,7 @@ export function useDashboardKeyboardNavigation<T>({
 
   return {
     selectedIndex: boundedSelectedIndex,
-    setSelectedIndex,
+    setSelectedIndex: selectIndex,
     isKeyboardActive,
   };
 }

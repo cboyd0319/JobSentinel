@@ -1,3 +1,5 @@
+// Delayed full-screen loading spinner with the sentinel scanning animation.
+
 import { memo, useState, useEffect } from "react";
 
 interface LoadingSpinnerProps {
@@ -17,7 +19,6 @@ const SIZE_CLASSES = {
 
 // Animation durations (extracted constants)
 const ANIMATION_DURATION = "1.5s";
-const DOT_ANIMATION_DELAYS = ["0ms", "150ms", "300ms"] as const;
 
 // Delay before showing spinner to prevent flash for fast loads
 const SPINNER_DELAY_MS = 250;
@@ -104,16 +105,5 @@ export const LoadingSpinner = memo(function LoadingSpinner({
         <p className="text-surface-600 dark:text-surface-400 font-medium">{message}</p>
       </div>
     </div>
-  );
-});
-
-// Inline loading indicator for buttons/smaller contexts
-export const LoadingDots = memo(function LoadingDots() {
-  return (
-    <span className="inline-flex gap-1">
-      <span className="w-1.5 h-1.5 bg-current rounded-full animate-bounce motion-safe:animate-bounce" style={{ animationDelay: DOT_ANIMATION_DELAYS[0] }} />
-      <span className="w-1.5 h-1.5 bg-current rounded-full animate-bounce motion-safe:animate-bounce" style={{ animationDelay: DOT_ANIMATION_DELAYS[1] }} />
-      <span className="w-1.5 h-1.5 bg-current rounded-full animate-bounce motion-safe:animate-bounce" style={{ animationDelay: DOT_ANIMATION_DELAYS[2] }} />
-    </span>
   );
 });

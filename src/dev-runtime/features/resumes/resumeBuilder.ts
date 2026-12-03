@@ -70,7 +70,6 @@ export interface MockResumeTemplate {
   id: "Classic" | "Modern" | "Technical" | "Executive" | "Military";
   name: string;
   description: string;
-  preview_image: string;
 }
 
 export function getEmptyBuilderContact(): MockBuilderContact {
@@ -252,31 +251,26 @@ export function getResumeTemplates(): MockResumeTemplate[] {
       id: "Classic",
       name: "Classic Professional",
       description: "Traditional chronological format with clear sections. Works with most upload forms.",
-      preview_image: "/templates/classic-preview.png",
     },
     {
       id: "Modern",
       name: "Modern Minimal",
       description: "Clean, contemporary design with subtle styling and upload-friendly structure.",
-      preview_image: "/templates/modern-preview.png",
     },
     {
       id: "Technical",
       name: "Skills-First",
       description: "Highlights relevant skills and projects when skills matter most.",
-      preview_image: "/templates/technical-preview.png",
     },
     {
       id: "Executive",
       name: "Executive Summary",
       description: "Highlights leadership and impact metrics. Ideal for senior positions.",
-      preview_image: "/templates/executive-preview.png",
     },
     {
       id: "Military",
       name: "Military Transition",
       description: "Translates military experience for civilian employers. Includes clearance.",
-      preview_image: "/templates/military-preview.png",
     },
   ];
 }

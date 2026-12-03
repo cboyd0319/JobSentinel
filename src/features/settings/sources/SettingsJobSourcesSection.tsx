@@ -30,7 +30,6 @@ interface SettingsJobSourcesSectionProps {
   jobsWithGptPayload: JobsWithGptPayload | null;
   jobsWithGptPayloadApproved: boolean;
   linkedinWorkbench?: ReactNode;
-  onApproveJobsWithGptPayload: () => void;
   onClearJobsWithGptApproval: () => void;
   setConfig: Dispatch<SetStateAction<Config | null>>;
   setCredentials: Dispatch<SetStateAction<Credentials>>;
@@ -47,7 +46,6 @@ export function SettingsJobSourcesSection({
   jobsWithGptPayload,
   jobsWithGptPayloadApproved,
   linkedinWorkbench,
-  onApproveJobsWithGptPayload,
   onClearJobsWithGptApproval,
   setConfig,
   setCredentials,
@@ -163,7 +161,6 @@ export function SettingsJobSourcesSection({
           jobsWithGptLastRequest={jobsWithGptLastRequest}
           jobsWithGptPayload={jobsWithGptPayload}
           jobsWithGptPayloadApproved={jobsWithGptPayloadApproved}
-          onApproveJobsWithGptPayload={onApproveJobsWithGptPayload}
           onClearJobsWithGptApproval={onClearJobsWithGptApproval}
           setConfig={setConfig}
           setShowJobsWithGptEndpoint={setShowJobsWithGptEndpoint}

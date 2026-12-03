@@ -1,3 +1,5 @@
+// Card surface and card header primitives shared across feature screens.
+
 import { memo } from "react";
 
 interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -75,8 +77,4 @@ export const CardHeader = memo(function CardHeader({ title, subtitle, action }: 
       {action && <div>{action}</div>}
     </div>
   );
-});
-
-export const CardDivider = memo(function CardDivider() {
-  return <hr className="border-surface-100 dark:border-surface-700 my-4" />;
 });

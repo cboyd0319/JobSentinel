@@ -1,3 +1,5 @@
+// Settings More Job Boards group: the disabled connected source and optional public boards.
+
 import type { Dispatch, SetStateAction } from "react";
 import { SettingsSymbol } from "../shared/SettingsIcons";
 import { SettingsConnectedJobSource } from "./SettingsConnectedJobSource";
@@ -12,7 +14,6 @@ interface SettingsAdditionalJobSourcesProps {
   jobsWithGptLastRequest: SourceRequestSummary | null;
   jobsWithGptPayload: JobsWithGptPayload | null;
   jobsWithGptPayloadApproved: boolean;
-  onApproveJobsWithGptPayload: () => void;
   onClearJobsWithGptApproval: () => void;
   setConfig: Dispatch<SetStateAction<Config | null>>;
   setShowJobsWithGptEndpoint: Dispatch<SetStateAction<boolean>>;
@@ -24,7 +25,6 @@ export function SettingsAdditionalJobSources({
   jobsWithGptLastRequest,
   jobsWithGptPayload,
   jobsWithGptPayloadApproved,
-  onApproveJobsWithGptPayload,
   onClearJobsWithGptApproval,
   setConfig,
   setShowJobsWithGptEndpoint,
@@ -45,7 +45,6 @@ export function SettingsAdditionalJobSources({
           jobsWithGptLastRequest={jobsWithGptLastRequest}
           jobsWithGptPayload={jobsWithGptPayload}
           jobsWithGptPayloadApproved={jobsWithGptPayloadApproved}
-          onApprove={onApproveJobsWithGptPayload}
           onClearApproval={onClearJobsWithGptApproval}
           onConfigChange={setConfig}
           setShowJobsWithGptEndpoint={setShowJobsWithGptEndpoint}

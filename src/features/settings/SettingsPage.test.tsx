@@ -331,7 +331,7 @@ describe("Settings: handleSave flow", () => {
     ).not.toBeInTheDocument();
     expect(
       screen.getByText(
-        "Approve these exact details before JobSentinel contacts this source",
+        "Details this source would receive after provider review",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("api.jobswithgpt.example")).toBeInTheDocument();
@@ -350,7 +350,7 @@ describe("Settings: handleSave flow", () => {
     expect(screen.getByText("Case Manager")).toBeInTheDocument();
     const approvalSummary = screen
       .getByText(
-        "Approve these exact details before JobSentinel contacts this source",
+        "Details this source would receive after provider review",
       )
       .closest("div");
     expect(approvalSummary).not.toBeNull();
@@ -372,8 +372,8 @@ describe("Settings: handleSave flow", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Provider review pending" }),
-    ).toBeDisabled();
+      screen.queryByRole("button", { name: "Provider review pending" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Approve these exact details" }),
     ).not.toBeInTheDocument();

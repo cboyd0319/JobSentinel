@@ -1,3 +1,5 @@
+// Browser-side resume exports: DOCX and JSON downloads and the sanitized print iframe for PDF.
+
 import { sanitizeResumeHtmlDocument } from "./resumeHtmlSanitizer";
 import { downloadBlob, downloadTextFile } from "../../../shared/browserDownload";
 
@@ -36,22 +38,13 @@ export function openResumePrintDialog(html: string): void {
 
   iframe.onload = () => {
     setTimeout(() => {
-      iframe.contentWindow?.print();
-      setTimeout(() => {
-        if (document.body.contains(iframe)) {
-          document.body.removeChild(iframe);
-        }
-      }, 3000);
+      try {
+        iframe.contentWindow?.print();
+      } finally {
+        setTimeout(() => iframe.remove(), 3000);
+      }
     }, 250);
   };
-
-  setTimeout(() => {
-    try {
-      iframe.contentWindow?.print();
-    } catch {
-      // Print dialog may have been triggered already.
-    }
-  }, 500);
 
   iframe.srcdoc = safeHtml;
   document.body.appendChild(iframe);

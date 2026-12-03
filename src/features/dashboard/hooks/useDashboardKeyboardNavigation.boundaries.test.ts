@@ -1,5 +1,8 @@
+// Covers dashboard keyboard navigation edge cases: focus targets, modifiers, bounds, and Strict Mode.
+
 import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { StrictMode } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useDashboardKeyboardNavigation } from "./useDashboardKeyboardNavigation";
 
 interface TestItem {
@@ -185,5 +188,39 @@ describe("useDashboardKeyboardNavigation boundaries", () => {
     });
 
     expect(result.current.selectedIndex).toBe(-1);
+  });
+
+  it("does not refresh on Ctrl+R or Cmd+R", () => {
+    const onRefresh = vi.fn();
+    renderHook(() => useDashboardKeyboardNavigation({ items, onRefresh }));
+
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "r", ctrlKey: true }));
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "r", metaKey: true }));
+    });
+
+    expect(onRefresh).not.toHaveBeenCalled();
+  });
+
+  it("runs each action once under Strict Mode and stops the handled event", () => {
+    const onBookmark = vi.fn();
+    const onHide = vi.fn();
+    renderHook(() => useDashboardKeyboardNavigation({ items, onBookmark, onHide }), {
+      wrapper: StrictMode,
+    });
+
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "j" }));
+    });
+    const event = new KeyboardEvent("keydown", { key: "b", cancelable: true });
+    act(() => {
+      document.dispatchEvent(event);
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Backspace" }));
+    });
+
+    expect(onBookmark).toHaveBeenCalledTimes(1);
+    expect(onBookmark).toHaveBeenCalledWith(items[0], 0);
+    expect(event.defaultPrevented).toBe(true);
+    expect(onHide).toHaveBeenCalledTimes(1);
   });
 });
