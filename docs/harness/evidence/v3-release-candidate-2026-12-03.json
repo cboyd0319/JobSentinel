@@ -3,8 +3,8 @@
   "feature_id": "v3-release-candidate",
   "behavior": "Repository-wide completion audit of v3 Milestones 0-6 on the candidate, plus full state-machine and harness reviews, with confirmed defects corrected before R1.",
   "result": "partial",
-  "verified_at": "2026-12-03T11:22:11Z",
-  "revision": "2b051aae14d7fac2cf0ac1fc876292bd42f448da",
+  "verified_at": "2026-12-03T12:44:40Z",
+  "revision": "36bc96a0771d09af54109552571b3a92e1adb400",
   "platform": "Ubuntu 24.04.5 LTS x86_64 cloud container, Linux 6.18.44, running as root; Rust 1.97.1; Node 24.18.0",
   "scope": "Completes the coverage.remaining items of v3-retrospective-audit-2026-10-28.json for Milestones 0-6, adds a review of every persisted status machine and of the whole harness. Development verification on Linux only; not an R1, R2 or R3 pass.",
   "decisions": [
@@ -14,7 +14,8 @@
     "User chose child-process isolation for PDF text extraction over in-process guards, which could not bound lopdf's cross-reference stream and compressed-object decompression.",
     "User approved adding allow-same-origin (without allow-scripts) to the resume print iframe; Chromium confirmed print is reachable and an embedded script does not run.",
     "User chose the architect's defaults for the open product decisions: Adaptive Cards for Teams Workflows links, removal of play_sound and scraping_interval_hours, the dashboard countdown follows the scheduler's next_scrape, case-insensitive screening-answer wording with server-side length limits, and deletion of the test-only Workday, Phenom and Radancy adapters.",
-    "User chose no CI or hosted runs for this PR; Windows and macOS remain unproven."
+    "User chose no CI or hosted runs for this PR; Windows and macOS remain unproven.",
+    "User signed off on the drafted 2026-12-03 source terms review and asked to apply it as written; chose canonical skill strength keys; chose to neutralize link syntax in Teams card text; kept the header backfill in Milestone 13."
   ],
   "changes": [
     {
@@ -199,6 +200,17 @@
         "2b051aa"
       ],
       "result": "Test lint debt cleared; clippy --all-targets is now the hard gate in verify:rust and the release preflight, and QA-001 is closed."
+    },
+    {
+      "area": "Second round of user decisions",
+      "commits": [
+        "af4c106",
+        "4560e93",
+        "20c6caa",
+        "e20172a",
+        "36bc96a"
+      ],
+      "result": "Teams card text cannot form links or tags; migration 38 stores skill strength as canonical keys under a working CHECK; the signed-off source review renews Greenhouse, Lever, Hacker News, RemoteOK, the LinkedIn Workbench and the retired Built In, Dice and SimplyHired records with revision bumps, records USAJobs' moved terms without enabling it, and leaves We Work Remotely, JobsWithGPT and Glassdoor unrenewed; compare, duplicate and case screens link each job's listing as the renewed RemoteOK terms require."
     }
   ],
   "corrected_claims": [
@@ -211,8 +223,8 @@
     {
       "command": "npm run verify:full",
       "exit_status": 0,
-      "relevant_result": "28 of 28 steps, with clippy --all-targets as a hard gate. Script tests 1011/1011, frontend 3282/3282 in 291 files, 10 e2e smoke journeys with 0 unexpected, Rust 38 suites 3331 passed 0 failed 14 ignored.",
-      "caveat": "Run on the tree committed as 2b051aa, 594 s on Linux x86_64 only. Lower Rust counts than earlier passes reflect deleted tests for removed adapters, settings and test-only APIs."
+      "relevant_result": "28 of 28 steps, with clippy --all-targets as a hard gate. Script tests 1011/1011, frontend 3290/3290 in 293 files, 10 e2e smoke journeys with 0 unexpected, Rust 38 suites 3334 passed 0 failed 14 ignored.",
+      "caveat": "Run at 36bc96a, 795 s on Linux x86_64 only. Lower Rust counts than earlier passes reflect deleted tests for removed adapters, settings and test-only APIs."
     },
     {
       "command": "npm run verify:full",
@@ -240,10 +252,8 @@
     "Browser Import light-mode contrast was checked by class tokens, not visually."
   ],
   "pending": [
-    "Every reviewed scheduled-source policy is past its review window. A drafted review of current terms for all 12 sources awaits human sign-off; it recommends changes for Greenhouse, RemoteOK, USAJobs and SimplyHired and not renewing We Work Remotely, JobsWithGPT and Glassdoor until their terms can be read. No review date was changed.",
+    "We Work Remotely, JobsWithGPT and Glassdoor stay past their review window because their terms could not be read on 2026-12-03; JobsWithGPT and Glassdoor are disabled, and We Work Remotely needs a readable permission page before renewal. USAJobs stays review_required pending an enablement decision.",
     "File-description backfill for about 1,258 unchanged files remains Milestone 13 work.",
-    "The user_skills proficiency CHECK admits any text, and the manual skill form relies on that to save plain-language labels.",
-    "Teams card text and the MessageCard put scraped job titles into markdown without escaping. Microsoft documents markdown in both formats but no escape syntax or switch to disable it, so a fix needs a check against a real Teams workspace.",
     "Migration 37 folds only ASCII case (SQLite NOCASE), and the form's duplicate check now folds the same way; the old case-sensitive UNIQUE constraint remains alongside the new index."
   ]
 }
