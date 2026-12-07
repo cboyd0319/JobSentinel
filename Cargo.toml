@@ -60,7 +60,7 @@ jobsentinel-sources = { path = "crates/jobsentinel-sources", version = "=2.9.5" 
 jobsentinel-storage = { path = "crates/jobsentinel-storage", version = "=2.9.5" }
 keyring = "=4.2.0"
 lettre = { version = "=0.11.24", default-features = false, features = ["tokio1-rustls-tls", "builder", "smtp-transport"] }
-libsqlite3-sys = { version = "=0.37.0", default-features = false, features = ["bundled-sqlcipher-vendored-openssl"] }
+libsqlite3-sys = { version = "=0.40.0", default-features = false, features = ["bundled-sqlcipher-vendored-openssl"] }
 objc2 = "=0.6.5"
 objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSString"] }
 objc2-local-authentication = { version = "=0.3.2", default-features = false, features = ["std", "LAContext"] }
