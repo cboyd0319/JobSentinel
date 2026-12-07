@@ -30,7 +30,7 @@ categories = ["command-line-utilities"]
 [workspace.dependencies]
 anyhow = "=1.0.104"
 arboard = "=3.7.0"
-argon2 = { version = "=0.5.3", default-features = false, features = ["alloc", "zeroize"] }
+argon2 = { version = "=0.6.0", default-features = false, features = ["alloc", "zeroize"] }
 async-trait = "=0.1.92"
 basic-toml = "=0.1.10"
 candle-core = "=0.11.1"
